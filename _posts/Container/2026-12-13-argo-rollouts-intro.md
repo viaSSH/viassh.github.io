@@ -254,11 +254,11 @@ spec:
         prometheus:
           address: http://prometheus.monitoring:9090
           query: |
-            sum(rate(http_requests_total{
-              service="{{args.service-name}}", code!~"5.."}[1m]))
-            /
-            sum(rate(http_requests_total{
-              service="{{args.service-name}}"}[1m]))
+            {% raw %}sum(rate(
+              http_requests_total{service="{{args.service-name}}", code!~"5.."}[1m]
+            )) / sum(rate(
+              http_requests_total{service="{{args.service-name}}"}[1m]
+            )){% endraw %}
 ```
 
 - `interval`마다 쿼리를 실행하고, `count`만큼 측정한다.

@@ -14,51 +14,22 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many BTU do I need per square foot?", "acceptedAnswer": {"@type": "Answer", "text": "Roughly 20 BTU per sq ft is the common rule, but the ENERGY STAR chart is more accurate because the ratio falls as rooms get larger. Use the chart, then apply sun, occupant, and kitchen adjustments."}}, {"@type": "Question", "name": "What does one ton of AC mean?", "acceptedAnswer": {"@type": "Answer", "text": "One ton of cooling equals 12,000 BTU per hour. A 24,000 BTU unit is a 2-ton system."}}, {"@type": "Question", "name": "Is a bigger air conditioner better?", "acceptedAnswer": {"@type": "Answer", "text": "No. Oversized units short-cycle, dehumidify poorly, and waste energy. Choose the smallest unit that meets your calculated load."}}, {"@type": "Question", "name": "Why do kitchens need extra capacity?", "acceptedAnswer": {"@type": "Answer", "text": "Cooking appliances add substantial heat, so ENERGY STAR guidance adds 4,000 BTU for kitchens."}}, {"@type": "Question", "name": "Does ceiling height matter?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The chart assumes roughly 8-foot ceilings. Vaulted ceilings add volume and load; for large or unusual spaces, get a professional load calculation."}}]}</script>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2937;line-height:1.65;background:#fff}
-.wrap{max-width:760px;margin:0 auto;padding:20px 18px 60px}
-header.site{border-bottom:1px solid #e5e7eb;padding:14px 0;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center}
-header.site a{color:#111827;text-decoration:none;font-weight:700}
-header.site nav a{font-weight:400;color:#2563eb;margin-left:16px;font-size:.95rem}
-h1{font-size:1.9rem;line-height:1.25;margin:.2em 0 .4em}
-h2{font-size:1.35rem;margin:1.6em 0 .5em}
-.intro{color:#374151;font-size:1.05rem}
-.calc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin:24px 0}
-.field{margin-bottom:14px}.field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px}
-.field input,.field select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;background:#fff}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:560px){.grid2{grid-template-columns:1fr}h1{font-size:1.55rem}}
-.results{margin-top:18px;background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:16px}
-.results table{width:100%;border-collapse:collapse}
-.results td{padding:7px 4px;border-bottom:1px solid #f1f5f9}
-.results td:last-child{text-align:right;font-weight:700;white-space:nowrap}
-.results tr:last-child td{border-bottom:none}
-.note{font-size:.9rem;color:#b45309;margin-top:10px}
-.ad-slot{min-height:250px;margin:28px 0;display:flex;align-items:center;justify-content:center}
-table.ref{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95rem}
-table.ref th,table.ref td{border:1px solid #e5e7eb;padding:8px 10px;text-align:left}
-table.ref th{background:#f8fafc}
-.faq h3{font-size:1.05rem;margin:1.2em 0 .3em}
-.related{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;margin:28px 0}
-.related ul{margin:.4em 0;padding-left:1.2em}.related a{color:#2563eb}
-.disclaimer{font-size:.85rem;color:#6b7280;border-top:1px solid #e5e7eb;margin-top:36px;padding-top:16px}
-footer.site{font-size:.85rem;color:#6b7280;margin-top:24px}
-.tool-list{list-style:none;padding:0}.tool-list li{border:1px solid #e5e7eb;border-radius:12px;padding:16px 18px;margin-bottom:12px}
-.tool-list a{font-weight:700;color:#2563eb;text-decoration:none;font-size:1.05rem}
-.tool-list p{margin:.3em 0 0;color:#4b5563}
-code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:.92em}
-</style>
+<link rel="stylesheet" href="../assets/tools.css">
+<script>(function(){try{var t=localStorage.getItem('tools-theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>
 <body>
 <div class="wrap">
-<header class="site"><a href="/">SSH's DEV</a><nav><a href="/tools/">All Tools</a><a href="/">Blog</a></nav></header>
+<header class="site"><a class="brand" href="/">SSH's DEV</a><nav><a href="/tools/">All Tools</a><a href="/">Blog</a><button type="button" class="theme-toggle" aria-label="Switch to dark mode">☾</button></nav></header>
 <main>
-<h1>BTU Calculator for Air Conditioners</h1>
-<p class="intro">Enter your room size, sun exposure, and how many people normally use the room. The calculator estimates the cooling capacity you need in BTU per hour and the equivalent AC tonnage, using the ENERGY STAR room-size chart as its base.</p>
+<div class="hero"><h1>BTU Calculator for Air Conditioners</h1><p class="intro">Enter your room size, sun exposure, and how many people normally use the room. The calculator estimates the cooling capacity you need in BTU per hour and the equivalent AC tonnage, using the ENERGY STAR room-size chart as its base.</p></div>
 
 <div class="calc">
+<div class="presets"></div>
 <div class="grid2"><div class="field"><label for="area">Room area (sq ft)</label><input id="area" type="number" inputmode="decimal" step="any" value="300"></div><div class="field"><label for="sun">Sun exposure</label><select id="sun"><option value="0.9">Heavily shaded (−10%)</option><option value="1" selected>Average sun</option><option value="1.1">Very sunny (+10%)</option></select></div></div><div class="grid2"><div class="field"><label for="people">People normally in room</label><input id="people" type="number" inputmode="decimal" step="any" value="2"></div><div class="field"><label for="kitchen">Is it a kitchen?</label><select id="kitchen"><option value="0" selected>No</option><option value="4000">Yes (+4,000 BTU)</option></select></div></div>
-<div class="results" id="results" aria-live="polite"></div>
+<div class="viz" aria-label="Result visualization"></div>
+<div class="results" id="results"></div>
+<p class="sr-only" id="live-summary" aria-live="polite"></p>
+<div class="actions"></div>
 </div>
 
 <!-- ad placement area: reserved for Auto Ads (no manual unit) -->
@@ -96,6 +67,8 @@ code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:.92em}
 </main>
 <footer class="site">Free calculators by <a href="/">SSH's DEV</a> · <a href="/tools/">Browse all tools</a></footer>
 </div>
+<script>window.TOOL_CONFIG={"viz": {"type": "gauge"}, "sliders": {"area": [50, 2000, 10], "people": [1, 12, 1]}, "ranges": {"area": [0, 100000, "Room area must be more than 0 sq ft."], "people": [0, 100, "People must be 0 or more."]}, "presets": [{"label": "Bedroom 300 sq ft", "values": {"area": 300, "sun": 1, "people": 2, "kitchen": 0}}, {"label": "Sunny living room 550 sq ft", "values": {"area": 550, "sun": 1.1, "people": 4, "kitchen": 0}}, {"label": "Kitchen 250 sq ft", "values": {"area": 250, "sun": 1, "people": 3, "kitchen": 4000}}]};</script>
+<script src="../assets/tools.js"></script>
 <script>
 
 function fmtMoney(x){if(!isFinite(x))return '—';return '$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -136,6 +109,7 @@ v.kitchen = parseFloat(document.getElementById('kitchen').value)||0;
   var out=compute(v);
   var rows=out.rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
   document.getElementById('results').innerHTML='<table>'+rows+'</table>'+(out.note?'<div class="note">'+out.note+'</div>':'');
+  if(window.__toolAfterUpdate)window.__toolAfterUpdate(v,out);
 }
 if(typeof document!=='undefined'){
   document.querySelectorAll('.calc input,.calc select').forEach(function(el){el.addEventListener('input',update);el.addEventListener('change',update);});

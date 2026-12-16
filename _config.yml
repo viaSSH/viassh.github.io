@@ -20,7 +20,7 @@ title                    : "SSH's DEV"
 title_separator          : "-"
 subtitle                 : # site tagline that appears below site title in masthead
 name                     : "SSH"
-description              : "DevOps·Kubernetes·CI/CD·AWS 실무 트러블슈팅부터 IT·생활 정보까지, 직접 경험하고 정리한 기록을 공유합니다."
+description              : "개발·DevOps 실무 트러블슈팅부터 금융·건강·생활 계산기 같은 실용 도구까지, 직접 써보고 정리한 글과 도구를 공유합니다."
 url                      : "https://viassh.github.io" # the base hostname & protocol for your site e.g. "https://mmistakes.github.io"
 baseurl                  : # the subpath of your site, e.g. "/blog"
 repository               : "viassh/viassh.github.io" # GitHub username/repo-name e.g. "mmistakes/minimal-mistakes"

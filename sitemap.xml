@@ -48,4 +48,15 @@
     {% endunless %}
   {% endfor %}
   {% endunless %}
+  {% for file in site.static_files %}
+    {% if file.extname == ".html" %}
+      {% unless file.name == "notuse404.html" %}
+    <url>
+      <loc>{{ site.url }}{{ file.path | remove: "index.html" }}</loc>
+      <changefreq>monthly</changefreq>
+      <priority>0.5</priority>
+    </url>
+      {% endunless %}
+    {% endif %}
+  {% endfor %}
 </urlset>

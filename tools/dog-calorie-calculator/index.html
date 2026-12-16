@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dog Calorie Calculator — Daily kcal & Cups of Food</title>
+<meta name="description" content="Calculate your dog&#x27;s daily calorie needs using the RER formula and AAHA life-stage factors, plus how many cups of food that means.">
+<link rel="canonical" href="https://viassh.github.io/tools/dog-calorie-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dog Calorie Calculator — Daily kcal &amp; Cups of Food">
+<meta property="og:description" content="Calculate your dog&#x27;s daily calorie needs using the RER formula and AAHA life-stage factors, plus how many cups of food that means.">
+<meta property="og:url" content="https://viassh.github.io/tools/dog-calorie-calculator/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is RER and MER?", "acceptedAnswer": {"@type": "Answer", "text": "RER (resting energy requirement) is the calories a dog needs at rest: 70 \u00d7 kg^0.75. MER multiplies RER by a life-stage/activity factor to estimate total daily needs."}}, {"@type": "Question", "name": "How many cups should I feed my dog?", "acceptedAnswer": {"@type": "Answer", "text": "Divide daily calories by the kcal-per-cup on your food's label. This calculator does that for you; weighing food in grams is even more accurate."}}, {"@type": "Question", "name": "Why does my neutered dog need fewer calories?", "acceptedAnswer": {"@type": "Answer", "text": "Neutering lowers metabolic rate and activity in many dogs, so AAHA factors use 1.6 for neutered adults versus 1.8 for intact adults."}}, {"@type": "Question", "name": "How much of the diet can be treats?", "acceptedAnswer": {"@type": "Answer", "text": "Keep treats under 10% of daily calories and subtract them from meals to avoid gradual weight gain."}}, {"@type": "Question", "name": "My dog needs to lose weight \u2014 what weight do I enter?", "acceptedAnswer": {"@type": "Answer", "text": "Enter the target (ideal) weight with the weight-loss factor, and work with your veterinarian on a safe rate of loss, typically 1\u20132% of body weight per week."}}]}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2937;line-height:1.65;background:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 60px}
+header.site{border-bottom:1px solid #e5e7eb;padding:14px 0;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center}
+header.site a{color:#111827;text-decoration:none;font-weight:700}
+header.site nav a{font-weight:400;color:#2563eb;margin-left:16px;font-size:.95rem}
+h1{font-size:1.9rem;line-height:1.25;margin:.2em 0 .4em}
+h2{font-size:1.35rem;margin:1.6em 0 .5em}
+.intro{color:#374151;font-size:1.05rem}
+.calc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin:24px 0}
+.field{margin-bottom:14px}.field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}h1{font-size:1.55rem}}
+.results{margin-top:18px;background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:16px}
+.results table{width:100%;border-collapse:collapse}
+.results td{padding:7px 4px;border-bottom:1px solid #f1f5f9}
+.results td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.results tr:last-child td{border-bottom:none}
+.note{font-size:.9rem;color:#b45309;margin-top:10px}
+.ad-slot{min-height:250px;margin:28px 0;display:flex;align-items:center;justify-content:center}
+table.ref{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95rem}
+table.ref th,table.ref td{border:1px solid #e5e7eb;padding:8px 10px;text-align:left}
+table.ref th{background:#f8fafc}
+.faq h3{font-size:1.05rem;margin:1.2em 0 .3em}
+.related{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;margin:28px 0}
+.related ul{margin:.4em 0;padding-left:1.2em}.related a{color:#2563eb}
+.disclaimer{font-size:.85rem;color:#6b7280;border-top:1px solid #e5e7eb;margin-top:36px;padding-top:16px}
+footer.site{font-size:.85rem;color:#6b7280;margin-top:24px}
+.tool-list{list-style:none;padding:0}.tool-list li{border:1px solid #e5e7eb;border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.tool-list a{font-weight:700;color:#2563eb;text-decoration:none;font-size:1.05rem}
+.tool-list p{margin:.3em 0 0;color:#4b5563}
+code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:.92em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site"><a href="/">SSH's DEV</a><nav><a href="/tools/">All Tools</a><a href="/">Blog</a></nav></header>
+<main>
+<h1>Dog Calorie Calculator</h1>
+<p class="intro">Enter your dog's weight, life stage, and the calorie density of their food. The calculator estimates daily calorie needs using the veterinary RER formula and converts it into cups of food per day.</p>
+
+<div class="calc">
+<div class="grid2"><div class="field"><label for="weight">Dog's weight (lb)</label><input id="weight" type="number" inputmode="decimal" step="any" value="30"></div><div class="field"><label for="factor">Life stage / activity</label><select id="factor"><option value="1.6" selected>Neutered adult (×1.6)</option><option value="1.8">Intact adult (×1.8)</option><option value="1.4">Inactive / senior (×1.4)</option><option value="1.2">Obesity-prone (×1.2)</option><option value="1.0">Weight loss, vet-supervised (×1.0)</option><option value="3.0">Puppy under 4 months (×3.0)</option><option value="2.0">Puppy over 4 months (×2.0)</option><option value="2.5">Very active / working dog (×2.5)</option></select></div></div><div class="grid2"><div class="field"><label for="food">Food calories (kcal per cup)</label><input id="food" type="number" inputmode="decimal" step="any" value="350"></div></div>
+<div class="results" id="results" aria-live="polite"></div>
+</div>
+
+<!-- ad placement area: reserved for Auto Ads (no manual unit) -->
+<div class="ad-slot" aria-hidden="true"></div>
+
+<h2>How dog calorie needs are calculated</h2>
+<p>Veterinary nutrition starts with the <strong>resting energy requirement (RER)</strong>: <code>RER = 70 × (body weight in kg)^0.75</code>. The 0.75 exponent reflects how metabolic rate scales with body size — a 60 lb dog does not need six times the calories of a 10 lb dog. RER is then multiplied by a life-stage factor to get the <strong>maintenance energy requirement (MER)</strong>, following AAHA (American Animal Hospital Association) nutrition guidelines: about 1.6 for a typical neutered adult, 1.8 for intact adults, 1.2–1.4 for inactive or obesity-prone dogs, 3.0 for young puppies, 2.0 for older puppies, and 2.0 or more for very active working dogs.</p>
+<p>To turn calories into food, divide the daily target by the food's calorie density, printed on the bag as kcal per cup. Densities vary widely — roughly 250 kcal/cup for weight-management foods to 450+ for performance foods — which is why feeding 'two cups' means very different things with different foods. Weighing food with a kitchen scale (grams per cup is also on the label) is more accurate than scooping, since cup measurements can vary by 20% or more.</p>
+<p>Treat these numbers as a starting point, not a prescription. Individual metabolism varies by ±20% or more, so monitor body condition: you should feel ribs easily under a thin fat layer and see a waist from above and the side. Adjust portions by about 10% every two weeks based on weight trend. For weight loss, use the target weight in the formula rather than current weight, and involve your veterinarian — rapid weight loss and unsupervised restriction can be harmful, especially in puppies, pregnant dogs, and dogs with medical conditions.</p>
+
+<h2>Worked example</h2>
+<p>A <strong>30 lb neutered adult dog</strong> weighs 13.6 kg. RER = 70 × 13.6^0.75 ≈ <strong>496 kcal/day</strong>. With the neutered-adult factor of 1.6, daily needs are about <strong>794 kcal</strong>. If the food provides 350 kcal per cup, that is roughly <strong>2.27 cups per day</strong>, or about 1.13 cups per meal twice daily. If the same dog were inactive (factor 1.4), the target drops to about 695 kcal — nearly a third of a cup less per day.</p>
+
+<h2>Reference</h2>
+<table class="ref"><tr><th>Dog weight</th><th>RER (kcal/day)</th><th>Neutered adult ×1.6</th><th>Inactive ×1.4</th></tr>
+<tr><td>10 lb (4.5 kg)</td><td>216</td><td>346</td><td>303</td></tr>
+<tr><td>20 lb (9.1 kg)</td><td>364</td><td>582</td><td>509</td></tr>
+<tr><td>30 lb (13.6 kg)</td><td>498</td><td>797</td><td>697</td></tr>
+<tr><td>50 lb (22.7 kg)</td><td>728</td><td>1,165</td><td>1,020</td></tr>
+<tr><td>80 lb (36.3 kg)</td><td>1,030</td><td>1,648</td><td>1,442</td></tr></table>
+<p>Factors follow AAHA nutrition guideline ranges. Individual needs vary; adjust based on body condition.</p>
+
+<!-- ad placement area: reserved for Auto Ads (no manual unit) -->
+<div class="ad-slot" aria-hidden="true"></div>
+
+<section class="faq">
+<h2>Frequently asked questions</h2>
+<h3>What is RER and MER?</h3><p>RER (resting energy requirement) is the calories a dog needs at rest: 70 × kg^0.75. MER multiplies RER by a life-stage/activity factor to estimate total daily needs.</p><h3>How many cups should I feed my dog?</h3><p>Divide daily calories by the kcal-per-cup on your food's label. This calculator does that for you; weighing food in grams is even more accurate.</p><h3>Why does my neutered dog need fewer calories?</h3><p>Neutering lowers metabolic rate and activity in many dogs, so AAHA factors use 1.6 for neutered adults versus 1.8 for intact adults.</p><h3>How much of the diet can be treats?</h3><p>Keep treats under 10% of daily calories and subtract them from meals to avoid gradual weight gain.</p><h3>My dog needs to lose weight — what weight do I enter?</h3><p>Enter the target (ideal) weight with the weight-loss factor, and work with your veterinarian on a safe rate of loss, typically 1–2% of body weight per week.</p>
+</section>
+
+<div class="related"><strong>Related tools</strong><ul><li><a href="/tools/treadmill-calorie-calculator/">Treadmill Calorie Calculator</a></li><li><a href="/tools/btu-calculator/">BTU Calculator</a></li><li><a href="/tools/pool-volume-calculator/">Pool Volume Calculator</a></li></ul></div>
+
+<p class="disclaimer">Educational estimate based on AAHA guideline factors, not veterinary advice. Consult your veterinarian for puppies, pregnant dogs, weight-loss plans, or medical conditions.</p>
+</main>
+<footer class="site">Free calculators by <a href="/">SSH's DEV</a> · <a href="/tools/">Browse all tools</a></footer>
+</div>
+<script>
+
+function fmtMoney(x){if(!isFinite(x))return '—';return '$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtNum(x,d){if(!isFinite(x))return '—';return x.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function fmtMonths(m){if(!isFinite(m))return 'Never (payment too low)';var y=Math.floor(m/12),r=m%12;if(y===0)return r+' months';return y+' yr '+r+' mo ('+m+' months)';}
+function amortize(balance,aprPct,payment){
+  var r=aprPct/100/12,bal=balance,months=0,interest=0;
+  if(balance<=0)return{months:0,interest:0,total:0};
+  if(payment<=bal*r)return{months:Infinity,interest:Infinity,total:Infinity};
+  while(bal>0.005&&months<1200){var i=bal*r;interest+=i;var p=Math.min(payment,bal+i);bal=bal+i-p;months++;}
+  return{months:months,interest:interest,total:balance+interest};
+}
+
+
+function compute(v){
+  var kg=v.weight/2.20462;
+  var rer=70*Math.pow(kg,0.75);
+  var mer=rer*v.factor;
+  var cups=mer/v.food;
+  return {rows:[
+    ['Weight',fmtNum(kg,1)+' kg'],
+    ['Resting energy requirement (RER)',fmtNum(Math.round(rer),0)+' kcal/day'],
+    ['Daily calorie target (MER)',fmtNum(Math.round(mer),0)+' kcal/day'],
+    ['Food per day',fmtNum(cups,2)+' cups/day'],
+    ['Per meal (2 meals)',fmtNum(cups/2,2)+' cups']
+  ],note:'Treats should stay under 10% of daily calories; subtract treat calories from meals.'};
+}
+
+function update(){
+  var v={};
+  v.weight = parseFloat(document.getElementById('weight').value)||0;
+v.factor = parseFloat(document.getElementById('factor').value)||0;
+v.food = parseFloat(document.getElementById('food').value)||0;
+  var out=compute(v);
+  var rows=out.rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+  document.getElementById('results').innerHTML='<table>'+rows+'</table>'+(out.note?'<div class="note">'+out.note+'</div>':'');
+}
+if(typeof document!=='undefined'){
+  document.querySelectorAll('.calc input,.calc select').forEach(function(el){el.addEventListener('input',update);el.addEventListener('change',update);});
+  update();
+}
+</script>
+</body>
+</html>

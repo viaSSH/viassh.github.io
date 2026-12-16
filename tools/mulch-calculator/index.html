@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mulch Calculator — Cubic Yards & Bags for Any Bed</title>
+<meta name="description" content="Calculate how much mulch you need in cubic yards and 2 cu ft bags from bed length, width, and mulch depth.">
+<link rel="canonical" href="https://viassh.github.io/tools/mulch-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mulch Calculator — Cubic Yards &amp; Bags for Any Bed">
+<meta property="og:description" content="Calculate how much mulch you need in cubic yards and 2 cu ft bags from bed length, width, and mulch depth.">
+<meta property="og:url" content="https://viassh.github.io/tools/mulch-calculator/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How deep should mulch be?", "acceptedAnswer": {"@type": "Answer", "text": "2\u20134 inches for most beds; 3 inches is the common target. Keep mulch a few inches away from tree trunks and plant stems to prevent rot."}}, {"@type": "Question", "name": "How many bags of mulch are in a cubic yard?", "acceptedAnswer": {"@type": "Answer", "text": "13.5 bags of 2 cu ft each (27 \u00f7 2). In practice, order 14 bags to equal a cubic yard."}}, {"@type": "Question", "name": "How much area does a cubic yard of mulch cover?", "acceptedAnswer": {"@type": "Answer", "text": "About 108 sq ft at 3 inches deep, 162 sq ft at 2 inches, and 81 sq ft at 4 inches."}}, {"@type": "Question", "name": "Bags or bulk mulch?", "acceptedAnswer": {"@type": "Answer", "text": "Bags suit small jobs and sale prices. Above roughly 2 cubic yards, bulk is usually cheaper even with delivery."}}, {"@type": "Question", "name": "How often should mulch be replaced?", "acceptedAnswer": {"@type": "Answer", "text": "Top up 1\u20132 inches each year as it decomposes; a full refresh every 2\u20133 years is typical for bark mulch."}}]}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2937;line-height:1.65;background:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 60px}
+header.site{border-bottom:1px solid #e5e7eb;padding:14px 0;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center}
+header.site a{color:#111827;text-decoration:none;font-weight:700}
+header.site nav a{font-weight:400;color:#2563eb;margin-left:16px;font-size:.95rem}
+h1{font-size:1.9rem;line-height:1.25;margin:.2em 0 .4em}
+h2{font-size:1.35rem;margin:1.6em 0 .5em}
+.intro{color:#374151;font-size:1.05rem}
+.calc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin:24px 0}
+.field{margin-bottom:14px}.field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}h1{font-size:1.55rem}}
+.results{margin-top:18px;background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:16px}
+.results table{width:100%;border-collapse:collapse}
+.results td{padding:7px 4px;border-bottom:1px solid #f1f5f9}
+.results td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.results tr:last-child td{border-bottom:none}
+.note{font-size:.9rem;color:#b45309;margin-top:10px}
+.ad-slot{min-height:250px;margin:28px 0;display:flex;align-items:center;justify-content:center}
+table.ref{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95rem}
+table.ref th,table.ref td{border:1px solid #e5e7eb;padding:8px 10px;text-align:left}
+table.ref th{background:#f8fafc}
+.faq h3{font-size:1.05rem;margin:1.2em 0 .3em}
+.related{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;margin:28px 0}
+.related ul{margin:.4em 0;padding-left:1.2em}.related a{color:#2563eb}
+.disclaimer{font-size:.85rem;color:#6b7280;border-top:1px solid #e5e7eb;margin-top:36px;padding-top:16px}
+footer.site{font-size:.85rem;color:#6b7280;margin-top:24px}
+.tool-list{list-style:none;padding:0}.tool-list li{border:1px solid #e5e7eb;border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.tool-list a{font-weight:700;color:#2563eb;text-decoration:none;font-size:1.05rem}
+.tool-list p{margin:.3em 0 0;color:#4b5563}
+code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:.92em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site"><a href="/">SSH's DEV</a><nav><a href="/tools/">All Tools</a><a href="/">Blog</a></nav></header>
+<main>
+<h1>Mulch Calculator</h1>
+<p class="intro">Enter your bed dimensions and desired mulch depth. The calculator returns cubic yards for bulk mulch and the number of standard 2 cubic-foot bags, so you can compare prices either way.</p>
+
+<div class="calc">
+<div class="grid2"><div class="field"><label for="length">Bed length (ft)</label><input id="length" type="number" inputmode="decimal" step="any" value="20"></div><div class="field"><label for="width">Bed width (ft)</label><input id="width" type="number" inputmode="decimal" step="any" value="5"></div></div><div class="grid2"><div class="field"><label for="depth">Mulch depth (inches)</label><input id="depth" type="number" inputmode="decimal" step="any" value="3"></div><div class="field"><label for="price">Price per 2 cu ft bag ($)</label><input id="price" type="number" inputmode="decimal" step="any" value="4"></div></div>
+<div class="results" id="results" aria-live="polite"></div>
+</div>
+
+<!-- ad placement area: reserved for Auto Ads (no manual unit) -->
+<div class="ad-slot" aria-hidden="true"></div>
+
+<h2>How much mulch do you need?</h2>
+<p>Mulch volume is <code>area × depth</code>: multiply length by width for square feet, then by depth in feet (inches ÷ 12) for cubic feet. Divide by 27 for cubic yards, the bulk unit, or by 2 for standard bags. The most useful rule of thumb: <strong>one cubic yard covers about 108 square feet at 3 inches deep</strong>, 81 square feet at 4 inches, and 162 square feet at 2 inches. Most landscape beds do best with 2–4 inches of mulch — enough to suppress weeds and hold moisture without suffocating roots.</p>
+<p>More is not better. Mulch piled against tree trunks ('volcano mulching') traps moisture against bark and invites rot and pests; keep it a few inches away from trunks and stems. Very deep mulch over 4 inches can also shed water instead of letting it soak in, and fine-textured mulches can mat into a crust. When refreshing an existing bed, you usually need only a 1–2 inch top-up, not a full 3 inches, so measure the current depth before ordering a full load.</p>
+<p>On cost, bagged mulch is convenient for small beds and often goes on sale in spring, but bulk mulch by the cubic yard is typically much cheaper once you need more than about two yards — even after a delivery fee. For irregular beds, split the shape into rectangles, or measure the area with a phone app or by counting paces. And remember mulch decomposes: organic mulches lose roughly a third of their volume over a season, which is good for the soil but means annual top-ups are normal.</p>
+
+<h2>Worked example</h2>
+<p>A bed <strong>20 ft × 5 ft</strong> is 100 square feet. At <strong>3 inches deep</strong> you need 100 × 0.25 = <strong>25 cubic feet</strong>, which is <strong>0.93 cubic yards</strong> or <strong>13 bags</strong> of 2 cu ft mulch. At $4 per bag that is about $52 — roughly the same as a yard of bulk mulch before delivery, so bags are fine at this size. Triple the bed to 300 square feet and bulk delivery starts winning clearly.</p>
+
+<h2>Reference</h2>
+<table class="ref"><tr><th>Bed area</th><th>2 inches deep</th><th>3 inches deep</th><th>4 inches deep</th></tr>
+<tr><td>50 sq ft</td><td>0.31 yd³ · 5 bags</td><td>0.46 yd³ · 7 bags</td><td>0.62 yd³ · 9 bags</td></tr>
+<tr><td>100 sq ft</td><td>0.62 yd³ · 9 bags</td><td>0.93 yd³ · 13 bags</td><td>1.23 yd³ · 17 bags</td></tr>
+<tr><td>200 sq ft</td><td>1.23 yd³ · 17 bags</td><td>1.85 yd³ · 25 bags</td><td>2.47 yd³ · 34 bags</td></tr>
+<tr><td>500 sq ft</td><td>3.09 yd³ · 42 bags</td><td>4.63 yd³ · 63 bags</td><td>6.17 yd³ · 84 bags</td></tr></table>
+
+<!-- ad placement area: reserved for Auto Ads (no manual unit) -->
+<div class="ad-slot" aria-hidden="true"></div>
+
+<section class="faq">
+<h2>Frequently asked questions</h2>
+<h3>How deep should mulch be?</h3><p>2–4 inches for most beds; 3 inches is the common target. Keep mulch a few inches away from tree trunks and plant stems to prevent rot.</p><h3>How many bags of mulch are in a cubic yard?</h3><p>13.5 bags of 2 cu ft each (27 ÷ 2). In practice, order 14 bags to equal a cubic yard.</p><h3>How much area does a cubic yard of mulch cover?</h3><p>About 108 sq ft at 3 inches deep, 162 sq ft at 2 inches, and 81 sq ft at 4 inches.</p><h3>Bags or bulk mulch?</h3><p>Bags suit small jobs and sale prices. Above roughly 2 cubic yards, bulk is usually cheaper even with delivery.</p><h3>How often should mulch be replaced?</h3><p>Top up 1–2 inches each year as it decomposes; a full refresh every 2–3 years is typical for bark mulch.</p>
+</section>
+
+<div class="related"><strong>Related tools</strong><ul><li><a href="/tools/gravel-calculator/">Gravel Calculator</a></li><li><a href="/tools/concrete-slab-calculator/">Concrete Slab Calculator</a></li><li><a href="/tools/pool-volume-calculator/">Pool Volume Calculator</a></li></ul></div>
+
+<p class="disclaimer">Estimates only. Coverage varies with mulch type and settling; confirm quantities with your supplier.</p>
+</main>
+<footer class="site">Free calculators by <a href="/">SSH's DEV</a> · <a href="/tools/">Browse all tools</a></footer>
+</div>
+<script>
+
+function fmtMoney(x){if(!isFinite(x))return '—';return '$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtNum(x,d){if(!isFinite(x))return '—';return x.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function fmtMonths(m){if(!isFinite(m))return 'Never (payment too low)';var y=Math.floor(m/12),r=m%12;if(y===0)return r+' months';return y+' yr '+r+' mo ('+m+' months)';}
+function amortize(balance,aprPct,payment){
+  var r=aprPct/100/12,bal=balance,months=0,interest=0;
+  if(balance<=0)return{months:0,interest:0,total:0};
+  if(payment<=bal*r)return{months:Infinity,interest:Infinity,total:Infinity};
+  while(bal>0.005&&months<1200){var i=bal*r;interest+=i;var p=Math.min(payment,bal+i);bal=bal+i-p;months++;}
+  return{months:months,interest:interest,total:balance+interest};
+}
+
+
+function compute(v){
+  var area=v.length*v.width;
+  var cuft=area*(v.depth/12);
+  var cuyd=cuft/27;
+  var bags=Math.ceil(cuft/2);
+  return {rows:[
+    ['Bed area',fmtNum(area,0)+' sq ft'],
+    ['Mulch volume',fmtNum(cuft,1)+' cubic feet'],
+    ['Cubic yards (bulk)',fmtNum(cuyd,2)+' yd³'],
+    ['2 cu ft bags needed',fmtNum(bags,0)+' bags'],
+    ['Estimated bag cost',fmtMoney(bags*v.price)]
+  ],note:'One cubic yard covers about 108 sq ft at 3 inches deep. Bulk mulch is usually cheaper above ~2 cubic yards.'};
+}
+
+function update(){
+  var v={};
+  v.length = parseFloat(document.getElementById('length').value)||0;
+v.width = parseFloat(document.getElementById('width').value)||0;
+v.depth = parseFloat(document.getElementById('depth').value)||0;
+v.price = parseFloat(document.getElementById('price').value)||0;
+  var out=compute(v);
+  var rows=out.rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+  document.getElementById('results').innerHTML='<table>'+rows+'</table>'+(out.note?'<div class="note">'+out.note+'</div>':'');
+}
+if(typeof document!=='undefined'){
+  document.querySelectorAll('.calc input,.calc select').forEach(function(el){el.addEventListener('input',update);el.addEventListener('change',update);});
+  update();
+}
+</script>
+</body>
+</html>

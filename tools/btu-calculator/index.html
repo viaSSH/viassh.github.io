@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BTU Calculator — Air Conditioner Size for Your Room</title>
+<meta name="description" content="Find the right air conditioner size in BTU from room area, sun exposure, and occupants, based on the ENERGY STAR sizing chart.">
+<link rel="canonical" href="https://viassh.github.io/tools/btu-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BTU Calculator — Air Conditioner Size for Your Room">
+<meta property="og:description" content="Find the right air conditioner size in BTU from room area, sun exposure, and occupants, based on the ENERGY STAR sizing chart.">
+<meta property="og:url" content="https://viassh.github.io/tools/btu-calculator/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many BTU do I need per square foot?", "acceptedAnswer": {"@type": "Answer", "text": "Roughly 20 BTU per sq ft is the common rule, but the ENERGY STAR chart is more accurate because the ratio falls as rooms get larger. Use the chart, then apply sun, occupant, and kitchen adjustments."}}, {"@type": "Question", "name": "What does one ton of AC mean?", "acceptedAnswer": {"@type": "Answer", "text": "One ton of cooling equals 12,000 BTU per hour. A 24,000 BTU unit is a 2-ton system."}}, {"@type": "Question", "name": "Is a bigger air conditioner better?", "acceptedAnswer": {"@type": "Answer", "text": "No. Oversized units short-cycle, dehumidify poorly, and waste energy. Choose the smallest unit that meets your calculated load."}}, {"@type": "Question", "name": "Why do kitchens need extra capacity?", "acceptedAnswer": {"@type": "Answer", "text": "Cooking appliances add substantial heat, so ENERGY STAR guidance adds 4,000 BTU for kitchens."}}, {"@type": "Question", "name": "Does ceiling height matter?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The chart assumes roughly 8-foot ceilings. Vaulted ceilings add volume and load; for large or unusual spaces, get a professional load calculation."}}]}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2937;line-height:1.65;background:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 60px}
+header.site{border-bottom:1px solid #e5e7eb;padding:14px 0;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center}
+header.site a{color:#111827;text-decoration:none;font-weight:700}
+header.site nav a{font-weight:400;color:#2563eb;margin-left:16px;font-size:.95rem}
+h1{font-size:1.9rem;line-height:1.25;margin:.2em 0 .4em}
+h2{font-size:1.35rem;margin:1.6em 0 .5em}
+.intro{color:#374151;font-size:1.05rem}
+.calc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin:24px 0}
+.field{margin-bottom:14px}.field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}h1{font-size:1.55rem}}
+.results{margin-top:18px;background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:16px}
+.results table{width:100%;border-collapse:collapse}
+.results td{padding:7px 4px;border-bottom:1px solid #f1f5f9}
+.results td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.results tr:last-child td{border-bottom:none}
+.note{font-size:.9rem;color:#b45309;margin-top:10px}
+.ad-slot{min-height:250px;margin:28px 0;display:flex;align-items:center;justify-content:center}
+table.ref{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95rem}
+table.ref th,table.ref td{border:1px solid #e5e7eb;padding:8px 10px;text-align:left}
+table.ref th{background:#f8fafc}
+.faq h3{font-size:1.05rem;margin:1.2em 0 .3em}
+.related{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;margin:28px 0}
+.related ul{margin:.4em 0;padding-left:1.2em}.related a{color:#2563eb}
+.disclaimer{font-size:.85rem;color:#6b7280;border-top:1px solid #e5e7eb;margin-top:36px;padding-top:16px}
+footer.site{font-size:.85rem;color:#6b7280;margin-top:24px}
+.tool-list{list-style:none;padding:0}.tool-list li{border:1px solid #e5e7eb;border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.tool-list a{font-weight:700;color:#2563eb;text-decoration:none;font-size:1.05rem}
+.tool-list p{margin:.3em 0 0;color:#4b5563}
+code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:.92em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site"><a href="/">SSH's DEV</a><nav><a href="/tools/">All Tools</a><a href="/">Blog</a></nav></header>
+<main>
+<h1>BTU Calculator for Air Conditioners</h1>
+<p class="intro">Enter your room size, sun exposure, and how many people normally use the room. The calculator estimates the cooling capacity you need in BTU per hour and the equivalent AC tonnage, using the ENERGY STAR room-size chart as its base.</p>
+
+<div class="calc">
+<div class="grid2"><div class="field"><label for="area">Room area (sq ft)</label><input id="area" type="number" inputmode="decimal" step="any" value="300"></div><div class="field"><label for="sun">Sun exposure</label><select id="sun"><option value="0.9">Heavily shaded (−10%)</option><option value="1" selected>Average sun</option><option value="1.1">Very sunny (+10%)</option></select></div></div><div class="grid2"><div class="field"><label for="people">People normally in room</label><input id="people" type="number" inputmode="decimal" step="any" value="2"></div><div class="field"><label for="kitchen">Is it a kitchen?</label><select id="kitchen"><option value="0" selected>No</option><option value="4000">Yes (+4,000 BTU)</option></select></div></div>
+<div class="results" id="results" aria-live="polite"></div>
+</div>
+
+<!-- ad placement area: reserved for Auto Ads (no manual unit) -->
+<div class="ad-slot" aria-hidden="true"></div>
+
+<h2>How air conditioner sizing works</h2>
+<p>Air conditioner capacity is measured in BTU per hour — how much heat the unit can remove. The base estimate comes from the <strong>ENERGY STAR room air conditioner sizing chart</strong>, which maps floor area to capacity: roughly 5,000 BTU for up to 150 sq ft, 8,000 BTU around 350 sq ft, 12,000 BTU (one ton) around 550 sq ft, and 18,000 BTU near 1,000 sq ft. Source: ENERGY STAR, 'Room Air Conditioners' buying guidance (energystar.gov). We then apply the standard adjustments from the same guidance: add 10% for a very sunny room, subtract 10% for heavy shade, add 600 BTU for each occupant beyond two, and add 4,000 BTU for a kitchen.</p>
+<p>Bigger is not better. An oversized air conditioner cools the air quickly, shuts off, and never runs long enough to pull humidity out, leaving the room cold and clammy while wasting energy and wearing the compressor with short cycles. An undersized unit runs constantly and may not hold temperature on the hottest days. The sweet spot is the smallest unit that meets the load — which is why this calculator rounds to the nearest standard size rather than always rounding up.</p>
+<p>Floor area is only a starting point. Ceiling height (the chart assumes about 8 feet), insulation quality, window area and orientation, climate zone, and heat-generating equipment all shift the real load. For whole-home central air, a contractor should perform a Manual J load calculation rather than relying on square-foot rules. For a single room, window, portable, or mini-split unit, the chart-plus-adjustments method used here is the accepted rule of thumb. Note that portable ACs often deliver less effective cooling than their nameplate BTU suggests; look for the SACC rating when comparing.</p>
+
+<h2>Worked example</h2>
+<p>A <strong>300 sq ft living room</strong> with average sun and two occupants: the ENERGY STAR chart gives <strong>7,000 BTU</strong>, and no adjustments apply, so a 7,000 BTU unit (about 0.58 tons) fits. Make it a sunny room with four people and the estimate rises: 7,000 × 1.1 + 2 × 600 = <strong>8,900 BTU</strong>, pointing to a 9,000 BTU unit. Same room, different load — which is why the adjustments matter as much as the square footage.</p>
+
+<h2>Reference</h2>
+<table class="ref"><tr><th>Room area (sq ft)</th><th>Capacity needed (BTU/hr)</th><th>Room area (sq ft)</th><th>Capacity needed (BTU/hr)</th></tr>
+<tr><td>100–150</td><td>5,000</td><td>450–550</td><td>12,000</td></tr>
+<tr><td>150–250</td><td>6,000</td><td>550–700</td><td>14,000</td></tr>
+<tr><td>250–300</td><td>7,000</td><td>700–1,000</td><td>18,000</td></tr>
+<tr><td>300–350</td><td>8,000</td><td>1,000–1,200</td><td>21,000</td></tr>
+<tr><td>350–400</td><td>9,000</td><td>1,200–1,400</td><td>23,000</td></tr>
+<tr><td>400–450</td><td>10,000</td><td>1,400–1,500</td><td>24,000</td></tr></table>
+<p>Base chart: ENERGY STAR room air conditioner sizing guidance (energystar.gov). Adjust +10% for very sunny rooms, −10% for heavy shade, +600 BTU per extra occupant beyond two, +4,000 BTU for kitchens.</p>
+
+<!-- ad placement area: reserved for Auto Ads (no manual unit) -->
+<div class="ad-slot" aria-hidden="true"></div>
+
+<section class="faq">
+<h2>Frequently asked questions</h2>
+<h3>How many BTU do I need per square foot?</h3><p>Roughly 20 BTU per sq ft is the common rule, but the ENERGY STAR chart is more accurate because the ratio falls as rooms get larger. Use the chart, then apply sun, occupant, and kitchen adjustments.</p><h3>What does one ton of AC mean?</h3><p>One ton of cooling equals 12,000 BTU per hour. A 24,000 BTU unit is a 2-ton system.</p><h3>Is a bigger air conditioner better?</h3><p>No. Oversized units short-cycle, dehumidify poorly, and waste energy. Choose the smallest unit that meets your calculated load.</p><h3>Why do kitchens need extra capacity?</h3><p>Cooking appliances add substantial heat, so ENERGY STAR guidance adds 4,000 BTU for kitchens.</p><h3>Does ceiling height matter?</h3><p>Yes. The chart assumes roughly 8-foot ceilings. Vaulted ceilings add volume and load; for large or unusual spaces, get a professional load calculation.</p>
+</section>
+
+<div class="related"><strong>Related tools</strong><ul><li><a href="/tools/concrete-slab-calculator/">Concrete Slab Calculator</a></li><li><a href="/tools/pool-volume-calculator/">Pool Volume Calculator</a></li><li><a href="/tools/dog-calorie-calculator/">Dog Calorie Calculator</a></li></ul></div>
+
+<p class="disclaimer">Rule-of-thumb estimate based on ENERGY STAR guidance. For whole-home systems or unusual spaces, a professional Manual J load calculation is recommended.</p>
+</main>
+<footer class="site">Free calculators by <a href="/">SSH's DEV</a> · <a href="/tools/">Browse all tools</a></footer>
+</div>
+<script>
+
+function fmtMoney(x){if(!isFinite(x))return '—';return '$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtNum(x,d){if(!isFinite(x))return '—';return x.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function fmtMonths(m){if(!isFinite(m))return 'Never (payment too low)';var y=Math.floor(m/12),r=m%12;if(y===0)return r+' months';return y+' yr '+r+' mo ('+m+' months)';}
+function amortize(balance,aprPct,payment){
+  var r=aprPct/100/12,bal=balance,months=0,interest=0;
+  if(balance<=0)return{months:0,interest:0,total:0};
+  if(payment<=bal*r)return{months:Infinity,interest:Infinity,total:Infinity};
+  while(bal>0.005&&months<1200){var i=bal*r;interest+=i;var p=Math.min(payment,bal+i);bal=bal+i-p;months++;}
+  return{months:months,interest:interest,total:balance+interest};
+}
+
+
+function baseBtu(a){
+  var chart=[[150,5000],[250,6000],[300,7000],[350,8000],[400,9000],[450,10000],[550,12000],[700,14000],[1000,18000],[1200,21000],[1400,23000],[1500,24000],[2000,30000],[2500,34000]];
+  for(var i=0;i<chart.length;i++){if(a<=chart[i][0])return chart[i][1];}
+  return Math.round(a*13.6/1000)*1000;
+}
+function compute(v){
+  var base=baseBtu(v.area);
+  var adj=base*v.sun + Math.max(0,v.people-2)*600 + v.kitchen;
+  var rounded=Math.round(adj/1000)*1000;
+  return {rows:[
+    ['Base capacity (ENERGY STAR chart)',fmtNum(base,0)+' BTU/hr'],
+    ['Adjusted requirement',fmtNum(Math.round(adj),0)+' BTU/hr'],
+    ['Recommended AC size',fmtNum(rounded,0)+' BTU/hr'],
+    ['Equivalent tonnage',fmtNum(rounded/12000,2)+' tons']
+  ],note:'Oversized units short-cycle and dehumidify poorly; when between sizes, the smaller unit often comforts better.'};
+}
+
+function update(){
+  var v={};
+  v.area = parseFloat(document.getElementById('area').value)||0;
+v.sun = parseFloat(document.getElementById('sun').value)||0;
+v.people = parseFloat(document.getElementById('people').value)||0;
+v.kitchen = parseFloat(document.getElementById('kitchen').value)||0;
+  var out=compute(v);
+  var rows=out.rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+  document.getElementById('results').innerHTML='<table>'+rows+'</table>'+(out.note?'<div class="note">'+out.note+'</div>':'');
+}
+if(typeof document!=='undefined'){
+  document.querySelectorAll('.calc input,.calc select').forEach(function(el){el.addEventListener('input',update);el.addEventListener('change',update);});
+  update();
+}
+</script>
+</body>
+</html>

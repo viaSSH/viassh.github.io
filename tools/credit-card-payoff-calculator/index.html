@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit Card Payoff Calculator — Time & Interest to Debt-Free</title>
+<meta name="description" content="Calculate how long it takes to pay off a credit card balance, total interest paid, and how a fixed monthly payment compares with paying only the minimum.">
+<link rel="canonical" href="https://viassh.github.io/tools/credit-card-payoff-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Credit Card Payoff Calculator — Time &amp; Interest to Debt-Free">
+<meta property="og:description" content="Calculate how long it takes to pay off a credit card balance, total interest paid, and how a fixed monthly payment compares with paying only the minimum.">
+<meta property="og:url" content="https://viassh.github.io/tools/credit-card-payoff-calculator/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is the minimum payment calculated here?", "acceptedAnswer": {"@type": "Answer", "text": "We assume the greater of 2% of the balance or interest plus 1% of the balance, with a $25 floor \u2014 a common issuer formula. Compare with the minimum-payment disclosure on your own statement."}}, {"@type": "Question", "name": "Why does paying the minimum take so long?", "acceptedAnswer": {"@type": "Answer", "text": "Because the minimum shrinks as your balance shrinks. Early on, most of the payment covers interest, and the required amount keeps dropping, so principal repayment slows to a crawl."}}, {"@type": "Question", "name": "What if my payment is smaller than the monthly interest?", "acceptedAnswer": {"@type": "Answer", "text": "Then the balance grows every month and never reaches zero. The calculator warns you in that case; you must pay more than balance \u00d7 APR \u00f7 12 just to start making progress."}}, {"@type": "Question", "name": "Does a balance transfer help?", "acceptedAnswer": {"@type": "Answer", "text": "A 0% APR promotional transfer can help if you can clear the balance during the promo period and the transfer fee (often 3\u20135%) is smaller than the interest you would otherwise pay. Watch the go-to rate after the promotion ends."}}, {"@type": "Question", "name": "Avalanche or snowball \u2014 which is better?", "acceptedAnswer": {"@type": "Answer", "text": "Avalanche (highest APR first) minimizes total interest. Snowball (smallest balance first) gives quicker wins, which some people find easier to stick with. Mathematically avalanche wins; behaviorally, the best plan is the one you finish."}}]}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2937;line-height:1.65;background:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 60px}
+header.site{border-bottom:1px solid #e5e7eb;padding:14px 0;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center}
+header.site a{color:#111827;text-decoration:none;font-weight:700}
+header.site nav a{font-weight:400;color:#2563eb;margin-left:16px;font-size:.95rem}
+h1{font-size:1.9rem;line-height:1.25;margin:.2em 0 .4em}
+h2{font-size:1.35rem;margin:1.6em 0 .5em}
+.intro{color:#374151;font-size:1.05rem}
+.calc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin:24px 0}
+.field{margin-bottom:14px}.field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}h1{font-size:1.55rem}}
+.results{margin-top:18px;background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:16px}
+.results table{width:100%;border-collapse:collapse}
+.results td{padding:7px 4px;border-bottom:1px solid #f1f5f9}
+.results td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.results tr:last-child td{border-bottom:none}
+.note{font-size:.9rem;color:#b45309;margin-top:10px}
+.ad-slot{min-height:250px;margin:28px 0;display:flex;align-items:center;justify-content:center}
+table.ref{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95rem}
+table.ref th,table.ref td{border:1px solid #e5e7eb;padding:8px 10px;text-align:left}
+table.ref th{background:#f8fafc}
+.faq h3{font-size:1.05rem;margin:1.2em 0 .3em}
+.related{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;margin:28px 0}
+.related ul{margin:.4em 0;padding-left:1.2em}.related a{color:#2563eb}
+.disclaimer{font-size:.85rem;color:#6b7280;border-top:1px solid #e5e7eb;margin-top:36px;padding-top:16px}
+footer.site{font-size:.85rem;color:#6b7280;margin-top:24px}
+.tool-list{list-style:none;padding:0}.tool-list li{border:1px solid #e5e7eb;border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.tool-list a{font-weight:700;color:#2563eb;text-decoration:none;font-size:1.05rem}
+.tool-list p{margin:.3em 0 0;color:#4b5563}
+code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:.92em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site"><a href="/">SSH's DEV</a><nav><a href="/tools/">All Tools</a><a href="/">Blog</a></nav></header>
+<main>
+<h1>Credit Card Payoff Calculator</h1>
+<p class="intro">Enter your balance, APR, and the fixed amount you can pay each month. The calculator shows your debt-free date timeline, total interest, and how much faster (and cheaper) a fixed payment is compared with paying only the minimum.</p>
+
+<div class="calc">
+<div class="grid2"><div class="field"><label for="balance">Card balance ($)</label><input id="balance" type="number" inputmode="decimal" step="any" value="5000"></div><div class="field"><label for="apr">APR (%)</label><input id="apr" type="number" inputmode="decimal" step="any" value="22.99"></div></div><div class="grid2"><div class="field"><label for="payment">Fixed monthly payment ($)</label><input id="payment" type="number" inputmode="decimal" step="any" value="200"></div></div>
+<div class="results" id="results" aria-live="polite"></div>
+</div>
+
+<!-- ad placement area: reserved for Auto Ads (no manual unit) -->
+<div class="ad-slot" aria-hidden="true"></div>
+
+<h2>How credit card payoff is calculated</h2>
+<p>Credit cards charge interest on your average daily balance, but for planning purposes a monthly model is accurate enough: each month, interest of <code>balance × APR ÷ 12</code> is added, then your payment is subtracted. Repeating that cycle until the balance reaches zero gives the payoff time and total interest. The key insight is that early payments are mostly interest. On a $5,000 balance at 22.99% APR, the first month's interest alone is about $95.79, so a $200 payment only reduces the principal by roughly $104. As the balance falls, the interest portion shrinks and more of each payment attacks principal, which is why payoff accelerates toward the end.</p>
+<p>The comparison row models a typical minimum payment: the <strong>greater of 2% of the outstanding balance or interest plus 1% of the balance, with a $25 floor</strong>. Issuers vary, but this is a common formula, and we state it explicitly so you can sanity-check against your own statement. Note that a pure 2%-of-balance minimum at high APRs barely covers interest, which is why most issuers add the interest-plus-1% component. The trap of the minimum payment is that it shrinks as your balance shrinks, stretching repayment over many years. A fixed payment, even a modest one, keeps the principal reduction growing every month instead.</p>
+<p>If your fixed payment is less than or equal to one month's interest, the balance never falls — the calculator flags this case. The fastest lever is usually not a lower APR but a higher fixed payment: because interest compounds on the remaining balance, every extra dollar paid early removes not just that dollar but all the future interest it would have generated. If you carry balances on several cards, paying the highest-APR card first (the avalanche method) minimizes total interest, while paying the smallest balance first (the snowball method) can help motivation. Either way, stop adding new charges to the card while paying it down, or the payoff date keeps moving.</p>
+
+<h2>Worked example</h2>
+<p>Suppose you owe <strong>$5,000 at 22.99% APR</strong> and pay a fixed <strong>$200 per month</strong>. You will be debt-free in about <strong>35 months</strong> and pay roughly <strong>$1,870 in interest</strong>. Paying only the minimum stretches repayment to roughly <strong>19 years</strong> and costs over $8,000 in interest. Raising the fixed payment to $300 cuts the payoff to about 21 months and saves nearly $800 more. Try your own numbers above — small payment increases have an outsized effect because they go almost entirely to principal once interest is covered.</p>
+
+<h2>Reference</h2>
+<table class="ref"><tr><th>Monthly payment on $5,000 at 22.99% APR</th><th>Payoff time</th><th>Total interest (approx.)</th></tr>
+<tr><td>Minimum only*</td><td>~19 years</td><td>~$8,500</td></tr>
+<tr><td>$150 fixed</td><td>~4 years 6 months</td><td>~$3,050</td></tr>
+<tr><td>$200 fixed</td><td>~2 years 11 months</td><td>~$1,870</td></tr>
+<tr><td>$300 fixed</td><td>~1 year 9 months</td><td>~$1,080</td></tr>
+<tr><td>$500 fixed</td><td>~1 year</td><td>~$600</td></tr></table>
+<p>*Minimum-payment figures assume the greater of 2% of the balance or interest plus 1% of the balance, with a $25 floor. Your issuer's formula may differ; check your statement.</p>
+
+<!-- ad placement area: reserved for Auto Ads (no manual unit) -->
+<div class="ad-slot" aria-hidden="true"></div>
+
+<section class="faq">
+<h2>Frequently asked questions</h2>
+<h3>How is the minimum payment calculated here?</h3><p>We assume the greater of 2% of the balance or interest plus 1% of the balance, with a $25 floor — a common issuer formula. Compare with the minimum-payment disclosure on your own statement.</p><h3>Why does paying the minimum take so long?</h3><p>Because the minimum shrinks as your balance shrinks. Early on, most of the payment covers interest, and the required amount keeps dropping, so principal repayment slows to a crawl.</p><h3>What if my payment is smaller than the monthly interest?</h3><p>Then the balance grows every month and never reaches zero. The calculator warns you in that case; you must pay more than balance × APR ÷ 12 just to start making progress.</p><h3>Does a balance transfer help?</h3><p>A 0% APR promotional transfer can help if you can clear the balance during the promo period and the transfer fee (often 3–5%) is smaller than the interest you would otherwise pay. Watch the go-to rate after the promotion ends.</p><h3>Avalanche or snowball — which is better?</h3><p>Avalanche (highest APR first) minimizes total interest. Snowball (smallest balance first) gives quicker wins, which some people find easier to stick with. Mathematically avalanche wins; behaviorally, the best plan is the one you finish.</p>
+</section>
+
+<div class="related"><strong>Related tools</strong><ul><li><a href="/tools/loan-payoff-calculator/">Loan Payoff Calculator</a></li><li><a href="/tools/overtime-pay-calculator/">Overtime Pay Calculator</a></li><li><a href="/tools/pool-volume-calculator/">Pool Volume Calculator</a></li></ul></div>
+
+<p class="disclaimer">This calculator is for educational and planning purposes only and is not financial, tax, medical, or veterinary advice. Verify important decisions with a qualified professional.</p>
+</main>
+<footer class="site">Free calculators by <a href="/">SSH's DEV</a> · <a href="/tools/">Browse all tools</a></footer>
+</div>
+<script>
+
+function fmtMoney(x){if(!isFinite(x))return '—';return '$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtNum(x,d){if(!isFinite(x))return '—';return x.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function fmtMonths(m){if(!isFinite(m))return 'Never (payment too low)';var y=Math.floor(m/12),r=m%12;if(y===0)return r+' months';return y+' yr '+r+' mo ('+m+' months)';}
+function amortize(balance,aprPct,payment){
+  var r=aprPct/100/12,bal=balance,months=0,interest=0;
+  if(balance<=0)return{months:0,interest:0,total:0};
+  if(payment<=bal*r)return{months:Infinity,interest:Infinity,total:Infinity};
+  while(bal>0.005&&months<1200){var i=bal*r;interest+=i;var p=Math.min(payment,bal+i);bal=bal+i-p;months++;}
+  return{months:months,interest:interest,total:balance+interest};
+}
+
+
+function compute(v){
+  var fixed=amortize(v.balance,v.apr,v.payment);
+  // Minimum-payment simulation: greater of 2% of balance or interest+1% of balance, floor $25
+  var r=v.apr/100/12,bal=v.balance,months=0,interest=0;
+  while(bal>0.005&&months<1200){var i=bal*r;interest+=i;var pay=Math.min(Math.max(25,bal*0.02,i+bal*0.01),bal+i);bal=bal+i-pay;months++;}
+  var note='';
+  if(!isFinite(fixed.months))note='Your payment does not cover the monthly interest, so the balance will never shrink. Increase the payment above '+fmtMoney(v.balance*r)+' per month.';
+  return {rows:[
+    ['Time to pay off (fixed payment)',fmtMonths(fixed.months)],
+    ['Total interest (fixed payment)',fmtMoney(fixed.interest)],
+    ['Total paid (fixed payment)',fmtMoney(fixed.total)],
+    ['Time to pay off (minimum only*)',fmtMonths(months)],
+    ['Total interest (minimum only*)',fmtMoney(interest)],
+    ['Interest saved vs. minimum',isFinite(fixed.interest)?fmtMoney(interest-fixed.interest):'—']
+  ],note:note};
+}
+
+function update(){
+  var v={};
+  v.balance = parseFloat(document.getElementById('balance').value)||0;
+v.apr = parseFloat(document.getElementById('apr').value)||0;
+v.payment = parseFloat(document.getElementById('payment').value)||0;
+  var out=compute(v);
+  var rows=out.rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+  document.getElementById('results').innerHTML='<table>'+rows+'</table>'+(out.note?'<div class="note">'+out.note+'</div>':'');
+}
+if(typeof document!=='undefined'){
+  document.querySelectorAll('.calc input,.calc select').forEach(function(el){el.addEventListener('input',update);el.addEventListener('change',update);});
+  update();
+}
+</script>
+</body>
+</html>

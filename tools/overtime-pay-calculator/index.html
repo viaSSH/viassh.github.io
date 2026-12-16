@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overtime Pay Calculator — Time-and-a-Half & Weekly Pay</title>
+<meta name="description" content="Calculate overtime pay at 1.5× your hourly rate, total weekly pay, and the estimated &#x27;no tax on overtime&#x27; deduction for 2025–2028.">
+<link rel="canonical" href="https://viassh.github.io/tools/overtime-pay-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Overtime Pay Calculator — Time-and-a-Half &amp; Weekly Pay">
+<meta property="og:description" content="Calculate overtime pay at 1.5× your hourly rate, total weekly pay, and the estimated &#x27;no tax on overtime&#x27; deduction for 2025–2028.">
+<meta property="og:url" content="https://viassh.github.io/tools/overtime-pay-calculator/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is overtime really tax-free now?", "acceptedAnswer": {"@type": "Answer", "text": "No. For 2025\u20132028 you can deduct only the premium half of FLSA-required overtime (the extra 0.5\u00d7), capped at $12,500 per year ($25,000 joint), with an income phase-out. The base pay for overtime hours is still taxed, and payroll taxes still apply."}}, {"@type": "Question", "name": "When does overtime start?", "acceptedAnswer": {"@type": "Answer", "text": "Federally, after 40 hours in a workweek for non-exempt employees. Some states (such as California) also require daily overtime after 8 hours, and contracts may be more generous."}}, {"@type": "Question", "name": "What is time-and-a-half?", "acceptedAnswer": {"@type": "Answer", "text": "1.5 times your regular hourly rate. At $20/hour, an overtime hour pays $30: $20 base plus a $10 premium."}}, {"@type": "Question", "name": "Do salaried employees get overtime?", "acceptedAnswer": {"@type": "Answer", "text": "Salaried non-exempt employees do. Exempt employees (certain executive, administrative, and professional roles meeting salary and duties tests) generally do not."}}, {"@type": "Question", "name": "How do I claim the overtime deduction?", "acceptedAnswer": {"@type": "Answer", "text": "Your employer reports qualified overtime premium pay (on Form W-2 or a separate statement). You claim the deduction on your federal return for tax years 2025\u20132028, whether or not you itemize. Confirm details with a tax professional."}}]}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2937;line-height:1.65;background:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 60px}
+header.site{border-bottom:1px solid #e5e7eb;padding:14px 0;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center}
+header.site a{color:#111827;text-decoration:none;font-weight:700}
+header.site nav a{font-weight:400;color:#2563eb;margin-left:16px;font-size:.95rem}
+h1{font-size:1.9rem;line-height:1.25;margin:.2em 0 .4em}
+h2{font-size:1.35rem;margin:1.6em 0 .5em}
+.intro{color:#374151;font-size:1.05rem}
+.calc{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin:24px 0}
+.field{margin-bottom:14px}.field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}h1{font-size:1.55rem}}
+.results{margin-top:18px;background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:16px}
+.results table{width:100%;border-collapse:collapse}
+.results td{padding:7px 4px;border-bottom:1px solid #f1f5f9}
+.results td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.results tr:last-child td{border-bottom:none}
+.note{font-size:.9rem;color:#b45309;margin-top:10px}
+.ad-slot{min-height:250px;margin:28px 0;display:flex;align-items:center;justify-content:center}
+table.ref{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95rem}
+table.ref th,table.ref td{border:1px solid #e5e7eb;padding:8px 10px;text-align:left}
+table.ref th{background:#f8fafc}
+.faq h3{font-size:1.05rem;margin:1.2em 0 .3em}
+.related{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;margin:28px 0}
+.related ul{margin:.4em 0;padding-left:1.2em}.related a{color:#2563eb}
+.disclaimer{font-size:.85rem;color:#6b7280;border-top:1px solid #e5e7eb;margin-top:36px;padding-top:16px}
+footer.site{font-size:.85rem;color:#6b7280;margin-top:24px}
+.tool-list{list-style:none;padding:0}.tool-list li{border:1px solid #e5e7eb;border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.tool-list a{font-weight:700;color:#2563eb;text-decoration:none;font-size:1.05rem}
+.tool-list p{margin:.3em 0 0;color:#4b5563}
+code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:.92em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site"><a href="/">SSH's DEV</a><nav><a href="/tools/">All Tools</a><a href="/">Blog</a></nav></header>
+<main>
+<h1>Overtime Pay Calculator</h1>
+<p class="intro">Enter your hourly rate and total hours worked this week. The calculator splits regular and overtime hours, applies time-and-a-half, and estimates the federal 'no tax on overtime' deduction available for tax years 2025–2028.</p>
+
+<div class="calc">
+<div class="grid2"><div class="field"><label for="rate">Hourly rate ($)</label><input id="rate" type="number" inputmode="decimal" step="any" value="25"></div><div class="field"><label for="hours">Hours worked this week</label><input id="hours" type="number" inputmode="decimal" step="any" value="50"></div></div>
+<div class="results" id="results" aria-live="polite"></div>
+</div>
+
+<!-- ad placement area: reserved for Auto Ads (no manual unit) -->
+<div class="ad-slot" aria-hidden="true"></div>
+
+<h2>How overtime pay is calculated</h2>
+<p>Under the federal Fair Labor Standards Act (FLSA), most non-exempt employees must be paid at least <strong>1.5 times their regular rate</strong> for hours worked over 40 in a workweek. The formula is simple: <code>regular pay = 40 × rate</code> and <code>overtime pay = overtime hours × rate × 1.5</code>. Some states go further — California, for example, requires daily overtime after 8 hours and double time after 12 — and union contracts or employer policies may pay more. This calculator uses the federal weekly standard, so treat it as a baseline and check your state rules and pay stub.</p>
+<p>The <strong>'no tax on overtime'</strong> provision, in effect for tax years <strong>2025 through 2028</strong>, lets eligible workers deduct the <em>premium portion</em> of overtime pay — the extra half in time-and-a-half — from federal taxable income. It does not make all overtime pay tax-free: if you earn $25/hour and work an overtime hour at $37.50, only the $12.50 premium is deductible. The deduction is capped at <strong>$12,500 per year</strong> ($25,000 for married couples filing jointly), phases out at higher incomes (modified AGI above $150,000, or $300,000 joint), and applies only to overtime required under the FLSA. Payroll taxes still apply, and state treatment varies. Employers report the qualified premium amount for your tax return.</p>
+<p>Two common surprises: salaried non-exempt workers still earn overtime (their regular rate is salary divided by hours), and bonuses or shift differentials can raise the regular rate used for the overtime calculation. If your paycheck looks short, compare the hours, rate, and premium on your stub against this breakdown and ask payroll to explain any difference.</p>
+
+<h2>Worked example</h2>
+<p>At <strong>$25/hour</strong> working <strong>50 hours</strong> in a week: regular pay is 40 × $25 = <strong>$1,000</strong>, overtime pay is 10 × $37.50 = <strong>$375</strong>, for a gross weekly total of <strong>$1,375</strong>. The deductible premium portion is 10 × $12.50 = <strong>$125 for the week</strong>. If you worked that schedule all 52 weeks, the annual premium would be $6,500 — under the $12,500 cap, so the full amount could be deductible on your federal return for 2025–2028, subject to the income phase-out.</p>
+
+<h2>Reference</h2>
+<table class="ref"><tr><th>Hours this week at $25/hr</th><th>Overtime hours</th><th>Gross weekly pay</th><th>Deductible premium/week</th></tr>
+<tr><td>40</td><td>0</td><td>$1,000.00</td><td>$0</td></tr>
+<tr><td>45</td><td>5</td><td>$1,187.50</td><td>$62.50</td></tr>
+<tr><td>50</td><td>10</td><td>$1,375.00</td><td>$125.00</td></tr>
+<tr><td>60</td><td>20</td><td>$1,750.00</td><td>$250.00</td></tr></table>
+
+<!-- ad placement area: reserved for Auto Ads (no manual unit) -->
+<div class="ad-slot" aria-hidden="true"></div>
+
+<section class="faq">
+<h2>Frequently asked questions</h2>
+<h3>Is overtime really tax-free now?</h3><p>No. For 2025–2028 you can deduct only the premium half of FLSA-required overtime (the extra 0.5×), capped at $12,500 per year ($25,000 joint), with an income phase-out. The base pay for overtime hours is still taxed, and payroll taxes still apply.</p><h3>When does overtime start?</h3><p>Federally, after 40 hours in a workweek for non-exempt employees. Some states (such as California) also require daily overtime after 8 hours, and contracts may be more generous.</p><h3>What is time-and-a-half?</h3><p>1.5 times your regular hourly rate. At $20/hour, an overtime hour pays $30: $20 base plus a $10 premium.</p><h3>Do salaried employees get overtime?</h3><p>Salaried non-exempt employees do. Exempt employees (certain executive, administrative, and professional roles meeting salary and duties tests) generally do not.</p><h3>How do I claim the overtime deduction?</h3><p>Your employer reports qualified overtime premium pay (on Form W-2 or a separate statement). You claim the deduction on your federal return for tax years 2025–2028, whether or not you itemize. Confirm details with a tax professional.</p>
+</section>
+
+<div class="related"><strong>Related tools</strong><ul><li><a href="/tools/credit-card-payoff-calculator/">Credit Card Payoff Calculator</a></li><li><a href="/tools/loan-payoff-calculator/">Loan Payoff Calculator</a></li><li><a href="/tools/treadmill-calorie-calculator/">Treadmill Calorie Calculator</a></li></ul></div>
+
+<p class="disclaimer">This calculator is for educational and planning purposes only and is not financial, tax, medical, or veterinary advice. Verify important decisions with a qualified professional.</p>
+</main>
+<footer class="site">Free calculators by <a href="/">SSH's DEV</a> · <a href="/tools/">Browse all tools</a></footer>
+</div>
+<script>
+
+function fmtMoney(x){if(!isFinite(x))return '—';return '$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtNum(x,d){if(!isFinite(x))return '—';return x.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function fmtMonths(m){if(!isFinite(m))return 'Never (payment too low)';var y=Math.floor(m/12),r=m%12;if(y===0)return r+' months';return y+' yr '+r+' mo ('+m+' months)';}
+function amortize(balance,aprPct,payment){
+  var r=aprPct/100/12,bal=balance,months=0,interest=0;
+  if(balance<=0)return{months:0,interest:0,total:0};
+  if(payment<=bal*r)return{months:Infinity,interest:Infinity,total:Infinity};
+  while(bal>0.005&&months<1200){var i=bal*r;interest+=i;var p=Math.min(payment,bal+i);bal=bal+i-p;months++;}
+  return{months:months,interest:interest,total:balance+interest};
+}
+
+
+function compute(v){
+  var reg=Math.min(v.hours,40),ot=Math.max(0,v.hours-40);
+  var regPay=reg*v.rate,otPay=ot*v.rate*1.5,premium=ot*v.rate*0.5;
+  var annualPremium=premium*52;
+  var deduction=Math.min(annualPremium,12500);
+  return {rows:[
+    ['Regular hours',fmtNum(reg,1)+' hrs'],
+    ['Overtime hours',fmtNum(ot,1)+' hrs'],
+    ['Regular pay',fmtMoney(regPay)],
+    ['Overtime pay (1.5× rate)',fmtMoney(otPay)],
+    ['Total weekly pay (gross)',fmtMoney(regPay+otPay)],
+    ['Overtime premium portion (0.5×) this week',fmtMoney(premium)],
+    ['Est. annual premium (×52 weeks)',fmtMoney(annualPremium)],
+    ['Est. federal deduction (cap $12,500)',fmtMoney(deduction)]
+  ],note:ot===0?'No overtime: federal overtime rules generally apply to hours over 40 in a workweek.':''};
+}
+
+function update(){
+  var v={};
+  v.rate = parseFloat(document.getElementById('rate').value)||0;
+v.hours = parseFloat(document.getElementById('hours').value)||0;
+  var out=compute(v);
+  var rows=out.rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+  document.getElementById('results').innerHTML='<table>'+rows+'</table>'+(out.note?'<div class="note">'+out.note+'</div>':'');
+}
+if(typeof document!=='undefined'){
+  document.querySelectorAll('.calc input,.calc select').forEach(function(el){el.addEventListener('input',update);el.addEventListener('change',update);});
+  update();
+}
+</script>
+</body>
+</html>

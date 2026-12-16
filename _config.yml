@@ -20,7 +20,7 @@ title                    : "SSH's DEV"
 title_separator          : "-"
 subtitle                 : # site tagline that appears below site title in masthead
 name                     : "SSH"
-description              : "SSH's WORLD"
+description              : "DevOps·Kubernetes·CI/CD·AWS 실무 트러블슈팅부터 IT·생활 정보까지, 직접 경험하고 정리한 기록을 공유합니다."
 url                      : "https://viassh.github.io" # the base hostname & protocol for your site e.g. "https://mmistakes.github.io"
 baseurl                  : # the subpath of your site, e.g. "/blog"
 repository               : "viassh/viassh.github.io" # GitHub username/repo-name e.g. "mmistakes/minimal-mistakes"
@@ -75,13 +75,14 @@ facebook:
   username               :
   app_id                 :
   publisher              :
-og_image                 : # Open Graph/Twitter default site image
+og_image                 : "/assets/images/SSH.png" # Open Graph/Twitter default site image
 # For specifying social profiles
 # - https://developers.google.com/structured-data/customize/social-profiles
 social:
   type                   : # Person or Organization (defaults to Person)
   name                   : # If the user or organization name differs from the site's name
   links: # An array of links to social media profiles
+    - "https://github.com/viaSSH"
 
 # Analytics
 analytics:

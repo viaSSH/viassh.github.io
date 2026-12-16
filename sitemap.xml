@@ -1,7 +1,13 @@
 ---
 ---
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>{{ site.url }}/</loc>
+    {% if site.posts.first %}<lastmod>{{ site.posts.first.date | date_to_xmlschema }}</lastmod>{% endif %}
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
   {% for post in site.posts %}
     <url>
       <loc>{{ site.url }}{{ post.url }}</loc>
@@ -24,5 +30,20 @@
       {% endif %}
 
     </url>
+  {% endfor %}
+  {% for page in site.pages %}
+    {% unless page.url contains "." %}
+      {% unless page.url == "/" %}
+        {% unless page.hidden %}
+          {% if page.sitemap != false %}
+    <url>
+      <loc>{{ site.url }}{{ page.url }}</loc>
+      <changefreq>weekly</changefreq>
+      <priority>0.6</priority>
+    </url>
+          {% endif %}
+        {% endunless %}
+      {% endunless %}
+    {% endunless %}
   {% endfor %}
 </urlset>

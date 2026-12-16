@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Block Drop Online Free — Falling Blocks Puzzle Game</title>
+<meta name="description" content="Play Block Drop free in your browser. Stack falling blocks, clear lines, level up as the speed rises, and chase your best score. No download needed.">
+<link rel="canonical" href="https://viassh.github.io/games/block-drop/">
+<meta property="og:title" content="Play Block Drop Online Free — Falling Blocks Puzzle Game">
+<meta property="og:description" content="Stack falling blocks, clear lines, and survive the speed-up. Free to play in your browser, on desktop and mobile.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://viassh.github.io/games/block-drop/">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('ssh-tools-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<link rel="stylesheet" href="../assets/games.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "Is Block Drop free to play?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Block Drop runs entirely in your web browser, so there is nothing to download or install and no account to create. It works on desktop and mobile, and you can start a new game whenever you like."}},
+    {"@type": "Question", "name": "How do I score the most points?", "acceptedAnswer": {"@type": "Answer", "text": "Clearing several lines at once is worth far more than clearing them one at a time. One line scores 100 points, two lines 300, three lines 500, and four lines at once 800, all multiplied by your current level. Soft drops and hard drops add a few extra points per cell."}},
+    {"@type": "Question", "name": "How do levels and speed work?", "acceptedAnswer": {"@type": "Answer", "text": "Every ten lines you clear raises your level by one, and the blocks fall faster at each new level. Higher levels also multiply your line-clear points, so surviving longer is the key to a big score."}},
+    {"@type": "Question", "name": "Is my best score saved?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Your best score is stored in your browser on this device and shown next to your current score. Clearing your browser site data will reset it, and scores are not shared between different browsers or devices."}}
+  ]
+}
+</script>
+<style>
+  .play-area{display:flex;gap:18px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+  .board-box{position:relative}
+  canvas#board{width:min(300px,64vw);touch-action:none}
+  .side-panel{display:flex;flex-direction:column;gap:10px;align-items:center;min-width:112px}
+  .next-box{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;text-align:center}
+  .next-box .label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  canvas#next{display:block}
+  .side-hint{color:var(--muted);font-size:.85rem;text-align:center;max-width:150px;margin:0}
+  @media (max-width:520px){.side-hint{display:none}.side-panel{min-width:96px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="/">SSH's DEV</a>
+    <nav>
+      <a href="/tools/">Tools</a>
+      <a href="/games/">Games</a>
+      <button class="theme-toggle" type="button" aria-label="Switch theme">🌙</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Block Drop</h1>
+    <p>The classic falling-blocks puzzle, free in your browser. Stack the pieces, clear lines, and keep the tower low as the speed climbs.</p>
+  </section>
+
+  <section class="card" aria-label="Block Drop game">
+    <div class="game-head">
+      <div class="stats">
+        <div class="stat"><span class="label">Score</span><span class="value" id="score">0</span></div>
+        <div class="stat"><span class="label">Best</span><span class="value" id="best">0</span></div>
+        <div class="stat"><span class="label">Level</span><span class="value" id="level">1</span></div>
+        <div class="stat"><span class="label">Lines</span><span class="value" id="lines">0</span></div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="btn-start" type="button">Start</button>
+        <button class="btn" id="btn-pause" type="button" disabled>Pause</button>
+        <button class="btn" id="btn-restart" type="button">Restart</button>
+      </div>
+    </div>
+
+    <div class="play-area">
+      <div class="board-box">
+        <canvas class="game" id="board" width="300" height="600" aria-label="Block Drop board, 10 columns by 20 rows"></canvas>
+      </div>
+      <div class="side-panel">
+        <div class="next-box">
+          <span class="label">Next</span>
+          <canvas id="next" width="96" height="72" aria-label="Next block preview"></canvas>
+        </div>
+        <p class="side-hint">The faint outline shows where your block will land.</p>
+      </div>
+    </div>
+
+    <p class="status" id="status" aria-live="polite">Press Start, then stack the falling blocks and clear lines.</p>
+
+    <div class="touch-pad" aria-label="Touch controls">
+      <button class="btn" type="button" data-action="left" aria-label="Move left">◀</button>
+      <button class="btn" type="button" data-action="right" aria-label="Move right">▶</button>
+      <button class="btn" type="button" data-action="rotate" aria-label="Rotate">⟳</button>
+      <button class="btn" type="button" data-action="down" aria-label="Move down">▼</button>
+      <button class="btn" type="button" data-action="drop" aria-label="Hard drop">⤓</button>
+    </div>
+  </section>
+
+  <div class="ad-slot" aria-hidden="true"><!-- AdSense auto ads --></div>
+
+  <section class="card">
+    <h2>How to play</h2>
+    <p>Block Drop is a falling-blocks puzzle played on a well that is ten columns wide and twenty rows tall. Four-square blocks in seven different shapes drop from the top of the well one at a time. Your job is to guide each block into place so that it forms complete horizontal lines with the blocks already stacked below. When a line is completely filled, it disappears, everything above it drops down, and you score points. The game ends when the stack grows so tall that a new block has no room to enter the well.</p>
+    <p>On a keyboard, move the falling block with <kbd>←</kbd> and <kbd>→</kbd>, rotate it with <kbd>↑</kbd> or <kbd>X</kbd>, and nudge it downward faster with <kbd>↓</kbd>. Press <kbd>Space</kbd> for a hard drop that slams the block straight to the bottom, and <kbd>P</kbd> to pause or resume. On a phone or tablet, use the on-screen buttons, or play directly on the board: drag sideways to move, tap to rotate, drag down to speed the fall, and flick down to hard drop. A faint ghost outline always marks the exact spot where the block will land, and the preview box shows which shape is coming next, so plan one move ahead.</p>
+    <p>Scoring rewards ambition. Clearing one line earns 100 points, two lines 300, three lines 500, and four lines at once a hefty 800, all multiplied by your current level. Soft drops add one point per cell and hard drops add two, so decisive play pays off. Every ten lines raises your level and makes the blocks fall faster, which means a flat, tidy stack is your best friend: avoid burying empty holes, keep one column open for the long straight block, and resist clearing single lines when a bigger clear is close. How long can you survive the speed-up?</p>
+  </section>
+
+  <div class="ad-slot" aria-hidden="true"><!-- AdSense auto ads --></div>
+
+  <section class="card">
+    <h2>Frequently asked questions</h2>
+    <details>
+      <summary>Is Block Drop free to play?</summary>
+      <p>Yes. Block Drop runs entirely in your web browser, so there is nothing to download or install and no account to create. It works on desktop and mobile, and you can start a new game whenever you like.</p>
+    </details>
+    <details>
+      <summary>How do I score the most points?</summary>
+      <p>Clearing several lines at once is worth far more than clearing them one at a time. One line scores 100 points, two lines 300, three lines 500, and four lines at once 800, all multiplied by your current level. Soft drops and hard drops add a few extra points per cell.</p>
+    </details>
+    <details>
+      <summary>How do levels and speed work?</summary>
+      <p>Every ten lines you clear raises your level by one, and the blocks fall faster at each new level. Higher levels also multiply your line-clear points, so surviving longer is the key to a big score.</p>
+    </details>
+    <details>
+      <summary>Is my best score saved?</summary>
+      <p>Yes. Your best score is stored in your browser on this device and shown next to your current score. Clearing your browser site data will reset it, and scores are not shared between different browsers or devices.</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>More games</h2>
+    <div class="related">
+      <a href="../merge-tiles/"><span class="t">Merge Tiles</span><span class="d">Slide numbered tiles together and merge matching pairs into bigger and bigger numbers.</span></a>
+      <a href="../snake/"><span class="t">Snake</span><span class="d">Guide the snake, eat the food, and grow longer without biting your own tail.</span></a>
+      <a href="../breakout/"><span class="t">Breakout</span><span class="d">Bounce the ball off your paddle and smash every brick on the wall.</span></a>
+    </div>
+  </section>
+
+  <footer class="site">
+    <p>© 2026 SSH's DEV · <a href="/tools/">Tools</a> · <a href="/games/">Games</a></p>
+  </footer>
+</div>
+
+<script src="../assets/games.js"></script>
+<script>
+(function(){
+  "use strict";
+  /* CORE-START */
+  var COLS=10, ROWS=20;
+  var SHAPES={
+    I:[[1,1,1,1]],
+    O:[[1,1],[1,1]],
+    T:[[0,1,0],[1,1,1]],
+    S:[[0,1,1],[1,1,0]],
+    Z:[[1,1,0],[0,1,1]],
+    J:[[1,0,0],[1,1,1]],
+    L:[[0,0,1],[1,1,1]]
+  };
+  var TYPES=Object.keys(SHAPES);
+  function emptyBoard(){
+    var b=[];
+    for(var r=0;r<ROWS;r++){var row=[];for(var c=0;c<COLS;c++)row.push(null);b.push(row);}
+    return b;
+  }
+  function rotateMatrix(m){
+    return m[0].map(function(_,i){
+      return m.map(function(row){return row[i];}).reverse();
+    });
+  }
+  function collides(board,shape,x,y){
+    for(var r=0;r<shape.length;r++){
+      for(var c=0;c<shape[r].length;c++){
+        if(!shape[r][c])continue;
+        var bx=x+c, by=y+r;
+        if(bx<0||bx>=COLS||by>=ROWS)return true;
+        if(by>=0&&board[by][bx])return true;
+      }
+    }
+    return false;
+  }
+  function lockPiece(board,type,shape,x,y){
+    var next=board.map(function(row){return row.slice();});
+    for(var r=0;r<shape.length;r++){
+      for(var c=0;c<shape[r].length;c++){
+        if(!shape[r][c])continue;
+        var bx=x+c, by=y+r;
+        if(by>=0&&by<ROWS&&bx>=0&&bx<COLS)next[by][bx]=type;
+      }
+    }
+    return next;
+  }
+  function clearLines(board){
+    var kept=board.filter(function(row){
+      return row.some(function(v){return !v;});
+    });
+    var cleared=ROWS-kept.length;
+    while(kept.length<ROWS){
+      var row=[];for(var c=0;c<COLS;c++)row.push(null);
+      kept.unshift(row);
+    }
+    return {board:kept,cleared:cleared};
+  }
+  function ghostY(board,shape,x,y){
+    while(!collides(board,shape,x,y+1))y++;
+    return y;
+  }
+  function tryRotate(board,piece){
+    var rotated=rotateMatrix(piece.shape);
+    var kicks=[[0,0],[-1,0],[1,0],[-2,0],[2,0],[-3,0],[3,0],[0,-1],[-1,-1],[1,-1],[0,-2]];
+    for(var i=0;i<kicks.length;i++){
+      var nx=piece.x+kicks[i][0], ny=piece.y+kicks[i][1];
+      if(!collides(board,rotated,nx,ny)){
+        return {type:piece.type,shape:rotated,x:nx,y:ny};
+      }
+    }
+    return null;
+  }
+  function linePoints(cleared,level){
+    return [0,100,300,500,800][cleared]*level;
+  }
+  function dropInterval(level){
+    return Math.max(70,Math.round(800*Math.pow(0.82,level-1)));
+  }
+  /* CORE-END */
+
+  var COLORS={I:"#06b6d4",O:"#eab308",T:"#a855f7",S:"#22c55e",Z:"#ef4444",J:"#3b82f6",L:"#f97316"};
+  var CELL=30;
+  var canvas=document.getElementById("board");
+  var ctx=canvas.getContext("2d");
+  var nextCanvas=document.getElementById("next");
+  var nctx=nextCanvas.getContext("2d");
+  var els={
+    score:document.getElementById("score"),
+    best:document.getElementById("best"),
+    level:document.getElementById("level"),
+    lines:document.getElementById("lines"),
+    status:document.getElementById("status"),
+    start:document.getElementById("btn-start"),
+    pause:document.getElementById("btn-pause"),
+    restart:document.getElementById("btn-restart")
+  };
+
+  var board=emptyBoard();
+  var queue=[];
+  var current=null;
+  var score=0, lines=0, level=1;
+  var state="ready"; /* ready | playing | paused | over */
+  var rafId=null, lastTs=0, dropAcc=0, lockTimer=0, lockResets=0;
+  var best=window.Games.getBest("block-drop")||0;
+
+  function refillQueue(){
+    var bag=TYPES.slice();
+    for(var i=bag.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));
+      var t=bag[i];bag[i]=bag[j];bag[j]=t;
+    }
+    queue=queue.concat(bag);
+  }
+  function nextType(){
+    if(queue.length<2)refillQueue();
+    return queue.shift();
+  }
+  function peekType(){
+    if(queue.length<1)refillQueue();
+    return queue[0];
+  }
+  function spawn(){
+    var type=nextType();
+    var shape=SHAPES[type].map(function(row){return row.slice();});
+    var x=Math.floor((COLS-shape[0].length)/2);
+    current={type:type,shape:shape,x:x,y:0};
+    dropAcc=0;lockTimer=0;lockResets=0;
+    if(collides(board,shape,x,0)){
+      gameOver();
+    }
+  }
+  function setStatus(msg,kind){
+    els.status.textContent=msg;
+    els.status.className="status"+(kind?" "+kind:"");
+  }
+  function updateStats(){
+    els.score.textContent=score;
+    els.best.textContent=Math.max(best,score);
+    els.level.textContent=level;
+    els.lines.textContent=lines;
+  }
+  function syncButtons(){
+    els.start.disabled=(state==="playing");
+    els.start.textContent=(state==="paused")?"Resume":"Start";
+    els.pause.disabled=(state!=="playing");
+    els.pause.textContent="Pause";
+  }
+  function themeColors(){
+    var dark=document.documentElement.getAttribute("data-theme")==="dark";
+    return {
+      bg:dark?"#0f1729":"#f8fafc",
+      grid:dark?"rgba(148,163,184,.14)":"rgba(100,116,139,.14)",
+      ghost:dark?"rgba(230,237,247,.45)":"rgba(23,35,59,.4)"
+    };
+  }
+  function drawCell(g,x,y,size,color,ghost){
+    var pad=Math.max(1,size*0.04);
+    var px=x*size+pad, py=y*size+pad, s=size-pad*2, r=Math.min(6,size*0.18);
+    g.beginPath();
+    g.moveTo(px+r,py);
+    g.arcTo(px+s,py,px+s,py+s,r);
+    g.arcTo(px+s,py+s,px,py+s,r);
+    g.arcTo(px,py+s,px,py,r);
+    g.arcTo(px,py,px+s,py,r);
+    g.closePath();
+    if(ghost){
+      g.strokeStyle=color;g.lineWidth=2;g.stroke();
+    }else{
+      g.fillStyle=color;g.fill();
+      g.fillStyle="rgba(255,255,255,.22)";
+      g.fillRect(px+2,py+2,s-4,Math.max(2,s*0.22));
+    }
+  }
+  function draw(){
+    var tc=themeColors();
+    ctx.fillStyle=tc.bg;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle=tc.grid;ctx.lineWidth=1;
+    for(var c=1;c<COLS;c++){ctx.beginPath();ctx.moveTo(c*CELL+.5,0);ctx.lineTo(c*CELL+.5,canvas.height);ctx.stroke();}
+    for(var r=1;r<ROWS;r++){ctx.beginPath();ctx.moveTo(0,r*CELL+.5);ctx.lineTo(canvas.width,r*CELL+.5);ctx.stroke();}
+    for(var y=0;y<ROWS;y++){
+      for(var x=0;x<COLS;x++){
+        if(board[y][x])drawCell(ctx,x,y,CELL,COLORS[board[y][x]],false);
+      }
+    }
+    if(current&&(state==="playing"||state==="paused")){
+      var gy=ghostY(board,current.shape,current.x,current.y);
+      if(gy!==current.y){
+        eachCell(current.shape,function(cx,cy){
+          drawCell(ctx,current.x+cx,gy+cy,CELL,tc.ghost,true);
+        });
+      }
+      eachCell(current.shape,function(cx,cy){
+        if(current.y+cy>=0)drawCell(ctx,current.x+cx,current.y+cy,CELL,COLORS[current.type],false);
+      });
+    }
+    drawNext();
+  }
+  function eachCell(shape,fn){
+    for(var r=0;r<shape.length;r++)
+      for(var c=0;c<shape[r].length;c++)
+        if(shape[r][c])fn(c,r);
+  }
+  function drawNext(){
+    var tc=themeColors();
+    nctx.fillStyle=tc.bg;
+    nctx.fillRect(0,0,nextCanvas.width,nextCanvas.height);
+    if(state==="ready"||state==="over")return;
+    var type=peekType();
+    var shape=SHAPES[type];
+    var size=22;
+    var ox=(nextCanvas.width-shape[0].length*size)/2/size;
+    var oy=(nextCanvas.height-shape.length*size)/2/size;
+    eachCell(shape,function(cx,cy){
+      drawCell(nctx,ox+cx,oy+cy,size,COLORS[type],false);
+    });
+  }
+  function grounded(){
+    return current&&collides(board,current.shape,current.x,current.y+1);
+  }
+  function afterMove(){
+    if(grounded()&&lockResets<12){lockTimer=0;lockResets++;}
+    draw();
+  }
+  function move(dx){
+    if(state!=="playing"||!current)return;
+    if(!collides(board,current.shape,current.x+dx,current.y)){
+      current.x+=dx;afterMove();
+    }
+  }
+  function rotate(){
+    if(state!=="playing"||!current)return;
+    var rotated=tryRotate(board,current);
+    if(rotated){current=rotated;afterMove();}
+  }
+  function softDrop(){
+    if(state!=="playing"||!current)return;
+    if(!grounded()){
+      current.y++;score+=1;dropAcc=0;updateStats();draw();
+    }
+  }
+  function hardDrop(){
+    if(state!=="playing"||!current)return;
+    var gy=ghostY(board,current.shape,current.x,current.y);
+    score+=(gy-current.y)*2;
+    current.y=gy;
+    lockCurrent();
+  }
+  function lockCurrent(){
+    board=lockPiece(board,current.type,current.shape,current.x,current.y);
+    var result=clearLines(board);
+    board=result.board;
+    if(result.cleared>0){
+      score+=linePoints(result.cleared,level);
+      lines+=result.cleared;
+      var newLevel=Math.floor(lines/10)+1;
+      if(newLevel>level){
+        level=newLevel;
+        setStatus("Level "+level+"! The blocks fall faster now.","good");
+      }else if(result.cleared===4){
+        setStatus("Four lines at once — big points!","good");
+      }else{
+        setStatus(result.cleared+(result.cleared===1?" line":" lines")+" cleared.");
+      }
+    }
+    if(score>best){
+      best=score;
+      window.Games.setBest("block-drop",score,"max");
+    }
+    updateStats();
+    spawn();
+    draw();
+  }
+  function gameOver(){
+    state="over";
+    current=null;
+    if(score>best){
+      best=score;
+      window.Games.setBest("block-drop",score,"max");
+    }
+    updateStats();syncButtons();draw();
+    setStatus("Game over! You scored "+score+" points. Press Restart to play again.","bad");
+  }
+  function loop(ts){
+    if(state!=="playing")return;
+    var dt=Math.min(100,ts-(lastTs||ts));
+    lastTs=ts;
+    if(current){
+      if(grounded()){
+        lockTimer+=dt;
+        if(lockTimer>=450)lockCurrent();
+      }else{
+        lockTimer=0;
+        dropAcc+=dt;
+        var interval=dropInterval(level);
+        while(dropAcc>=interval&&current&&!grounded()){
+          current.y++;
+          dropAcc-=interval;
+        }
+        if(grounded())dropAcc=0;
+      }
+    }
+    draw();
+    if(state==="playing")rafId=requestAnimationFrame(loop);
+  }
+  function startLoop(){
+    lastTs=0;dropAcc=0;
+    if(rafId)cancelAnimationFrame(rafId);
+    rafId=requestAnimationFrame(loop);
+  }
+  function newGame(){
+    board=emptyBoard();
+    queue=[];
+    score=0;lines=0;level=1;
+    state="playing";
+    spawn();
+    updateStats();syncButtons();
+    setStatus("Good luck! Clear lines and keep the stack low.");
+    draw();startLoop();
+  }
+  function pauseGame(){
+    if(state!=="playing")return;
+    state="paused";
+    if(rafId)cancelAnimationFrame(rafId);
+    syncButtons();draw();
+    setStatus("Paused. Press Resume to keep playing.");
+  }
+  function resumeGame(){
+    if(state!=="paused")return;
+    state="playing";
+    syncButtons();
+    setStatus("Back to it — watch the stack!");
+    draw();startLoop();
+  }
+
+  els.start.addEventListener("click",function(){
+    if(state==="paused")resumeGame();
+    else if(state!=="playing")newGame();
+  });
+  els.pause.addEventListener("click",pauseGame);
+  els.restart.addEventListener("click",newGame);
+
+  document.addEventListener("keydown",function(e){
+    if(state!=="playing"&&state!=="paused")return;
+    var k=e.key;
+    if(k==="p"||k==="P"){
+      if(state==="playing")pauseGame();else resumeGame();
+      return;
+    }
+    if(state!=="playing")return;
+    if(k==="ArrowLeft"){e.preventDefault();move(-1);}
+    else if(k==="ArrowRight"){e.preventDefault();move(1);}
+    else if(k==="ArrowDown"){e.preventDefault();softDrop();}
+    else if(k==="ArrowUp"||k==="x"||k==="X"){e.preventDefault();rotate();}
+    else if(k===" "||k==="Spacebar"){e.preventDefault();if(!e.repeat)hardDrop();}
+  });
+
+  /* Touch buttons with hold-to-repeat */
+  var actions={left:function(){move(-1);},right:function(){move(1);},
+    rotate:rotate,down:softDrop,drop:hardDrop};
+  document.querySelectorAll(".touch-pad .btn").forEach(function(btn){
+    var action=btn.getAttribute("data-action");
+    var delayId=null,repeatId=null;
+    function stop(){
+      if(delayId)clearTimeout(delayId);
+      if(repeatId)clearInterval(repeatId);
+      delayId=repeatId=null;
+    }
+    btn.addEventListener("pointerdown",function(e){
+      e.preventDefault();
+      actions[action]();
+      if(action==="left"||action==="right"||action==="down"){
+        stop();
+        delayId=setTimeout(function(){
+          repeatId=setInterval(actions[action],70);
+        },220);
+      }
+    });
+    btn.addEventListener("pointerup",stop);
+    btn.addEventListener("pointerleave",stop);
+    btn.addEventListener("pointercancel",stop);
+    btn.addEventListener("contextmenu",function(e){e.preventDefault();});
+  });
+
+  /* Swipe / tap on the board */
+  var touch=null;
+  canvas.addEventListener("pointerdown",function(e){
+    touch={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,t:Date.now(),moved:false};
+  });
+  canvas.addEventListener("pointermove",function(e){
+    if(!touch||state!=="playing")return;
+    var step=24;
+    var dx=e.clientX-touch.lastX;
+    var dy=e.clientY-touch.lastY;
+    while(dx>=step){move(1);touch.lastX+=step;dx-=step;touch.moved=true;}
+    while(dx<=-step){move(-1);touch.lastX-=step;dx+=step;touch.moved=true;}
+    while(dy>=step){softDrop();touch.lastY+=step;dy-=step;touch.moved=true;}
+  });
+  canvas.addEventListener("pointerup",function(e){
+    if(!touch)return;
+    var dt=Date.now()-touch.t;
+    var dx=e.clientX-touch.x, dy=e.clientY-touch.y;
+    if(state==="playing"){
+      if(dt<300&&dy>70&&dy>Math.abs(dx)*2)hardDrop();
+      else if(dt<300&&Math.abs(dx)<10&&Math.abs(dy)<10)rotate();
+    }
+    touch=null;
+  });
+  canvas.addEventListener("pointercancel",function(){touch=null;});
+
+  document.addEventListener("themechange",draw);
+
+  updateStats();syncButtons();draw();
+})();
+</script>
+</body>
+</html>

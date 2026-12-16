@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Minesweeper Online Free — Beginner, Intermediate &amp; Expert</title>
+<meta name="description" content="Play Minesweeper free in your browser. Safe first click, flags by right-click or long-press, three difficulties from 9x9 to 30x16, and best-time tracking.">
+<link rel="canonical" href="https://viassh.github.io/games/minesweeper/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Play Minesweeper Online Free — Beginner, Intermediate &amp; Expert">
+<meta property="og:description" content="Play Minesweeper free in your browser. Safe first click, flags by right-click or long-press, three difficulties from 9x9 to 30x16, and best-time tracking.">
+<meta property="og:url" content="https://viassh.github.io/games/minesweeper/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the first click always safe?","acceptedAnswer":{"@type":"Answer","text":"Yes. Mines are placed only after your first click, and the clicked square plus all eight neighbours are kept mine-free, so your first move always opens a patch of the board instead of ending the game."}},{"@type":"Question","name":"How do I place a flag on a phone?","acceptedAnswer":{"@type":"Answer","text":"Press and hold a square for about half a second to plant or remove a flag. You can also tap the Flag mode button, after which every tap toggles a flag until you turn the mode off."}},{"@type":"Question","name":"What do the numbers mean?","acceptedAnswer":{"@type":"Answer","text":"Each number counts the mines hidden in the eight squares around it, including diagonals. A 1 touching only one covered square means that square is definitely a mine, and bigger numbers narrow the possibilities further."}},{"@type":"Question","name":"What are the difficulty levels?","acceptedAnswer":{"@type":"Answer","text":"Beginner is a 9×9 board with 10 mines, Intermediate is 16×16 with 40 mines, and Expert is 30×16 with 99 mines. Your fastest winning time for each level is saved in your browser."}}]}</script>
+<link rel="stylesheet" href="../assets/games.css">
+<script>(function(){try{var t=localStorage.getItem('ssh-tools-theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<style>
+.ms-scroll{overflow-x:auto;padding:6px 2px;-webkit-overflow-scrolling:touch}
+.ms-board{display:grid;gap:3px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ms-board.diff-beginner{width:min(380px,100%);min-width:270px}
+.ms-board.diff-intermediate{width:min(600px,100%);min-width:432px}
+.ms-board.diff-expert{width:min(820px,100%);min-width:720px}
+.ms-cell{appearance:none;border:1px solid var(--border);border-radius:6px;padding:0;margin:0;
+  aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+  font:inherit;font-weight:800;font-size:1rem;line-height:1;cursor:pointer;
+  background:linear-gradient(145deg,var(--accent-soft),var(--track));color:var(--text);
+  transition:background .12s,transform .12s}
+.ms-cell:hover:not(.open){filter:brightness(1.06);transform:scale(1.05)}
+.ms-cell.open{background:var(--surface-2);cursor:default;transform:none}
+.ms-cell.flag{background:linear-gradient(145deg,var(--accent-soft),var(--track))}
+.ms-cell.mine{background:var(--surface-2)}
+.ms-cell.boom{background:var(--bad);color:#fff}
+.ms-cell.wrong{color:var(--bad)}
+.ms-cell:focus-visible{outline:3px solid var(--accent);outline-offset:1px;z-index:1}
+.n1{color:#2563eb}.n2{color:#16a34a}.n3{color:#dc2626}.n4{color:#7c3aed}
+.n5{color:#b45309}.n6{color:#0891b2}.n7{color:#db2777}.n8{color:#64748b}
+html[data-theme="dark"] .n1{color:#60a5fa}html[data-theme="dark"] .n2{color:#4ade80}
+html[data-theme="dark"] .n3{color:#f87171}html[data-theme="dark"] .n4{color:#a78bfa}
+html[data-theme="dark"] .n5{color:#fbbf24}html[data-theme="dark"] .n6{color:#22d3ee}
+html[data-theme="dark"] .n7{color:#f472b6}html[data-theme="dark"] .n8{color:#94a3b8}
+@supports (font-size:1cqw){
+  .ms-scroll{container-type:inline-size}
+  .ms-cell{font-size:calc(100cqw / var(--cols) * 0.52)}
+  .ms-board.diff-expert .ms-cell{font-size:min(calc(100cqw / var(--cols) * 0.52),15px)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site"><a class="brand" href="/">SSH's DEV</a><nav><a href="/tools/">Tools</a><a href="/games/">Games</a><button type="button" class="theme-toggle" aria-label="Switch to dark mode">🌙</button></nav></header>
+<main>
+<div class="hero"><h1>Minesweeper</h1><p>Clear the board without detonating a mine. Every number tells you how many mines touch that square — use the clues, plant your flags, and beat your best time. Your first click is always safe.</p></div>
+
+<section class="card" aria-label="Minesweeper game">
+<div class="game-head">
+<div class="stats">
+<div class="stat"><span class="label">Mines left</span><span class="value" id="ms-mines">10</span></div>
+<div class="stat"><span class="label">Time</span><span class="value" id="ms-time">0:00</span></div>
+<div class="stat"><span class="label">Best</span><span class="value" id="ms-best">—</span></div>
+</div>
+<div class="controls">
+<button type="button" class="btn diff-btn active" data-diff="beginner" aria-pressed="true">Beginner</button>
+<button type="button" class="btn diff-btn" data-diff="intermediate" aria-pressed="false">Intermediate</button>
+<button type="button" class="btn diff-btn" data-diff="expert" aria-pressed="false">Expert</button>
+<button type="button" class="btn" id="ms-flagmode" aria-pressed="false" aria-label="Toggle flag mode">🚩 Flag mode</button>
+<button type="button" class="btn primary" id="ms-new">New game</button>
+</div>
+</div>
+<div class="ms-scroll"><div class="ms-board diff-beginner" id="ms-board" role="grid" aria-label="Minesweeper board"></div></div>
+<p class="status" id="ms-status" aria-live="polite">Click any square to start — the first click is always safe.</p>
+</section>
+
+<div class="ad-slot" aria-hidden="true"><!-- AdSense auto ads --></div>
+
+<section class="card">
+<h2>How to play Minesweeper</h2>
+<p>Mines are hidden under some of the covered squares, and your job is to uncover every safe square without clicking a mine. When you reveal a square, the number on it counts exactly how many of the eight surrounding squares — including the diagonals — hide a mine. A blank square touches no mines at all, so the game automatically opens the whole empty region around it, which is how one good click can clear a large patch of the board. You win the moment every non-mine square is uncovered; you do not need to flag every mine to win, although flags make the logic much easier to follow.</p>
+<p>To reveal a square, click or tap it. To plant a flag on a square you believe hides a mine, <kbd>Right-click</kbd> it with a mouse, or press and hold for about half a second on a touchscreen. If long-pressing feels fiddly, turn on <kbd>Flag mode</kbd> and every tap will toggle a flag instead of revealing. The counter at the top shows how many mines remain unflagged, and the timer starts on your first click. Once the flags around a revealed number match that number, clicking the number again — called chording — opens all of its remaining covered neighbours at once, which is the fastest way to sweep a solved area. Keyboard players can move with the <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> arrow keys, reveal with <kbd>Enter</kbd> or <kbd>Space</kbd>, and flag with <kbd>F</kbd>.</p>
+<p>Start with the simplest deductions: a <strong>1</strong> touching only one covered square means that square is certainly a mine, and a number whose covered neighbours are all flagged means the rest are safe. Corners and edges are easier because they have fewer neighbours. When two numbers share covered squares, compare them — the difference between their counts often pins down exactly where a mine must sit. Beginner is a 9×9 board with 10 mines, Intermediate is 16×16 with 40, and Expert is 30×16 with 99. Your fastest win at each level is saved in your browser, so there is always a record to chase.</p>
+</section>
+
+<div class="ad-slot" aria-hidden="true"><!-- AdSense auto ads --></div>
+
+<section class="card">
+<h2>Frequently asked questions</h2>
+<details><summary>Is the first click always safe?</summary><p>Yes. Mines are placed only after your first click, and the clicked square plus all eight neighbours are kept mine-free, so your first move always opens a patch of the board instead of ending the game.</p></details>
+<details><summary>How do I place a flag on a phone?</summary><p>Press and hold a square for about half a second to plant or remove a flag. You can also tap the Flag mode button, after which every tap toggles a flag until you turn the mode off.</p></details>
+<details><summary>What do the numbers mean?</summary><p>Each number counts the mines hidden in the eight squares around it, including diagonals. A 1 touching only one covered square means that square is definitely a mine, and bigger numbers narrow the possibilities further.</p></details>
+<details><summary>What are the difficulty levels?</summary><p>Beginner is a 9×9 board with 10 mines, Intermediate is 16×16 with 40 mines, and Expert is 30×16 with 99 mines. Your fastest winning time for each level is saved in your browser.</p></details>
+</section>
+
+<section class="card">
+<h2>More games</h2>
+<div class="related">
+<a href="../sudoku/"><span class="t">Sudoku</span><span class="d">Classic number logic with unique-solution puzzles, notes, and hints.</span></a>
+<a href="../merge-tiles/"><span class="t">Merge Tiles</span><span class="d">Slide and merge matching tiles to build the biggest number you can.</span></a>
+<a href="../memory-match/"><span class="t">Memory Match</span><span class="d">Flip cards and find every matching pair in as few moves as possible.</span></a>
+</div>
+</section>
+</main>
+<footer class="site">Free games by <a href="/">SSH's DEV</a> · <a href="/games/">Browse all games</a> · <a href="/tools/">Browse all tools</a></footer>
+</div>
+<script src="../assets/games.js"></script>
+<script>
+(function(){
+"use strict";
+/* CORE START */
+function msNeighbors(r,c,rows,cols){
+  var out=[];
+  for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){
+    if(dr===0&&dc===0)continue;
+    var nr=r+dr,nc=c+dc;
+    if(nr>=0&&nr<rows&&nc>=0&&nc<cols)out.push([nr,nc]);
+  }
+  return out;
+}
+function msPlaceMines(rows,cols,mineCount,safeR,safeC,rand){
+  rand=rand||Math.random;
+  var safe={};
+  safe[safeR*cols+safeC]=true;
+  msNeighbors(safeR,safeC,rows,cols).forEach(function(p){safe[p[0]*cols+p[1]]=true;});
+  var candidates=[];
+  for(var i=0;i<rows*cols;i++)if(!safe[i])candidates.push(i);
+  for(var j=candidates.length-1;j>0;j--){
+    var k=Math.floor(rand()*(j+1));
+    var t=candidates[j];candidates[j]=candidates[k];candidates[k]=t;
+  }
+  var mines={};
+  for(var m=0;m<mineCount&&m<candidates.length;m++)mines[candidates[m]]=true;
+  return mines;
+}
+function msNumbers(rows,cols,mines){
+  var nums=new Array(rows*cols);
+  for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+    var idx=r*cols+c;
+    if(mines[idx]){nums[idx]=-1;continue;}
+    var n=0;
+    msNeighbors(r,c,rows,cols).forEach(function(p){if(mines[p[0]*cols+p[1]])n++;});
+    nums[idx]=n;
+  }
+  return nums;
+}
+/* Returns the set of indices revealed by clicking startIdx (flood fill through
+   blank squares). Flagged squares are never revealed. */
+function msFlood(rows,cols,nums,startIdx,flagged){
+  var revealed={},stack=[startIdx];
+  while(stack.length){
+    var idx=stack.pop();
+    if(revealed[idx]||flagged[idx]||nums[idx]<0)continue;
+    revealed[idx]=true;
+    if(nums[idx]===0){
+      var r=Math.floor(idx/cols),c=idx%cols;
+      msNeighbors(r,c,rows,cols).forEach(function(p){
+        var ni=p[0]*cols+p[1];
+        if(!revealed[ni])stack.push(ni);
+      });
+    }
+  }
+  return revealed;
+}
+/* CORE END */
+
+var LEVELS={
+  beginner:{rows:9,cols:9,mines:10,label:"Beginner"},
+  intermediate:{rows:16,cols:16,mines:40,label:"Intermediate"},
+  expert:{rows:16,cols:30,mines:99,label:"Expert"}
+};
+var boardEl=document.getElementById("ms-board");
+var statusEl=document.getElementById("ms-status");
+var minesEl=document.getElementById("ms-mines");
+var timeEl=document.getElementById("ms-time");
+var bestEl=document.getElementById("ms-best");
+var flagBtn=document.getElementById("ms-flagmode");
+
+var diff="beginner",rows=9,cols=9,mineCount=10;
+var mines=null,nums=null,open={},flagged={},flagCount=0,openCount=0;
+var started=false,over=false,flagMode=false,focusIdx=0;
+var startTs=0,timerId=null,elapsed=0;
+var cells=[];
+
+function bestKey(){return "minesweeper-"+diff;}
+function showBest(){
+  var b=window.Games.getBest(bestKey());
+  bestEl.textContent=(b===null?"—":window.Games.fmtTime(b));
+}
+function setStatus(msg,cls){
+  statusEl.textContent=msg;
+  statusEl.className="status"+(cls?" "+cls:"");
+}
+function updateCounter(){minesEl.textContent=String(mineCount-flagCount);}
+function tick(){
+  elapsed=Math.floor((Date.now()-startTs)/1000);
+  timeEl.textContent=window.Games.fmtTime(elapsed);
+}
+function startTimer(){
+  startTs=Date.now();elapsed=0;
+  clearInterval(timerId);
+  timerId=setInterval(tick,250);
+}
+function stopTimer(){clearInterval(timerId);timerId=null;}
+
+function newGame(){
+  var lv=LEVELS[diff];
+  rows=lv.rows;cols=lv.cols;mineCount=lv.mines;
+  mines=null;nums=null;open={};flagged={};flagCount=0;openCount=0;
+  started=false;over=false;focusIdx=0;elapsed=0;
+  stopTimer();
+  timeEl.textContent="0:00";
+  updateCounter();showBest();
+  boardEl.className="ms-board diff-"+diff;
+  boardEl.style.gridTemplateColumns="repeat("+cols+",1fr)";
+  boardEl.style.setProperty("--cols",cols);
+  boardEl.innerHTML="";
+  cells=[];
+  var frag=document.createDocumentFragment();
+  for(var i=0;i<rows*cols;i++){
+    var b=document.createElement("button");
+    b.type="button";b.className="ms-cell";
+    b.dataset.idx=i;
+    b.setAttribute("role","gridcell");
+    b.tabIndex=(i===0?0:-1);
+    b.setAttribute("aria-label",cellLabel(i));
+    cells.push(b);frag.appendChild(b);
+  }
+  boardEl.appendChild(frag);
+  setStatus("Click any square to start — the first click is always safe.");
+}
+function cellLabel(idx){
+  var r=Math.floor(idx/cols)+1,c=(idx%cols)+1;
+  var base="Row "+r+", column "+c+", ";
+  if(open[idx]){
+    if(nums&&nums[idx]===-1)return base+"mine";
+    return base+(nums&&nums[idx]>0?nums[idx]+" neighbouring mines":"empty");
+  }
+  if(flagged[idx])return base+"flagged";
+  return base+"covered";
+}
+function paintCell(idx){
+  var el=cells[idx];
+  el.className="ms-cell";
+  el.textContent="";
+  if(open[idx]){
+    el.classList.add("open");
+    if(nums[idx]===-1){el.classList.add("mine");el.textContent="💣";}
+    else if(nums[idx]>0){el.classList.add("n"+nums[idx]);el.textContent=String(nums[idx]);}
+  }else if(flagged[idx]){
+    el.classList.add("flag");el.textContent="🚩";
+  }
+  el.setAttribute("aria-label",cellLabel(idx));
+}
+function ensureMines(idx){
+  if(mines)return;
+  var r=Math.floor(idx/cols),c=idx%cols;
+  mines=msPlaceMines(rows,cols,mineCount,r,c);
+  nums=msNumbers(rows,cols,mines);
+}
+function reveal(idx){
+  var newly=msFlood(rows,cols,nums,idx,flagged);
+  for(var k in newly){
+    if(!open[k]){open[k]=true;openCount++;paintCell(+k);}
+  }
+}
+function checkWin(){
+  if(openCount===rows*cols-mineCount){
+    over=true;stopTimer();tick();
+    for(var i=0;i<rows*cols;i++){
+      if(mines[i]&&!flagged[i]){flagged[i]=true;flagCount++;paintCell(i);}
+    }
+    updateCounter();
+    var isBest=window.Games.setBest(bestKey(),elapsed,"min");
+    showBest();
+    setStatus("You cleared the "+LEVELS[diff].label+" board in "+window.Games.fmtTime(elapsed)+"!"+(isBest?" New best time! 🎉":""),"good");
+    return true;
+  }
+  return false;
+}
+function lose(idx){
+  over=true;stopTimer();
+  for(var i=0;i<rows*cols;i++){
+    if(mines[i]&&!flagged[i]){open[i]=true;paintCell(i);}
+    else if(!mines[i]&&flagged[i]){
+      cells[i].classList.add("wrong");
+      cells[i].textContent="✕";
+      cells[i].setAttribute("aria-label",cellLabel(i)+" (wrong flag)");
+    }
+  }
+  cells[idx].classList.add("boom");
+  setStatus("Boom! That square hid a mine. Press New game to try again.","bad");
+}
+function doReveal(idx){
+  if(over||open[idx]||flagged[idx])return;
+  if(!started){started=true;ensureMines(idx);startTimer();}
+  if(mines[idx]){open[idx]=true;paintCell(idx);lose(idx);return;}
+  reveal(idx);
+  checkWin();
+}
+function doChord(idx){
+  if(over||!started||!open[idx]||nums[idx]<=0)return;
+  var r=Math.floor(idx/cols),c=idx%cols;
+  var around=msNeighbors(r,c,rows,cols);
+  var flags=0;
+  around.forEach(function(p){if(flagged[p[0]*cols+p[1]])flags++;});
+  if(flags!==nums[idx])return;
+  for(var i=0;i<around.length;i++){
+    var ni=around[i][0]*cols+around[i][1];
+    if(!open[ni]&&!flagged[ni]){
+      if(mines[ni]){open[ni]=true;paintCell(ni);lose(ni);return;}
+      reveal(ni);
+    }
+  }
+  checkWin();
+}
+function doFlag(idx){
+  if(over||open[idx])return;
+  if(flagged[idx]){delete flagged[idx];flagCount--;}
+  else{flagged[idx]=true;flagCount++;}
+  paintCell(idx);updateCounter();
+}
+function primaryAction(idx){
+  if(flagMode)doFlag(idx);
+  else if(open[idx])doChord(idx);
+  else doReveal(idx);
+}
+function setFocus(idx){
+  if(idx<0||idx>=rows*cols)return;
+  cells[focusIdx].tabIndex=-1;
+  focusIdx=idx;
+  cells[focusIdx].tabIndex=0;
+  cells[focusIdx].focus();
+}
+
+/* Pointer handling: click/tap reveal, right-click flag, long-press flag. */
+var pressTimer=null,pressIdx=-1,longPressed=false,pressX=0,pressY=0;
+function cancelPress(){clearTimeout(pressTimer);pressTimer=null;}
+boardEl.addEventListener("contextmenu",function(e){
+  e.preventDefault();
+  var el=e.target.closest(".ms-cell");
+  if(el)doFlag(+el.dataset.idx);
+});
+boardEl.addEventListener("pointerdown",function(e){
+  var el=e.target.closest(".ms-cell");
+  if(!el)return;
+  focusIdx=+el.dataset.idx;
+  cells.forEach(function(c,i){c.tabIndex=(i===focusIdx?0:-1);});
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  pressIdx=focusIdx;longPressed=false;pressX=e.clientX;pressY=e.clientY;
+  cancelPress();
+  pressTimer=setTimeout(function(){
+    longPressed=true;
+    if(navigator.vibrate)navigator.vibrate(30);
+    doFlag(pressIdx);
+  },400);
+});
+boardEl.addEventListener("pointermove",function(e){
+  if(pressTimer&&Math.hypot(e.clientX-pressX,e.clientY-pressY)>12)cancelPress();
+});
+boardEl.addEventListener("pointerup",cancelPress);
+boardEl.addEventListener("pointercancel",cancelPress);
+boardEl.addEventListener("click",function(e){
+  var el=e.target.closest(".ms-cell");
+  if(!el)return;
+  if(longPressed){longPressed=false;return;}
+  primaryAction(+el.dataset.idx);
+});
+boardEl.addEventListener("keydown",function(e){
+  var el=e.target.closest(".ms-cell");
+  if(!el)return;
+  var idx=+el.dataset.idx;
+  var r=Math.floor(idx/cols),c=idx%cols;
+  if(e.key==="ArrowLeft"&&c>0){e.preventDefault();setFocus(idx-1);}
+  else if(e.key==="ArrowRight"&&c<cols-1){e.preventDefault();setFocus(idx+1);}
+  else if(e.key==="ArrowUp"&&r>0){e.preventDefault();setFocus(idx-cols);}
+  else if(e.key==="ArrowDown"&&r<rows-1){e.preventDefault();setFocus(idx+cols);}
+  else if(e.key==="f"||e.key==="F"){e.preventDefault();doFlag(idx);}
+  /* Enter/Space trigger the native button click. */
+});
+
+document.querySelectorAll(".diff-btn").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    diff=btn.dataset.diff;
+    document.querySelectorAll(".diff-btn").forEach(function(b){
+      var on=b===btn;
+      b.classList.toggle("active",on);
+      b.setAttribute("aria-pressed",on?"true":"false");
+    });
+    newGame();
+  });
+});
+flagBtn.addEventListener("click",function(){
+  flagMode=!flagMode;
+  flagBtn.classList.toggle("active",flagMode);
+  flagBtn.setAttribute("aria-pressed",flagMode?"true":"false");
+  setStatus(flagMode?"Flag mode on — tap squares to plant or remove flags.":"Flag mode off — tap squares to reveal them.");
+});
+document.getElementById("ms-new").addEventListener("click",newGame);
+newGame();
+})();
+</script>
+</body>
+</html>

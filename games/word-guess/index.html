@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Word Guess Online Free — Daily 5-Letter Word Game</title>
+<meta name="description" content="Play a free daily word guessing game online. Guess the hidden five-letter word in six tries, build your streak, or practice with unlimited random words. No download or sign-up.">
+<link rel="canonical" href="https://viassh.github.io/games/word-guess/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Play Word Guess Online Free — Daily 5-Letter Word Game">
+<meta property="og:description" content="Guess the hidden five-letter word in six tries. A new daily word every day at midnight UTC, plus unlimited practice mode. Free in your browser.">
+<meta property="og:url" content="https://viassh.github.io/games/word-guess/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How do I play this word guessing game?","acceptedAnswer":{"@type":"Answer","text":"Guess the hidden five-letter word in six tries. Type a five-letter word and press Enter. A green tile means the letter is in the word and in the right spot, a yellow tile means the letter is in the word but in a different spot, and a gray tile means the letter is not in the word at all."}},
+{"@type":"Question","name":"When does the daily word change?","acceptedAnswer":{"@type":"Answer","text":"A new daily word becomes available at midnight UTC. Everyone playing the daily game on the same UTC date gets the same word, no matter where they live, and the countdown on the page shows how long is left until the next word."}},
+{"@type":"Question","name":"What is practice mode?","acceptedAnswer":{"@type":"Answer","text":"Practice mode gives you unlimited random five-letter words, one after another, so you can keep playing after finishing the daily word. Practice games do not affect your daily streak."}},
+{"@type":"Question","name":"How do I share my result?","acceptedAnswer":{"@type":"Answer","text":"Finish a game, then press the Share Result button. It copies a short text summary with a grid of green, yellow, and gray squares to your clipboard, so you can paste it into a message or post without spoiling the answer."}}
+]}
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<script>(function(){try{var t=localStorage.getItem('ssh-tools-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<link rel="stylesheet" href="../assets/games.css">
+<style>
+.wg-board{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(330px,92vw);margin:4px auto 6px}
+.wg-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wg-row.shake{animation:wg-shake .45s}
+@keyframes wg-shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-8px)}30%{transform:translateX(8px)}45%{transform:translateX(-6px)}60%{transform:translateX(6px)}75%{transform:translateX(-3px)}90%{transform:translateX(3px)}}
+.wg-tile{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(1.4rem,6vw,1.9rem);font-weight:800;text-transform:uppercase;
+  border:2px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text);
+  user-select:none;-webkit-user-select:none;transform-style:preserve-3d}
+.wg-tile.filled{border-color:var(--muted)}
+.wg-tile.pop{animation:wg-pop .12s}
+@keyframes wg-pop{50%{transform:scale(1.12)}}
+.wg-tile.flip{animation:wg-flip .55s ease both}
+@keyframes wg-flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.wg-tile.green{background:#2e9e5b;border-color:#2e9e5b;color:#fff}
+.wg-tile.yellow{background:#c9a227;border-color:#c9a227;color:#fff}
+.wg-tile.gray{background:#6b7280;border-color:#6b7280;color:#fff}
+.wg-tile.bounce{animation:wg-bounce .6s ease both}
+@keyframes wg-bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-14px)}55%{transform:translateY(0)}75%{transform:translateY(-6px)}}
+.wg-keys{max-width:520px;margin:14px auto 2px;display:flex;flex-direction:column;gap:6px}
+.wg-krow{display:flex;gap:5px;justify-content:center}
+.wg-key{flex:1;min-width:0;height:54px;border:1px solid var(--border);border-radius:8px;
+  background:var(--surface-2);color:var(--text);font:inherit;font-weight:700;font-size:.95rem;
+  text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:0 2px}
+.wg-key:hover{border-color:var(--accent)}
+.wg-key.wide{flex:1.6;font-size:.8rem}
+.wg-key.green{background:#2e9e5b;border-color:#2e9e5b;color:#fff}
+.wg-key.yellow{background:#c9a227;border-color:#c9a227;color:#fff}
+.wg-key.gray{background:#6b7280;border-color:#6b7280;color:#fff;opacity:.75}
+.wg-count{text-align:center;color:var(--muted);font-weight:600;margin:2px 0 0;min-height:1.4em;font-variant-numeric:tabular-nums}
+.wg-legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:10px 0 0;color:var(--muted);font-size:.9rem}
+.wg-legend span{display:inline-flex;align-items:center;gap:6px}
+.wg-swatch{width:16px;height:16px;border-radius:4px;display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<a class="brand" href="/">SSH's DEV</a>
+<nav>
+<a href="/tools/">Tools</a>
+<a href="/games/">Games</a>
+<button class="theme-toggle" type="button" aria-label="Switch to dark mode">🌙</button>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Word Guess</h1>
+<p>Guess the hidden five-letter word in six tries. A fresh daily word arrives every day at midnight UTC — or switch to practice mode for unlimited random words.</p>
+</section>
+
+<section class="card" aria-label="Word guessing game">
+<div class="game-head">
+<div class="stats">
+<div class="stat"><span class="label">Mode</span><span class="value" id="statMode">Daily</span></div>
+<div class="stat"><span class="label">Tries</span><span class="value" id="statTries">0/6</span></div>
+<div class="stat"><span class="label">Streak</span><span class="value" id="statStreak">0</span></div>
+</div>
+<div class="controls">
+<button class="btn active" id="dailyBtn" type="button">Daily</button>
+<button class="btn" id="practiceBtn" type="button">Practice</button>
+<button class="btn" id="newBtn" type="button" disabled>New Word</button>
+<button class="btn primary" id="shareBtn" type="button" disabled>Share Result</button>
+</div>
+</div>
+<div class="wg-board" id="board" role="grid" aria-label="Guess board, six rows of five letters"></div>
+<p class="status" id="status" aria-live="polite">Type a five-letter word and press Enter.</p>
+<p class="wg-count" id="countdown" aria-live="off"></p>
+<div class="wg-keys" id="keyboard" aria-label="On-screen keyboard"></div>
+<div class="wg-legend" aria-hidden="true">
+<span><i class="wg-swatch" style="background:#2e9e5b"></i> Right letter, right spot</span>
+<span><i class="wg-swatch" style="background:#c9a227"></i> In the word, wrong spot</span>
+<span><i class="wg-swatch" style="background:#6b7280"></i> Not in the word</span>
+</div>
+</section>
+
+<div class="ad-slot" aria-hidden="true"><!-- AdSense auto ads --></div>
+
+<section class="card">
+<h2>How to play</h2>
+<p>Word Guess is a small daily word guessing game that takes about two minutes. There is one hidden five-letter English word, and you have six tries to find it. Type any five-letter word using your keyboard or the on-screen keys, then press Enter to submit your guess. After each guess, the tiles flip over and change color to tell you how close you were.</p>
+<p>A <strong>green</strong> tile means that letter is in the word and sitting in exactly the right position, so keep it there. A <strong>yellow</strong> tile means the letter does appear in the word, but not in that spot, so try it somewhere else next time. A <strong>gray</strong> tile means the letter is not in the word at all, and you can safely drop it from your later guesses. The on-screen keyboard remembers these colors too, so you can see at a glance which letters are confirmed, possible, or ruled out.</p>
+<p>Repeated letters need a little care. If the hidden word contains a letter only once, only one tile for that letter will turn green or yellow in a single guess, even if you use the letter twice. The other copy will show gray, which tells you the word probably holds just one of them. Guesses also have to be real words from the game's word list; if a guess is not accepted, the row shakes and you can edit it without losing a try.</p>
+<p>A good opening guess uses five different, common letters and at least two vowels, because early information is worth more than an early lucky hit. Words built from frequent letters like E, A, R, O, T, L, I, S, and N quickly narrow the field. In daily mode everyone gets the same word, chosen from the UTC date, and your progress and winning streak are saved in your browser. Finish the daily word, share your colored grid with friends, then jump into practice mode for unlimited random words whenever you want another round.</p>
+</section>
+
+<div class="ad-slot" aria-hidden="true"><!-- AdSense auto ads --></div>
+
+<section class="card">
+<h2>Frequently asked questions</h2>
+<details>
+<summary>How do I play this word guessing game?</summary>
+<p>Guess the hidden five-letter word in six tries. Type a five-letter word and press Enter. A green tile means the letter is in the word and in the right spot, a yellow tile means the letter is in the word but in a different spot, and a gray tile means the letter is not in the word at all.</p>
+</details>
+<details>
+<summary>When does the daily word change?</summary>
+<p>A new daily word becomes available at midnight UTC. Everyone playing the daily game on the same UTC date gets the same word, no matter where they live, and the countdown on the page shows how long is left until the next word.</p>
+</details>
+<details>
+<summary>What is practice mode?</summary>
+<p>Practice mode gives you unlimited random five-letter words, one after another, so you can keep playing after finishing the daily word. Practice games do not affect your daily streak.</p>
+</details>
+<details>
+<summary>How do I share my result?</summary>
+<p>Finish a game, then press the Share Result button. It copies a short text summary with a grid of green, yellow, and gray squares to your clipboard, so you can paste it into a message or post without spoiling the answer.</p>
+</details>
+</section>
+
+<section class="card">
+<h2>More free games</h2>
+<div class="related">
+<a href="../memory-match/"><span class="t">Memory Match</span><span class="d">Flip the cards and find every matching pair in as few moves as you can.</span></a>
+<a href="../sudoku/"><span class="t">Sudoku</span><span class="d">Fill the 9×9 grid so every row, column, and box holds the digits 1 to 9.</span></a>
+<a href="../merge-tiles/"><span class="t">Merge Tiles</span><span class="d">Slide and merge matching number tiles to build bigger and bigger values.</span></a>
+</div>
+</section>
+
+<footer class="site">
+<p>Free browser games on <a href="/">SSH's DEV</a> · <a href="/tools/">Tools</a> · <a href="/games/">All games</a></p>
+</footer>
+</div>
+
+<script src="../assets/games.js"></script>
+<script>
+(function(){
+"use strict";
+/* Answer pool: common five-letter words, composed for this game. */
+var ANSWERS=("about above abuse actor acute admit adopt adult after again agent agree ahead alarm album alert alike alive alley allow alone aloud alpha alter amber amend ample angel angle angry ankle apart apple apply apron arena argue arise armor aroma array arrow aside asset attic audio audit avail avert avoid awake award aware awful "+
+"bacon badge badly bagel baker banjo barge basic basil basin batch beach beard beast began begin begun beige being belly below bench berry berth bible binge bingo birch birth bison black blade blame bland blank blast blaze bleak bleed blend bless blind blink bliss block blond blood bloom blown blues bluff blunt blush board boast bogus bonus boost booth booty booze bored borne bosom bossy bound bowel boxer brace braid brain brake brand brass brave bravo bread break breed bribe brick bride brief brine bring brink brisk broad broil broke brood brook broom broth brown brush brute buddy budge buggy bugle build built bulge bulky bully bunch bunny burnt burst bushy busty buyer bylaw "+
+"cabin cable cache cacti cadet cagey cameo canal candy canny canoe canon caper carat cargo carol carry carve caste catch cater catty caulk cause cease cedar cello chain chair chalk champ chant chaos charm chart chase chasm cheap cheat check cheek cheer chess chest chick chide chief child chili chill chime chimp china chirp chock choir choke chomp chord chore chose chuck chunk churn chute cider cigar cinch circa cited civil clack claim clamp clang clank clash clasp class clean clear cleat cleft clerk click cliff climb cling clink cloak clock clomp clone close cloth cloud clout clove clown cluck clump clung coach coast cobra cocky cocoa codon colic colon color comet comfy comic comma conch condo conga conic copal copse coral corer corgi corky corny corps couch cough could count coupe court couth coven cover covet covey cower coyly "+
+"daily dairy daisy dance dandy darts dated datum daunt dawns dazed dealt death debut decal decay decor decoy deeds deeps defer deity delay delta delve demon dense depot depth derby deter detox deuce devil diary dicey digit dilly dimly diner dingo dingy diode dirge dirty disco ditch ditto ditty diver dizzy dodgy doggy dogma doing dolly donor doors dopey dosed dotty doubt dough douse dowdy dowel downy dowry dozen draft drain drake drama drank drape drawl drawn dread dream dress dried drier drift drill drink drive droll drone drool droop drops drove drown drugs druid drums drunk dryer dryly dudes duels duets dukes dully dummy dumps dumpy dunce dunes duper dupes dusky dusty dutch duvet dwarf dwell dwelt dyers dying " +
+"eager eagle eared early earns earth easel eaten eater ebony echos eclat edges edict edify edits eerie egret eight eject elbow elder elect elegy elfin elide elite elope elude elves email embed ember emcee emend emirs emits emote empty enact ended ender endow enemy enjoy ennui enoki ensue enter entry envoy eosin epics epoxy equal equip erase erect ergot erode erose erred error erupt eschew essay ester ether ethos evade evens event every evict evoke exact exalt exams excel exert exile exist expel extra exude exult eying " +
+"fable facet faint fairy faith falls false fancy fangs fanny farce farms farts fasts fatal fated fatly fatty fauna fauns fawns fears feast feats fecal feces feebly feeds feels feign feint fella fells felon felts femur fence fends feral ferns ferny ferry fetal fetch fetid fetus feuds fever fiber fibre ficus fiefs field fiend fiery fifes fifth fifty fight filch filed filer files filet filly filmy filth final finch finds fined finer fines finny fired firer fires firms first firth fishy fists fitly fiver fives fixed fixer fixes fizzy fjord flack flags flail flair flake flaky flame flank flans flare flash flask flats flawy flays fleas fleck fleer fleet flesh flick flied flier flies fling flint flips flirt flits float flock floes flogs flood floor flops flora floss flour flout flown flows floyd flubs flues fluff fluid fluke fluky flume flung flunk fluor flush flute flyby flyer foals foams foamy focal focus fogey foggy foils foist folds folks folly fonds fonts foods fools foots foray forbs force fords forge forgo forks forky forms forte forth forty forum fouls found fount fours fowls foxed foxes foyer frail frame franc frank fraud frays freak freed freer frees " +
+"giant gifts given giver gives glade glare glass glaze gleam glide glint glitz gloat globe gloom glory gloss glove glows gluey glyph gnarl gnash gnome goals goats godly gofer going golds golem golfs golly gonad goner gongs gonzo goods goody gooey goofy goons goose gorge gorse gouge gourd gouty gowns grabs grace grade graft grail grain grand grant grape graph grasp grass grate grave gravy grays graze great greed greek green greet greys grids grief grift grill grime grimy grins gripe grist grits groan groat grody grogs groin groks groom grope gross group grout grove growl grown grows grubs gruel gruff grump grunt guano guard guava guess guest guide guild guile guilt guise gulch gulfs gulls gully gulps gumbo gummy gunny guppy gurus gushy gusts gusty gutty " +
+"habit hacks hades haiku hails hairs hairy hakes halal haled haler hales halls halos halts halve " +
+"house rooms  walls  roofs table   lamps bulbs shelf books  watch phone radio stove ovens sinks towel soaps  combs razor paste  toast  pizza pasta salad soups steak bacon river lakes ocean   shore waves tides storm rains snows winds  sunny  frost horse sheep tiger lions bears  moose  camel llama zebra hippo rhino panda koala otter mouse hands heads faces noses mouth teeth  chins necks  backs  waist knees  wrist  thumb nails walks talks jumps stand sleep wakes  reads write sings plays games works relax happy  proud  smart funny silly quiet noisy rough sharp  round paper ruler learn study   tests " +
+"juice lemon melon mango peach pears plums    olive onion herbs spice sugar honey syrup  wheat  beans corns  yeast  crust crumb slice wedge  cubes balls rolls cakes tarts   fudge " +
+"piano flute cello banjo harps organ choir songs tunes beats notes chord tempo verse drums hoops dunks shots saves kicks throw catch pitch bases field court track races medal loser teams coach trips tours hotel motel cabin lodge tents camps hikes trail paths roads falls caves cliff month weeks years today").split(" ").filter(Boolean);
+var EXTRA=("zesty zippy zonal zooms zowie zulus").split(" ");
+var ALLOWED=new Set(ANSWERS.concat(EXTRA));
+/*PURE-START*/
+function judge(guess,answer){
+  var res=["gray","gray","gray","gray","gray"],used=[false,false,false,false,false],i,j;
+  for(i=0;i<5;i++){if(guess[i]===answer[i]){res[i]="green";used[i]=true;}}
+  for(i=0;i<5;i++){
+    if(res[i]==="green")continue;
+    for(j=0;j<5;j++){
+      if(!used[j]&&guess[i]===answer[j]){res[i]="yellow";used[j]=true;break;}
+    }
+  }
+  return res;
+}
+function hashSeed(str){
+  var h=2166136261;
+  for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+  return h>>>0;
+}
+function dailyWord(dateStr,answers,rng){
+  var r=rng(hashSeed("word-guess:"+dateStr));
+  return answers[Math.floor(r()*answers.length)];
+}
+/*PURE-END*/
+(function(){
+  "use strict";
+  var board=document.getElementById("board"),kb=document.getElementById("keyboard"),
+      status=document.getElementById("status"),countdown=document.getElementById("countdown"),
+      statMode=document.getElementById("statMode"),statTries=document.getElementById("statTries"),
+      statStreak=document.getElementById("statStreak"),
+      dailyBtn=document.getElementById("dailyBtn"),practiceBtn=document.getElementById("practiceBtn"),
+      newBtn=document.getElementById("newBtn"),shareBtn=document.getElementById("shareBtn");
+  var rows=[],tiles=[],keyEls={};
+  for(var r=0;r<6;r++){
+    var row=document.createElement("div");row.className="wg-row";row.setAttribute("role","row");
+    tiles.push([]);
+    for(var c=0;c<5;c++){
+      var t=document.createElement("div");t.className="wg-tile";t.setAttribute("role","gridcell");
+      row.appendChild(t);tiles[r].push(t);
+    }
+    board.appendChild(row);rows.push(row);
+  }
+  ["qwertyuiop","asdfghjkl","zxcvbnm"].forEach(function(line,idx){
+    var kr=document.createElement("div");kr.className="wg-krow";
+    if(idx===2)kr.appendChild(makeKey("Enter","wide","Enter"));
+    line.split("").forEach(function(ch){kr.appendChild(makeKey(ch,"",ch.toUpperCase()));});
+    if(idx===2)kr.appendChild(makeKey("Backspace","wide","⌫"));
+    kb.appendChild(kr);
+  });
+  function makeKey(val,cls,label){
+    var b=document.createElement("button");b.type="button";
+    b.className="wg-key"+(cls?" "+cls:"");b.textContent=label;
+    b.setAttribute("aria-label",val==="Backspace"?"Delete letter":val);
+    b.addEventListener("click",function(){press(val);});
+    if(val.length===1)keyEls[val]=b;
+    return b;
+  }
+  function utcToday(){return new Date().toISOString().slice(0,10);}
+  var mode="daily",answer="",guesses=[],current="",done=false,won=false,animating=false;
+  function streak(){
+    try{return JSON.parse(localStorage.getItem("word-guess-streak")||"0")||0;}catch(e){return 0;}
+  }
+  function saveDaily(){
+    try{localStorage.setItem("word-guess-daily",JSON.stringify(
+      {date:utcToday(),guesses:guesses,done:done,won:won}));}catch(e){}
+  }
+  function loadDaily(){
+    try{
+      var s=JSON.parse(localStorage.getItem("word-guess-daily")||"null");
+      if(s&&s.date===utcToday())return s;
+    }catch(e){}
+    return null;
+  }
+  function start(m){
+    mode=m;current="";guesses=[];done=false;won=false;animating=false;
+    dailyBtn.classList.toggle("active",m==="daily");
+    practiceBtn.classList.toggle("active",m==="practice");
+    newBtn.disabled=(m==="daily");
+    shareBtn.disabled=true;
+    statMode.textContent=m==="daily"?"Daily":"Practice";
+    statStreak.textContent=streak();
+    if(m==="daily"){
+      answer=dailyWord(utcToday(),ANSWERS,Games.rng);
+      var saved=loadDaily();
+      if(saved){guesses=saved.guesses||[];done=!!saved.done;won=!!saved.won;}
+    }else{
+      answer=ANSWERS[Math.floor(Math.random()*ANSWERS.length)];
+    }
+    render(true);
+    if(done){
+      shareBtn.disabled=false;
+      status.textContent=won?"You got it in "+guesses.length+"/6. Come back tomorrow for a new word."
+                            :"The word was "+answer.toUpperCase()+". A new word arrives at midnight UTC.";
+      status.className="status "+(won?"good":"bad");
+    }else{
+      status.textContent=m==="daily"?"Type a five-letter word and press Enter."
+                                    :"Practice: unlimited random words. Good luck!";
+      status.className="status";
+    }
+    tickCountdown();
+  }
+  function render(instant){
+    for(var r=0;r<6;r++){
+      for(var c=0;c<5;c++){
+        var t=tiles[r][c];t.className="wg-tile";t.textContent="";t.style.animationDelay="";
+        if(r<guesses.length){
+          t.textContent=guesses[r][c];
+          t.classList.add(judge(guesses[r],answer)[c]);
+          if(won&&r===guesses.length-1){t.classList.add("bounce");t.style.animationDelay=(c*0.08)+"s";}
+        }else if(r===guesses.length&&c<current.length){
+          t.textContent=current[c];t.classList.add("filled");
+        }
+      }
+    }
+    Object.keys(keyEls).forEach(function(k){keyEls[k].className="wg-key";});
+    var rank={gray:1,yellow:2,green:3},best={};
+    guesses.forEach(function(g){
+      var res=judge(g,answer);
+      for(var i=0;i<5;i++){
+        if(!best[g[i]]||rank[res[i]]>rank[best[g[i]]])best[g[i]]=res[i];
+      }
+    });
+    Object.keys(best).forEach(function(k){keyEls[k].classList.add(best[k]);});
+    statTries.textContent=guesses.length+"/6";
+  }
+  function press(key){
+    if(done||animating)return;
+    if(key==="Backspace"){current=current.slice(0,-1);render(true);return;}
+    if(key==="Enter"){submit();return;}
+    if(/^[a-z]$/.test(key)&&current.length<5){
+      current+=key;render(true);
+      var t=tiles[guesses.length][current.length-1];
+      t.classList.add("pop");
+    }
+  }
+  function submit(){
+    if(current.length<5){shake("Type a five-letter word first.");return;}
+    if(!ALLOWED.has(current)){shake("“"+current.toUpperCase()+"” is not in the word list.");return;}
+    var guess=current;current="";
+    guesses.push(guess);
+    var res=judge(guess,answer),r=guesses.length-1;
+    animating=true;
+    for(var c=0;c<5;c++){
+      (function(c){
+        var t=tiles[r][c];
+        t.textContent=guess[c];t.classList.add("filled","flip");
+        t.style.animationDelay=(c*0.18)+"s";
+        setTimeout(function(){t.classList.add(res[c]);},c*180+275);
+      })(c);
+    }
+    setTimeout(function(){
+      animating=false;
+      if(guess===answer){finish(true);}
+      else if(guesses.length>=6){finish(false);}
+      else{
+        render(true);
+        status.textContent=(6-guesses.length)+" tries left.";
+        status.className="status";
+        if(mode==="daily")saveDaily();
+      }
+    },5*180+320);
+  }
+  function shake(msg){
+    var row=rows[guesses.length];
+    row.classList.remove("shake");void row.offsetWidth;row.classList.add("shake");
+    status.textContent=msg;status.className="status bad";
+  }
+  function finish(win){
+    done=true;won=win;shareBtn.disabled=false;
+    if(mode==="daily"){
+      var s=streak();
+      try{
+        var last=localStorage.getItem("word-guess-last-win");
+        if(win&&last!==utcToday()){
+          var y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+          s=(last===y)?s+1:1;
+          localStorage.setItem("word-guess-last-win",utcToday());
+        }else if(!win){s=0;}
+        localStorage.setItem("word-guess-streak",JSON.stringify(s));
+      }catch(e){}
+      statStreak.textContent=streak();
+      saveDaily();
+    }
+    render(true);
+    status.textContent=win?"You got it in "+guesses.length+"/6! Well played."
+                          :"Out of tries — the word was "+answer.toUpperCase()+".";
+    status.className="status "+(win?"good":"bad");
+  }
+  function shareText(){
+    var head=mode==="daily"?("Word Guess "+utcToday()+" "+(won?guesses.length:"X")+"/6")
+                           :("Word Guess (practice) "+(won?guesses.length:"X")+"/6");
+    var lines=guesses.map(function(g){
+      return judge(g,answer).map(function(x){
+        return x==="green"?"🟩":x==="yellow"?"🟨":"⬛";
+      }).join("");
+    });
+    return head+"\n"+lines.join("\n")+"\nhttps://viassh.github.io/games/word-guess/";
+  }
+  function tickCountdown(){
+    if(mode!=="daily"){countdown.textContent="";return;}
+    var now=new Date(),next=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1);
+    var s=Math.floor((next-now.getTime())/1000);
+    var h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;
+    countdown.textContent="Next daily word in "+h+"h "+(m<10?"0":"")+m+"m "+(ss<10?"0":"")+ss+"s (UTC)";
+  }
+  setInterval(tickCountdown,1000);
+  document.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    var tag=(e.target&&e.target.tagName)||"";
+    if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
+    if(e.key==="Enter"&&tag!=="BUTTON"){press("Enter");}
+    else if(e.key==="Backspace"){e.preventDefault();press("Backspace");}
+    else if(/^[a-zA-Z]$/.test(e.key)){press(e.key.toLowerCase());}
+  });
+  dailyBtn.addEventListener("click",function(){start("daily");});
+  practiceBtn.addEventListener("click",function(){start("practice");});
+  newBtn.addEventListener("click",function(){start("practice");});
+  shareBtn.addEventListener("click",function(){Games.copyText(shareText(),shareBtn);});
+  start("daily");
+})();
+})();
+</script>
+</body>
+</html>

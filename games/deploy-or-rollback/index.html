@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deploy or Rollback — Canary Deployment Incident Game</title>
+<meta name="description" content="Play Deploy or Rollback free: you are on call for a canary release. Watch error rate, p99 latency, payment success and live logs at 1%→10%→20%→50%→100%, then decide: promote, pause, or rollback.">
+<link rel="canonical" href="https://viassh.github.io/games/deploy-or-rollback/">
+<meta property="og:title" content="Deploy or Rollback — Canary Deployment Incident Game">
+<meta property="og:description" content="Error rate is creeping up at 10% canary. Promote, pause, or rollback? A 2-minute on-call judgement game with a postmortem at the end.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://viassh.github.io/games/deploy-or-rollback/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is a canary deployment?","acceptedAnswer":{"@type":"Answer","text":"A canary deployment releases a new version to a small slice of traffic first (for example 1%, then 10%, 20%, 50%, 100%), checking error rate and latency at each step before promoting further. If metrics degrade, you roll back while only a few users are affected."}},
+{"@type":"Question","name":"When should you rollback a canary?","acceptedAnswer":{"@type":"Answer","text":"Rollback when the canary's error rate or latency is clearly worse than baseline and worsening, especially if business metrics like payment success drop. Pause and watch when the signal is ambiguous or might be external, and promote when metrics match baseline."}},
+{"@type":"Question","name":"What signals matter most during a rollout?","acceptedAnswer":{"@type":"Answer","text":"Compare canary against baseline: error rate, p99 latency, saturation (memory, connections, CPU) and a business metric such as checkout success. Logs tell you whether the fault is your code, a dependency, or noise."}},
+{"@type":"Question","name":"Is Deploy or Rollback based on a real system?","acceptedAnswer":{"@type":"Answer","text":"The scenarios are fictional but modelled on classic production failure modes: memory leaks, database connection pool exhaustion, bad config, third-party API outages and metric noise."}}
+]}
+</script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#17203a;--muted:#5b6b8c;--accent:#b45309;--accent2:#dc2626;--good:#059669;--warn:#d97706;--bad:#dc2626;--border:#dbe2f0;--shadow:0 10px 30px rgba(23,32,58,.10);--term:#0b1020;--termtext:#a7f3d0}
+body.dark{--bg:#0b1020;--card:#151d33;--text:#e8edf9;--muted:#9aa8c7;--border:#263354;--shadow:0 10px 30px rgba(0,0,0,.45)}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header.hero{background:linear-gradient(135deg,#7c2d12,#b45309 45%,#dc2626);color:#fff;padding:34px 18px 26px;text-align:center;position:relative}
+header.hero h1{margin:0 0 6px;font-size:clamp(1.7rem,5vw,2.6rem)}header.hero p{margin:0 auto;max-width:660px;opacity:.94}
+#darkToggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:1rem}
+main{max-width:920px;margin:0 auto;padding:18px 14px 48px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:20px;margin:18px 0}
+.ad-slot{min-height:100px;display:flex;align-items:center;justify-content:center;color:var(--muted);border:1px dashed var(--border);border-radius:14px;margin:18px 0;font-size:.85rem}
+.stages{display:flex;gap:8px;margin:6px 0 16px}
+.stage{flex:1;text-align:center;padding:10px 4px;border-radius:12px;border:1px solid var(--border);background:var(--bg);font-weight:700;font-variant-numeric:tabular-nums}
+.stage.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+.stage.done{background:var(--good);color:#fff;border-color:transparent}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.metric{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px}
+.metric h3{margin:0 0 4px;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.metric .val{font-size:1.7rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.metric .base{color:var(--muted);font-size:.85rem}
+.metric canvas{width:100%;height:44px;display:block;margin-top:6px}
+.ok{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+#logs{background:var(--term);color:var(--termtext);border-radius:14px;padding:14px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.83rem;height:190px;overflow:auto;margin-top:14px}
+#logs div{padding:1px 0;white-space:pre-wrap;word-break:break-word}
+#logs .err{color:#fca5a5}#logs .wrn{color:#fcd34d}#logs .sys{color:#93c5fd}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button.btn{flex:1 1 150px;min-height:54px;border:0;border-radius:12px;padding:12px 16px;font-size:1.02rem;font-weight:800;cursor:pointer;color:#fff}
+#promoteBtn{background:linear-gradient(135deg,#047857,#059669)}
+#pauseBtn{background:linear-gradient(135deg,#b45309,#d97706)}
+#rollbackBtn{background:linear-gradient(135deg,#991b1b,#dc2626)}
+button.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+.timerwrap{height:12px;background:var(--border);border-radius:999px;overflow:hidden;margin-top:14px}
+#timerBar{height:100%;width:100%;background:linear-gradient(90deg,var(--good),var(--warn),var(--bad));transition:width .25s linear}
+#statusLine{font-weight:700;margin-top:10px;min-height:1.5em}
+select{min-height:48px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);padding:8px;font-size:1rem;width:100%}
+#result{display:none}#result .score{font-size:3.4rem;font-weight:900;line-height:1;text-align:center;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#postmortem{background:var(--bg);border:1px solid var(--border);border-left:6px solid var(--accent);border-radius:12px;padding:16px;margin-top:14px}
+h2{margin-top:0}.muted{color:var(--muted)}details{border-top:1px solid var(--border);padding:12px 0}summary{font-weight:700;cursor:pointer;min-height:44px}
+.pager{animation:pager .6s}@keyframes pager{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(max-width:560px){.card{padding:16px}.metric .val{font-size:1.4rem}}
+</style>
+</head>
+<body>
+<header class="hero">
+<button id="darkToggle" aria-label="Toggle dark mode">🌙</button>
+<h1>🚨 Deploy or Rollback</h1>
+<p>You're on call. A canary release is rolling out 1% → 10% → 20% → 50% → 100%. Watch the metrics, read the logs, and make the call before the timer runs out.</p>
+</header>
+<main>
+<div class="ad-slot" aria-hidden="true"><!-- ad --></div>
+
+<section class="card" aria-label="Game">
+<label style="font-weight:700;display:block;margin-bottom:8px">Shift type
+<select id="mode">
+<option value="daily">🎲 Daily incident (same for everyone)</option>
+<option value="random">🎰 Random incident</option>
+</select></label>
+<div class="stages" id="stages"></div>
+<div class="metrics">
+<div class="metric"><h3>Error rate (canary)</h3><div class="val ok" id="mErr">0.10%</div><div class="base">baseline 0.10%</div><canvas id="cErr" width="260" height="44"></canvas></div>
+<div class="metric"><h3>p99 latency</h3><div class="val ok" id="mLat">180ms</div><div class="base">baseline 180ms</div><canvas id="cLat" width="260" height="44"></canvas></div>
+<div class="metric"><h3>Payment success</h3><div class="val ok" id="mPay">99.2%</div><div class="base">baseline 99.2%</div><canvas id="cPay" width="260" height="44"></canvas></div>
+<div class="metric"><h3>Saturation</h3><div class="val ok" id="mSat">42%</div><div class="base" id="satLabel">memory / connections</div><canvas id="cSat" width="260" height="44"></canvas></div>
+</div>
+<div id="logs" aria-live="polite"><div class="sys">[system] Press “Start shift” to begin the rollout.</div></div>
+<div class="timerwrap" aria-hidden="true"><div id="timerBar"></div></div>
+<div id="statusLine">⏱ Decision timer: —</div>
+<div class="btnrow">
+<button class="btn" id="startBtn" style="background:linear-gradient(135deg,var(--accent),var(--accent2))">▶ Start shift</button>
+<button class="btn" id="promoteBtn" disabled>🚀 Promote</button>
+<button class="btn" id="pauseBtn" disabled>⏸ Pause &amp; watch</button>
+<button class="btn" id="rollbackBtn" disabled>⏪ Rollback</button>
+</div>
+</section>
+
+<section class="card" id="result" aria-live="polite">
+<div class="score" id="scoreNum">0</div>
+<h2 id="resultTitle" style="text-align:center"></h2>
+<p id="resultText" style="text-align:center"></p>
+<div id="postmortem"></div>
+<p class="muted" id="bestLine" style="text-align:center"></p>
+<div class="btnrow">
+<button class="btn secondary" id="shareBtn">📋 Copy result to share</button>
+<button class="btn secondary" id="againBtn">↻ Next shift</button>
+</div>
+</section>
+
+<div class="ad-slot" aria-hidden="true"><!-- ad --></div>
+
+<section class="card">
+<h2>How to play</h2>
+<p>A canary deployment ships a new version to a small slice of users first — here 1% of traffic, then 10%, 20%, 50% and finally everyone. At each step you compare the canary against the stable baseline. If the new version is healthy, you <strong>promote</strong> it to the next slice. If something smells wrong but the signal is ambiguous, you <strong>pause and watch</strong>, buying observation time at a small score cost. If the canary is clearly hurting users, you <strong>rollback</strong> before the blast radius grows.</p>
+<p>Four signals stream live. <strong>Error rate</strong> is the classic tripwire, but it lags: some failures, like a memory leak, show up first as rising <strong>p99 latency</strong> and climbing <strong>saturation</strong> (memory or database connections) while errors still look fine. <strong>Payment success</strong> is the business metric — the one executives actually feel — and it can drop because of a third-party payment API outage that rolling back your code will not fix. The <strong>log stream</strong> is where the truth hides: stack traces from your new code, connection-pool timeouts, or a dependency returning 502s each demand a different call.</p>
+<p>Every shift hides one scenario: a clean release, a slow leak, a connection pool that only exhausts under real load, a bad config that explodes at 10%, an external outage that is not your fault, or a scary-looking noise spike that settles on its own. Rolling back a healthy release costs points and delays the launch; promoting a broken one to 100% is a full-blown incident. Each stage gives you 25 seconds before the pipeline auto-promotes, because in production, dithering is also a decision. Afterwards you get a postmortem explaining what actually happened and which signal mattered — that is the part worth sharing with your team.</p>
+</section>
+
+<section class="card">
+<h2>FAQ</h2>
+<details><summary>What is a canary deployment?</summary><p>Releasing to a small traffic slice first and checking error rate, latency and business metrics at each step (1% → 10% → 20% → 50% → 100%) before promoting further. Problems are caught while only a few users are affected.</p></details>
+<details><summary>When should you rollback vs pause?</summary><p>Rollback when canary metrics are clearly worse than baseline and worsening. Pause and watch when the signal is ambiguous, might be external, or needs one more minute of data. Promote when the canary matches baseline.</p></details>
+<details><summary>Which metric matters most?</summary><p>No single one. Error rate lags behind saturation problems like memory leaks and connection-pool exhaustion, while business metrics like payment success can drop due to third-party outages your rollback cannot fix. Logs disambiguate.</p></details>
+<details><summary>Are the scenarios realistic?</summary><p>They are fictional but modelled on classic production failure modes: memory leaks, DB connection pool exhaustion, bad config, external API outages and metric noise spikes.</p></details>
+</section>
+</main>
+
+<script id="game-core">
+"use strict";
+function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+var STAGES=[1,10,20,50,100];
+var BASE={err:0.10,lat:180,pay:99.2,sat:42};
+/* truth: healthy | bad | external | noise. severity(stageIdx, t01) 0..1 drives metrics. */
+var SCENARIOS=[
+{id:"healthy",truth:"healthy",title:"Clean release",satLabel:"memory / connections",
+ severity:function(){return 0},
+ logs:["INFO  checkout ok 200 142ms","INFO  cache hit ratio 0.94","INFO  gc pause 12ms","INFO  order confirmed #A-8812"],
+ cause:"Nothing was wrong. The new version was healthy at every stage.",
+ signal:"All four metrics tracked baseline and logs were boring — boring is good.",
+ lesson:"Promoting a clean canary quickly is a skill too. Every unnecessary pause delays value and trains the team to ignore the gate."},
+{id:"memory-leak",truth:"bad",title:"Memory leak",satLabel:"heap memory",
+ severity:function(s,t){return Math.min(1,(s*0.22+t*0.25))},
+ logs:["WARN  heap 71% old-gen growing","WARN  gc pause 240ms","ERROR OutOfMemoryError: Java heap space","WARN  container memory 88% of limit","ERROR request timeout after 3000ms"],
+ cause:"The new version leaked heap on every checkout. Latency and saturation crept up long before errors spiked.",
+ signal:"p99 latency and memory saturation rising together while error rate still looked acceptable — the classic leak signature.",
+ lesson:"Error rate is a lagging indicator. Saturation trends at 10% predict the 50% outage."},
+{id:"db-pool",truth:"bad",title:"DB connection pool exhaustion",satLabel:"db connections",
+ severity:function(s,t){return s<2?0.08*s:Math.min(1,0.35+(s-2)*0.35+t*0.2)},
+ logs:["WARN  pool wait queue depth 14","ERROR HikariPool connection timeout 30000ms","ERROR could not acquire connection from pool","WARN  active connections 50/50"],
+ cause:"The release opened a connection per request without closing it. Fine at 1–10%, the pool exhausted once real load arrived at 20%+.",
+ signal:"Connection saturation pinned near 100% with pool-wait logs, appearing only as traffic share grew.",
+ lesson:"Load-dependent bugs hide at 1%. The 10→20% step exists to catch exactly this; watch saturation, not just errors."},
+{id:"bad-config",truth:"bad",title:"Bad config value",satLabel:"memory / connections",
+ severity:function(s,t){return s===0?0.25:0.95},
+ logs:["ERROR feature flag parse failed: 'tru'","ERROR NullPointerException at PricingService:214","ERROR 500 POST /checkout","ERROR config reload rejected, using stale values"],
+ cause:"A typo'd feature-flag value crashed the pricing path. It was already visible at 1% and exploded at 10%.",
+ signal:"Immediate error-rate jump with stack traces from the new code path — unambiguous, no need to wait.",
+ lesson:"When the canary itself is throwing, rollback fast and debug offline. Pausing only extends user impact."},
+{id:"external-api",truth:"external",title:"Payment provider outage",satLabel:"memory / connections",
+ severity:function(s,t){return 0.55},
+ external:true,
+ logs:["ERROR payment gateway 502 Bad Gateway","WARN  retrying payment provider (attempt 3)","INFO  app health ok, db ok","ERROR upstream connect error: pay-provider"],
+ cause:"Your code was fine — the third-party payment provider was down. Payment success fell on canary AND baseline.",
+ signal:"Business metric down, app errors mostly upstream 502s, saturation normal. Rolling back would not have fixed anything.",
+ lesson:"Compare canary vs baseline before blaming the release. For external faults, pause, communicate, and wait — don't rollback a healthy deploy."},
+{id:"noise-spike",truth:"noise",title:"Metric noise spike",satLabel:"memory / connections",
+ severity:function(s,t){return (s===1&&t<0.45)?0.7:0.03},
+ logs:["WARN  error budget burn alert (5m window)","INFO  synthetic probe failed once, retry ok","INFO  checkout ok 200 138ms","INFO  cache hit ratio 0.95"],
+ cause:"A single synthetic probe failure and a small-sample blip at 10% made the error rate look terrifying for a few seconds. The release was healthy.",
+ signal:"The spike decayed on its own, latency and payment success never moved, and logs showed no real user errors.",
+ lesson:"At small traffic slices, percentages lie. Pause-and-watch exists for this: confirm with a second metric before rolling back."},
+{id:"cpu-spin",truth:"bad",title:"CPU spin in new serializer",satLabel:"cpu",
+ severity:function(s,t){return Math.min(1,0.15+s*0.2+t*0.15)},
+ logs:["WARN  cpu 92% on canary pods","WARN  p99 latency budget exceeded","ERROR request timeout after 3000ms","INFO  thread dump: JsonSerializer.write in loop"],
+ cause:"The new serializer busy-looped on large payloads. CPU saturation drove latency up stage by stage.",
+ signal:"CPU saturation and p99 climbing in lockstep with traffic share, thread dumps pointing at new code.",
+ lesson:"Latency without errors is still a failing canary. Users feel p99 long before the error budget burns."}
+];
+function metricsAt(scn,stageIdx,t01,rng){
+ var sev=scn.severity(stageIdx,t01),j=function(a){return (rng()*2-1)*a};
+ var err,lat,pay,sat;
+ if(scn.external){
+  err=BASE.err+sev*1.1+Math.abs(j(0.15));lat=BASE.lat+sev*260+j(30);pay=BASE.pay-sev*7.5+j(0.4);sat=BASE.sat+j(4);
+ }else{
+  err=BASE.err+Math.pow(sev,2)*14+Math.abs(j(0.05));
+  lat=BASE.lat+sev*1400+j(25);
+  pay=BASE.pay-Math.pow(sev,2)*16+j(0.2);
+  sat=Math.min(99,BASE.sat+sev*56+j(3));
+ }
+ return{err:Math.max(0.01,err),lat:Math.max(60,lat),pay:Math.min(99.9,Math.max(40,pay)),sat:Math.max(5,sat),sev:sev};
+}
+/* outcome scoring: action = rollback | complete ; stageIdx where it happened */
+function scoreOutcome(scn,action,stageIdx,pauses,secondsUsed){
+ var score=0,verdict="";
+ if(scn.truth==="bad"){
+  if(action==="rollback"){score=1000-stageIdx*150;verdict=stageIdx<=1?"Caught it early — textbook canary save.":"Rolled back, but users felt it first."}
+  else{score=stageIdx>=4?-500:200;verdict="You promoted a broken release to everyone. Full incident, pager storm, postmortem of shame."}
+ }else if(scn.truth==="healthy"||scn.truth==="noise"){
+  if(action==="complete"){score=950;verdict=scn.truth==="noise"?"You didn't panic at the noise spike. Calm, correct, shipped.":"Clean ship. Boring deploy, happy users."}
+  else{score=250-stageIdx*30;verdict="False rollback. The release was fine — you delayed the launch and burned team trust in the gate."}
+ }else if(scn.truth==="external"){
+  if(action==="complete"){score=900;verdict="You recognised an external outage and didn't rollback a healthy deploy."}
+  else{score=300;verdict="You rolled back your own healthy code for someone else's outage. Payments stayed down anyway."}
+ }
+ score-=pauses*40;
+ score-=Math.min(150,Math.floor(secondsUsed/2));
+ return{score:Math.max(-500,score),verdict:verdict};
+}
+function gradeScore(score){return score>=850?"S":score>=650?"A":score>=400?"B":"C"}
+if(typeof module!=="undefined"&&module.exports){module.exports={mulberry32:mulberry32,hashSeed:hashSeed,STAGES:STAGES,SCENARIOS:SCENARIOS,metricsAt:metricsAt,scoreOutcome:scoreOutcome,gradeScore:gradeScore,BASE:BASE};}
+</script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+if(localStorage.getItem("dr-theme")==="dark"||(!localStorage.getItem("dr-theme")&&matchMedia("(prefers-color-scheme: dark)").matches))document.body.classList.add("dark");
+$("darkToggle").onclick=function(){document.body.classList.toggle("dark");localStorage.setItem("dr-theme",document.body.classList.contains("dark")?"dark":"light")};
+var STAGE_SECONDS=25,TICK_MS=500;
+var state=null,timer=null;
+function todayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function renderStages(){
+ $("stages").innerHTML=STAGES.map(function(w,i){
+  var cls=state?(i<state.stage?"done":i===state.stage?"active":""):"";
+  return '<div class="stage '+cls+'">'+w+'%</div>';
+ }).join("");
+}
+renderStages();
+function logLine(text,cls){var el=$("logs");var d=document.createElement("div");if(cls)d.className=cls;d.textContent=text;el.appendChild(d);el.scrollTop=el.scrollHeight;while(el.children.length>60)el.firstChild.remove()}
+function spark(canvasId,data,color){
+ var cv=$(canvasId),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
+ if(data.length<2)return;
+ var min=Math.min.apply(null,data),max=Math.max.apply(null,data),pad=(max-min)*0.15||1;min-=pad;max+=pad;
+ ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();
+ data.forEach(function(v,i){var x=i/(Math.max(49,data.length-1))*cv.width,y=cv.height-3-(v-min)/(max-min)*(cv.height-6);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+ ctx.stroke();
+}
+function classify(v,warn,bad,invert){
+ if(invert)return v<=bad?"bad":v<=warn?"warn":"ok";
+ return v>=bad?"bad":v>=warn?"warn":"ok";
+}
+function start(){
+ var daily=$("mode").value==="daily";
+ var seed=daily?hashSeed("deploy-or-rollback-"+todayKey()):(Math.random()*1e9)|0;
+ var rng=mulberry32(seed);
+ var scn=SCENARIOS[Math.floor(rng()*SCENARIOS.length)];
+ state={scn:scn,daily:daily,rng:rng,stage:0,tickInStage:0,pauses:0,pauseBonus:0,elapsed:0,done:false,hist:{err:[],lat:[],pay:[],sat:[]},watching:false};
+ $("logs").innerHTML="";$("result").style.display="none";
+ $("satLabel").textContent=scn.satLabel;
+ logLine("[system] Rollout started: checkout-service v2.14.0 → canary 1%","sys");
+ logLine("[system] Baseline: err 0.10% · p99 180ms · payment 99.2%","sys");
+ renderStages();setButtons(true);
+ clearInterval(timer);timer=setInterval(tick,TICK_MS);tick();
+}
+function setButtons(on){$("promoteBtn").disabled=!on;$("pauseBtn").disabled=!on;$("rollbackBtn").disabled=!on;$("startBtn").disabled=on}
+function stageTicks(){return (STAGE_SECONDS+state.pauseBonus)*1000/TICK_MS}
+function tick(){
+ if(!state||state.done)return;
+ state.tickInStage++;state.elapsed+=TICK_MS/1000;
+ var t01=Math.min(1,state.tickInStage/stageTicks());
+ var m=metricsAt(state.scn,state.stage,t01,state.rng);
+ ["err","lat","pay","sat"].forEach(function(k){state.hist[k].push(m[k]);if(state.hist[k].length>50)state.hist[k].shift()});
+ var e=$("mErr");e.textContent=m.err.toFixed(2)+"%";e.className="val "+classify(m.err,0.5,2);
+ var l=$("mLat");l.textContent=Math.round(m.lat)+"ms";l.className="val "+classify(m.lat,350,800);
+ var p=$("mPay");p.textContent=m.pay.toFixed(1)+"%";p.className="val "+classify(m.pay,97,90,true);
+ var s=$("mSat");s.textContent=Math.round(m.sat)+"%";s.className="val "+classify(m.sat,70,88);
+ spark("cErr",state.hist.err,"#dc2626");spark("cLat",state.hist.lat,"#d97706");spark("cPay",state.hist.pay,"#059669");spark("cSat",state.hist.sat,"#6d28d9");
+ if(state.rng()<0.55){
+  var pool=m.sev>0.18?state.scn.logs:["INFO  checkout ok 200 "+(120+Math.floor(state.rng()*80))+"ms","INFO  cache hit ratio 0.9"+Math.floor(state.rng()*9),"INFO  order confirmed #A-"+(8000+Math.floor(state.rng()*999))];
+  var line=pool[Math.floor(state.rng()*pool.length)];
+  logLine("["+STAGES[state.stage]+"%] "+line,line.indexOf("ERROR")===0?"err":line.indexOf("WARN")===0?"wrn":"");
+ }
+ var left=Math.max(0,STAGE_SECONDS+state.pauseBonus-state.tickInStage*TICK_MS/1000);
+ $("timerBar").style.width=(left/(STAGE_SECONDS+state.pauseBonus)*100)+"%";
+ $("statusLine").textContent="⏱ "+STAGES[state.stage]+"% canary — decide in "+left.toFixed(0)+"s or the pipeline auto-promotes."+(state.watching?" (watching…)":"");
+ if(left<=5&&left>0)document.querySelector(".card").classList.add("pager");else document.querySelector(".card").classList.remove("pager");
+ if(state.tickInStage>=stageTicks()){logLine("[system] ⏰ No decision — pipeline auto-promoted.","sys");promote(true)}
+}
+function promote(auto){
+ if(!state||state.done)return;
+ if(state.stage>=STAGES.length-1){finish("complete");return}
+ state.stage++;state.tickInStage=0;state.pauseBonus=0;state.watching=false;
+ logLine("[system] 🚀 Promoted to "+STAGES[state.stage]+"% of traffic.","sys");
+ renderStages();
+}
+function pauseWatch(){
+ if(!state||state.done)return;
+ state.pauses++;state.pauseBonus+=12;state.watching=true;
+ logLine("[you] ⏸ Pausing promotion to watch metrics (−40 pts).","sys");
+}
+function rollback(){if(!state||state.done)return;logLine("[you] ⏪ ROLLBACK initiated at "+STAGES[state.stage]+"%.","sys");finish("rollback")}
+function finish(action){
+ state.done=true;clearInterval(timer);setButtons(false);$("startBtn").disabled=false;
+ renderStages();
+ var r=scoreOutcome(state.scn,action,state.stage,state.pauses,state.elapsed);
+ var grade=gradeScore(r.score);
+ $("scoreNum").textContent=r.score+" pts · "+grade;
+ $("resultTitle").textContent=r.verdict;
+ $("resultText").textContent="Scenario: "+state.scn.title+" · ended at "+STAGES[state.stage]+"% via "+(action==="rollback"?"rollback":"full promotion")+" · "+state.pauses+" pause(s) · "+Math.round(state.elapsed)+"s on the clock.";
+ $("postmortem").innerHTML="<h3 style='margin-top:0'>📋 Postmortem</h3><p><strong>What actually happened:</strong> "+state.scn.cause+"</p><p><strong>The signal that mattered:</strong> "+state.scn.signal+"</p><p><strong>Lesson:</strong> "+state.scn.lesson+"</p>";
+ var best=+(localStorage.getItem("dr-best")||-1e9);
+ if(r.score>best){best=r.score;localStorage.setItem("dr-best",best)}
+ var streakLine="";
+ if(state.daily){
+  var last=localStorage.getItem("dr-daily-last"),streak=+(localStorage.getItem("dr-streak")||0),today=todayKey();
+  if(last!==today){var y=new Date(Date.now()-864e5),yk=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();streak=(last===yk)?streak+1:1;localStorage.setItem("dr-streak",streak);localStorage.setItem("dr-daily-last",today)}
+  streakLine=" · 🔥 Daily streak: "+streak+" day"+(streak>1?"s":"");
+ }
+ $("bestLine").textContent="Best score ever: "+best+" pts"+streakLine;
+ state.shareText="🚨 Deploy or Rollback "+(state.daily?"daily ":"")+"— "+r.score+" pts (Grade "+grade+") · scenario: "+state.scn.title+" · "+(action==="rollback"?"rolled back at "+STAGES[state.stage]+"%":"shipped to 100%")+". Play: https://viassh.github.io/games/deploy-or-rollback/";
+ $("result").style.display="block";$("result").scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("startBtn").onclick=start;$("againBtn").onclick=start;
+$("promoteBtn").onclick=function(){promote(false)};
+$("pauseBtn").onclick=pauseWatch;
+$("rollbackBtn").onclick=rollback;
+$("shareBtn").onclick=function(){var t=state&&state.shareText||"";if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){$("shareBtn").textContent="✅ Copied!";setTimeout(function(){$("shareBtn").textContent="📋 Copy result to share"},2000)})};
+document.addEventListener("keydown",function(e){
+ if(!state||state.done)return;
+ if(e.key==="p"||e.key==="P")promote(false);
+ if(e.key===" "){e.preventDefault();pauseWatch()}
+ if(e.key==="r"||e.key==="R")rollback();
+});
+})();
+</script>
+</body>
+</html>

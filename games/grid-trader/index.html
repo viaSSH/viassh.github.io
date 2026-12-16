@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grid Trader — Free Grid Trading Simulator Game</title>
+<meta name="description" content="Play Grid Trader free: set your grid range, grid count and position size, then watch automated buy-low sell-high orders fill on a live 90-second chart. Beat buy-and-hold in sideways, trending and crash markets.">
+<link rel="canonical" href="https://viassh.github.io/games/grid-trader/">
+<meta property="og:title" content="Grid Trader — Free Grid Trading Simulator Game">
+<meta property="og:description" content="Set a grid, watch it trade a live chart for 90 seconds, and see if you beat buy-and-hold. Daily challenge included.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://viassh.github.io/games/grid-trader/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is grid trading?","acceptedAnswer":{"@type":"Answer","text":"Grid trading places buy orders at preset price levels below the current price and sell orders above it. Each time price oscillates across a level, the bot buys low and sells high, harvesting small profits from sideways movement."}},
+{"@type":"Question","name":"Does grid trading beat buy-and-hold?","acceptedAnswer":{"@type":"Answer","text":"In sideways markets a grid can outperform because it repeatedly sells rallies and buys dips. In strong uptrends it sells too early and underperforms, and in downtrends it keeps buying as price falls. This game lets you feel all three regimes."}},
+{"@type":"Question","name":"Are fees included in Grid Trader?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every fill pays a 0.1% fee, just like a typical spot exchange taker fee. Tight grids fill more often but fees eat a bigger share of each cycle."}},
+{"@type":"Question","name":"Is this real trading advice?","acceptedAnswer":{"@type":"Answer","text":"No. Grid Trader is an educational simulation with virtual money and synthetic prices. It is not investment advice."}}
+]}
+</script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#17203a;--muted:#5b6b8c;--accent:#6d28d9;--accent2:#0891b2;--good:#059669;--bad:#dc2626;--border:#dbe2f0;--shadow:0 10px 30px rgba(23,32,58,.10)}
+body.dark{--bg:#0b1020;--card:#151d33;--text:#e8edf9;--muted:#9aa8c7;--border:#263354;--shadow:0 10px 30px rgba(0,0,0,.45)}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header.hero{background:linear-gradient(135deg,#4c1d95,#6d28d9 45%,#0891b2);color:#fff;padding:34px 18px 26px;text-align:center;position:relative}
+header.hero h1{margin:0 0 6px;font-size:clamp(1.7rem,5vw,2.6rem)}header.hero p{margin:0 auto;max-width:640px;opacity:.92}
+#darkToggle{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:1rem}
+main{max-width:920px;margin:0 auto;padding:18px 14px 48px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:20px;margin:18px 0}
+.ad-slot{min-height:100px;display:flex;align-items:center;justify-content:center;color:var(--muted);border:1px dashed var(--border);border-radius:14px;margin:18px 0;font-size:.85rem}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+label.ctl{display:block;font-weight:600}label.ctl output{float:right;color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--accent)}
+select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);padding:8px;font-size:1rem}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button.btn{flex:1 1 140px;min-height:48px;border:0;border-radius:12px;padding:12px 16px;font-size:1rem;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+button.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+button.btn.danger{background:linear-gradient(135deg,#b91c1c,#dc2626)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+canvas#chart{width:100%;height:340px;display:block;border-radius:14px;background:linear-gradient(180deg,rgba(109,40,217,.06),transparent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+#log{max-height:150px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-top:14px}
+#log div{padding:2px 0;border-bottom:1px dotted var(--border)}
+#result{display:none;text-align:center}#result .grade{font-size:4rem;font-weight:900;line-height:1;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.progress{height:10px;background:var(--border);border-radius:999px;overflow:hidden;margin-top:12px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s linear}
+h2{margin-top:0}.muted{color:var(--muted)}details{border-top:1px solid var(--border);padding:12px 0}summary{font-weight:700;cursor:pointer;min-height:44px}
+.flash{animation:flash .5s}@keyframes flash{0%{background:rgba(8,145,178,.25)}100%{background:transparent}}
+@media(max-width:560px){canvas#chart{height:260px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header class="hero">
+<button id="darkToggle" aria-label="Toggle dark mode">🌙</button>
+<h1>📈 Grid Trader</h1>
+<p>Set your grid, press start, and watch automated buy-low / sell-high orders fill on a live 90-second chart. Can you beat buy-and-hold?</p>
+</header>
+<main>
+<div class="ad-slot" aria-hidden="true"><!-- ad --></div>
+
+<section class="card" aria-label="Game">
+<div class="controls">
+<label class="ctl">Market scenario
+<select id="scenario">
+<option value="daily">🎲 Daily challenge</option>
+<option value="sideways">↔️ Sideways chop</option>
+<option value="uptrend">🚀 Uptrend</option>
+<option value="downtrend">📉 Downtrend</option>
+<option value="crash">💥 Crash</option>
+<option value="pump">🌕 Pump &amp; dump</option>
+<option value="random">🎰 Random</option>
+</select></label>
+<label class="ctl">Grid range <output id="rangeOut">±6%</output>
+<input type="range" id="range" min="3" max="25" step="1" value="6"></label>
+<label class="ctl">Grids <output id="gridsOut">16</output>
+<input type="range" id="grids" min="4" max="30" step="1" value="16"></label>
+<label class="ctl">Capital deployed <output id="deployOut">80%</output>
+<input type="range" id="deploy" min="20" max="100" step="5" value="80"></label>
+</div>
+<p class="muted" id="spacingNote"></p>
+<div class="btnrow">
+<button class="btn" id="startBtn">▶ Start trading</button>
+<button class="btn secondary" id="pauseBtn" disabled>⏸ Pause</button>
+<button class="btn secondary" id="recenterBtn" disabled>🎯 Recenter grid (1×)</button>
+<button class="btn danger" id="sellAllBtn" disabled>🧯 Sell everything</button>
+</div>
+<div class="progress" aria-hidden="true"><i id="timeBar"></i></div>
+<canvas id="chart" width="880" height="340" aria-label="Live price chart with grid lines"></canvas>
+<div class="stats">
+<div class="stat"><b id="stPrice">100.00</b><span>Price</span></div>
+<div class="stat"><b id="stEquity">$10,000</b><span>Equity</span></div>
+<div class="stat"><b id="stPnl">+0.00%</b><span>Return</span></div>
+<div class="stat"><b id="stRealized">$0</b><span>Realized P&amp;L</span></div>
+<div class="stat"><b id="stHold">0.00</b><span>Coins held</span></div>
+<div class="stat"><b id="stFills">0</b><span>Fills</span></div>
+<div class="stat"><b id="stTime">90s</b><span>Time left</span></div>
+</div>
+<div id="log" aria-live="polite"><div class="muted">Fill log will appear here. Green = sell, red = buy.</div></div>
+</section>
+
+<section class="card" id="result" aria-live="polite">
+<div class="grade" id="grade">S</div>
+<h2 id="resultTitle">You beat the market!</h2>
+<p id="resultText"></p>
+<p class="muted" id="bestLine"></p>
+<div class="btnrow">
+<button class="btn" id="shareBtn">📋 Copy result to share</button>
+<button class="btn secondary" id="againBtn">↻ Play again</button>
+</div>
+</section>
+
+<div class="ad-slot" aria-hidden="true"><!-- ad --></div>
+
+<section class="card">
+<h2>How to play</h2>
+<p>Grid trading is a strategy that places a ladder of buy orders below the current price and sell orders above it. Every time the price dips to a lower rung, the bot buys; every time it bounces back to the rung above, it sells. Each completed round trip pockets the spacing between rungs, minus fees. It sounds like free money — until the market stops oscillating and starts trending.</p>
+<p>In Grid Trader you start with $10,000 of virtual cash and a coin priced at $100. Before the clock starts, choose three things. <strong>Grid range</strong> is how far above and below the start price your ladder stretches: a wide grid survives big moves but each cycle earns less often, while a narrow grid fills constantly until price escapes and leaves you holding bags — or empty-handed. <strong>Grid count</strong> splits the range into rungs; more grids mean smaller, more frequent profits, but the 0.1% fee on every fill eats a larger share of each tiny cycle. <strong>Capital deployed</strong> decides how much of your $10,000 actually trades versus sitting safely in cash.</p>
+<p>Cells above the start price begin already holding coins, so a rally sells into strength. Cells below wait in cash, ready to buy dips. You get three interventions during the 90 seconds: pause the clock, recenter the whole grid around the current price once, or sell everything and sit out the rest. When time expires, your equity is compared against simply buying and holding. The lesson real grid traders learn the expensive way is baked in: grids harvest sideways chop beautifully, sell winners too early in uptrends, and bravely average down all the way through a crash. Pick a scenario, or take the daily challenge — everyone gets the same seeded market, and your streak counts consecutive days played.</p>
+</section>
+
+<section class="card">
+<h2>FAQ</h2>
+<details><summary>What is grid trading?</summary><p>A ladder of preset buy orders below price and sell orders above it. Oscillation across rungs repeatedly buys low and sells high, harvesting the spacing between levels minus fees.</p></details>
+<details><summary>Does grid trading beat buy-and-hold?</summary><p>In sideways markets it can. In strong uptrends it sells too early, and in downtrends it keeps buying as price falls. Try each scenario and compare your grade against the buy-and-hold benchmark shown at the end.</p></details>
+<details><summary>Are fees included?</summary><p>Yes — every fill pays 0.1%, like a typical spot taker fee. Very tight grids look busy but bleed fees; the spacing hint under the sliders warns you when a cycle barely covers round-trip costs.</p></details>
+<details><summary>Is this investment advice?</summary><p>No. Grid Trader is an educational simulation with virtual money and synthetic prices. Real markets have slippage, gaps, exchange risk and taxes that this game ignores.</p></details>
+</section>
+<p class="muted" style="text-align:center">Educational simulation only — not investment advice. Virtual money, synthetic prices.</p>
+</main>
+
+<script id="game-core">
+"use strict";
+function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+var REGIMES={
+ sideways:{drift:0,vol:0.0031,meanRevert:0.02},
+ uptrend:{drift:0.00045,vol:0.0022,meanRevert:0},
+ downtrend:{drift:-0.00045,vol:0.0023,meanRevert:0},
+ crash:{drift:-0.00015,vol:0.002,meanRevert:0,shockAt:0.45,shock:-0.0016},
+ pump:{drift:0.0012,vol:0.0026,meanRevert:0,shockAt:0.55,shock:-0.0014}
+};
+function makePriceSeries(scenario,seed,ticks,startPrice){
+ var rng=mulberry32(seed),reg=REGIMES[scenario]||REGIMES.sideways,prices=[startPrice],p=startPrice;
+ for(var i=1;i<ticks;i++){
+  var frac=i/ticks,drift=reg.drift;
+  if(reg.shockAt&&frac>reg.shockAt)drift=reg.shock;
+  var mr=reg.meanRevert?reg.meanRevert*Math.log(startPrice/p):0;
+  var shock=(rng()*2-1)*reg.vol+(rng()<0.012?(rng()*2-1)*reg.vol*4:0);
+  p=Math.max(1,p*Math.exp(drift+mr+shock));
+  prices.push(p);
+ }
+ return prices;
+}
+function buildGrid(center,rangePct,numGrids,allocPerCell){
+ var lo=center*(1-rangePct/100),hi=center*(1+rangePct/100),levels=[],cells=[];
+ for(var i=0;i<=numGrids;i++)levels.push(lo*Math.pow(hi/lo,i/numGrids));
+ for(var j=0;j<numGrids;j++){
+  var holding=levels[j]>=center;
+  cells.push({lower:levels[j],upper:levels[j+1],state:holding?"holding":"waiting",qty:holding?allocPerCell/center:0,cost:holding?center:0});
+ }
+ return{levels:levels,cells:cells};
+}
+var FEE=0.001;
+function createAccount(capital,deployPct,center,rangePct,numGrids){
+ var deployed=capital*deployPct/100,alloc=deployed/numGrids;
+ var grid=buildGrid(center,rangePct,numGrids,alloc);
+ var seeded=grid.cells.filter(function(c){return c.state==="holding"}).length;
+ var seedCost=seeded*alloc;
+ return{cash:capital-seedCost*(1+FEE),cells:grid.cells,levels:grid.levels,alloc:alloc,realized:0,fills:0,fees:seedCost*FEE,soldOut:false};
+}
+function holdingsQty(acc){return acc.cells.reduce(function(s,c){return s+c.qty},0)}
+function equity(acc,price){return acc.cash+holdingsQty(acc)*price}
+function tickGrid(acc,price){
+ var events=[];
+ if(acc.soldOut)return events;
+ acc.cells.forEach(function(cell,idx){
+  if(cell.state==="waiting"&&price<=cell.lower){
+   var qty=acc.alloc/price,fee=acc.alloc*FEE;
+   if(acc.cash>=acc.alloc+fee){acc.cash-=acc.alloc+fee;cell.qty=qty;cell.cost=price;cell.state="holding";acc.fills++;acc.fees+=fee;events.push({side:"buy",cell:idx,price:price,qty:qty});}
+  }else if(cell.state==="holding"&&price>=cell.upper){
+   var proceeds=cell.qty*price,fee2=proceeds*FEE,pnl=proceeds-fee2-cell.qty*cell.cost;
+   acc.cash+=proceeds-fee2;acc.realized+=pnl;acc.fills++;acc.fees+=fee2;
+   events.push({side:"sell",cell:idx,price:price,qty:cell.qty,pnl:pnl});
+   cell.qty=0;cell.state="waiting";
+  }
+ });
+ return events;
+}
+function sellAll(acc,price){
+ var qty=holdingsQty(acc),proceeds=qty*price,fee=proceeds*FEE;
+ acc.cash+=proceeds-fee;acc.fees+=fee;acc.soldOut=true;
+ acc.cells.forEach(function(c){c.qty=0;c.state="waiting"});
+ return{qty:qty,proceeds:proceeds-fee};
+}
+function recenter(acc,price,rangePct,numGrids){
+ var eq=equity(acc,price);
+ var fresh=createAccount(eq,100,price,rangePct,numGrids);
+ acc.cash=fresh.cash;acc.cells=fresh.cells;acc.levels=fresh.levels;acc.alloc=fresh.alloc;acc.fees+=fresh.fees;acc.soldOut=false;
+ return eq;
+}
+function gradeResult(retPct,bhPct){
+ var edge=retPct-bhPct;
+ if(retPct>3&&edge>1)return"S";
+ if(edge>0.5||retPct>2)return"A";
+ if(edge>-1&&retPct>-2)return"B";
+ return"C";
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={mulberry32:mulberry32,hashSeed:hashSeed,makePriceSeries:makePriceSeries,buildGrid:buildGrid,createAccount:createAccount,tickGrid:tickGrid,sellAll:sellAll,recenter:recenter,equity:equity,holdingsQty:holdingsQty,gradeResult:gradeResult,FEE:FEE};}
+</script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+if(localStorage.getItem("gt-theme")==="dark"||(!localStorage.getItem("gt-theme")&&matchMedia("(prefers-color-scheme: dark)").matches))document.body.classList.add("dark");
+$("darkToggle").onclick=function(){document.body.classList.toggle("dark");localStorage.setItem("gt-theme",document.body.classList.contains("dark")?"dark":"light");draw()};
+var TICKS=450,CAPITAL=10000,START=100;
+var state=null,timer=null;
+function settings(){return{scenario:$("scenario").value,range:+$("range").value,grids:+$("grids").value,deploy:+$("deploy").value}}
+function syncLabels(){var s=settings();$("rangeOut").textContent="±"+s.range+"%";$("gridsOut").textContent=s.grids;$("deployOut").textContent=s.deploy+"%";
+ var spacing=((1+s.range/100)/(1-s.range/100))**(1/s.grids)-1;
+ $("spacingNote").textContent="Grid spacing ≈ "+(spacing*100).toFixed(2)+"% per cycle · round-trip fees ≈ 0.20%"+(spacing<0.004?" — ⚠️ spacing barely covers fees, fills will bleed.":" — healthy margin over fees.");
+}
+["range","grids","deploy","scenario"].forEach(function(id){$(id).addEventListener("input",syncLabels)});syncLabels();
+function todayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function resolveScenario(s){
+ if(s.scenario==="daily"){var seed=hashSeed("grid-trader-"+todayKey());var names=Object.keys(REGIMES);return{regime:names[seed%names.length],seed:seed,daily:true}}
+ if(s.scenario==="random"){var seed2=(Math.random()*1e9)|0;var n2=Object.keys(REGIMES);return{regime:n2[seed2%n2.length],seed:seed2}}
+ return{regime:s.scenario,seed:(Math.random()*1e9)|0};
+}
+function fmt$(v){return(v<0?"-$":"$")+Math.abs(v).toLocaleString("en-US",{maximumFractionDigits:0})}
+function log(msg,color){var el=$("log");var d=document.createElement("div");d.textContent=msg;if(color)d.style.color=color;el.prepend(d);while(el.children.length>40)el.lastChild.remove()}
+function start(){
+ var s=settings(),r=resolveScenario(s);
+ state={s:s,regime:r.regime,daily:!!r.daily,prices:makePriceSeries(r.regime,r.seed,TICKS,START),tick:0,acc:createAccount(CAPITAL,s.deploy,START,s.range,s.grids),paused:false,recentered:false,markers:[],done:false};
+ $("log").innerHTML="";$("result").style.display="none";
+ log("▶ Market open — regime hidden. Grid ±"+s.range+"%, "+s.grids+" grids, "+s.deploy+"% deployed.");
+ $("startBtn").disabled=true;$("pauseBtn").disabled=false;$("recenterBtn").disabled=false;$("sellAllBtn").disabled=false;
+ clearInterval(timer);timer=setInterval(step,200);draw();updateStats();
+}
+function step(){
+ if(!state||state.paused||state.done)return;
+ state.tick++;
+ var price=state.prices[state.tick];
+ var events=tickGrid(state.acc,price);
+ events.forEach(function(e){
+  state.markers.push({tick:state.tick,price:price,side:e.side});
+  if(e.side==="buy")log("🔴 BUY  cell "+e.cell+" @ "+price.toFixed(2)+" · "+e.qty.toFixed(2)+" coins","var(--bad)");
+  else log("🟢 SELL cell "+e.cell+" @ "+price.toFixed(2)+" · P&L "+(e.pnl>=0?"+":"")+fmt$(e.pnl),"var(--good)");
+ });
+ draw();updateStats();
+ if(state.tick>=TICKS-1)finish();
+}
+function updateStats(){
+ if(!state)return;var price=state.prices[state.tick],eq=equity(state.acc,price),ret=(eq/CAPITAL-1)*100;
+ $("stPrice").textContent=price.toFixed(2);
+ $("stEquity").textContent=fmt$(eq);
+ var pnl=$("stPnl");pnl.textContent=(ret>=0?"+":"")+ret.toFixed(2)+"%";pnl.className=ret>=0?"pos":"neg";
+ $("stRealized").textContent=(state.acc.realized>=0?"+":"")+fmt$(state.acc.realized);
+ $("stHold").textContent=holdingsQty(state.acc).toFixed(2);
+ $("stFills").textContent=state.acc.fills;
+ $("stTime").textContent=Math.ceil((TICKS-state.tick)/5)+"s";
+ $("timeBar").style.width=(state.tick/TICKS*100)+"%";
+}
+function draw(){
+ var cv=$("chart"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height,dark=document.body.classList.contains("dark");
+ ctx.clearRect(0,0,W,H);
+ var prices=state?state.prices.slice(0,state.tick+1):[START];
+ var levels=state?state.acc.levels:[];
+ var all=prices.concat(levels,[START*0.94,START*1.06]);
+ var min=Math.min.apply(null,all),max=Math.max.apply(null,all),pad=(max-min)*0.08||1;min-=pad;max+=pad;
+ var X=function(i){return 8+i/(TICKS-1)*(W-16)},Y=function(p){return H-18-(p-min)/(max-min)*(H-36)};
+ ctx.font="11px sans-serif";
+ levels.forEach(function(lv){ctx.strokeStyle=dark?"rgba(167,139,250,.35)":"rgba(109,40,217,.28)";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(8,Y(lv));ctx.lineTo(W-8,Y(lv));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=dark?"#9aa8c7":"#5b6b8c";ctx.fillText(lv.toFixed(0),W-34,Y(lv)-3)});
+ if(prices.length>1){
+  var up=prices[prices.length-1]>=START;
+  ctx.strokeStyle=up?"#059669":"#dc2626";ctx.lineWidth=2.2;ctx.beginPath();
+  prices.forEach(function(p,i){i?ctx.lineTo(X(i),Y(p)):ctx.moveTo(X(i),Y(p))});ctx.stroke();ctx.lineWidth=1;
+  var lp=prices[prices.length-1];ctx.fillStyle=up?"#059669":"#dc2626";ctx.beginPath();ctx.arc(X(prices.length-1),Y(lp),4,0,7);ctx.fill();
+ }
+ if(state)state.markers.forEach(function(m){ctx.fillStyle=m.side==="buy"?"#dc2626":"#059669";ctx.beginPath();ctx.arc(X(m.tick),Y(m.price),3.5,0,7);ctx.fill()});
+}
+function finish(){
+ state.done=true;clearInterval(timer);
+ var price=state.prices[TICKS-1],eq=equity(state.acc,price),ret=(eq/CAPITAL-1)*100,bh=(price/START-1)*100;
+ var grade=gradeResult(ret,bh);
+ var lesson={sideways:"Sideways chop is grid paradise — every oscillation paid you.",uptrend:"Uptrends punish grids: you sold your winners rung by rung while buy-and-hold rode it all.",downtrend:"Downtrends are grid poison: every dip bought more of a falling knife.",crash:"A crash blows through the whole grid. Cash reserve and the sell-all button were your only friends.",pump:"Pump & dump: the grid sold the pump beautifully — if it survived the dump with cash left."}[state.regime];
+ $("grade").textContent=grade;
+ $("resultTitle").textContent=ret>bh?"🏆 You beat buy-and-hold!":(ret>=0?"💰 Profit, but buy-and-hold won":"📉 The market won this round");
+ $("resultText").innerHTML="Regime was <b>"+state.regime+"</b>. Final equity <b>"+fmt$(eq)+"</b> ("+(ret>=0?"+":"")+ret.toFixed(2)+"%) vs buy-and-hold "+(bh>=0?"+":"")+bh.toFixed(2)+"%. "+state.acc.fills+" fills, fees paid "+fmt$(state.acc.fees)+".<br>"+lesson;
+ var best=+(localStorage.getItem("gt-best")||-1e9);
+ if(ret>best){best=ret;localStorage.setItem("gt-best",best)}
+ var streakLine="";
+ if(state.daily){
+  var last=localStorage.getItem("gt-daily-last"),streak=+(localStorage.getItem("gt-streak")||0),today=todayKey();
+  if(last!==today){var y=new Date(Date.now()-864e5),yk=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();streak=(last===yk)?streak+1:1;localStorage.setItem("gt-streak",streak);localStorage.setItem("gt-daily-last",today)}
+  streakLine=" · 🔥 Daily streak: "+streak+" day"+(streak>1?"s":"");
+ }
+ $("bestLine").textContent="Best return ever: "+(best>=0?"+":"")+best.toFixed(2)+"%"+streakLine;
+ state.shareText="📈 Grid Trader "+(state.daily?"daily ":"")+"— Grade "+grade+" · "+(ret>=0?"+":"")+ret.toFixed(2)+"% vs buy-and-hold "+(bh>=0?"+":"")+bh.toFixed(2)+"% · "+state.acc.fills+" fills in a "+state.regime+" market. Play: https://viassh.github.io/games/grid-trader/";
+ $("result").style.display="block";$("result").scrollIntoView({behavior:"smooth",block:"center"});
+ $("startBtn").disabled=false;$("pauseBtn").disabled=true;$("recenterBtn").disabled=true;$("sellAllBtn").disabled=true;
+ updateStats();
+}
+$("startBtn").onclick=start;$("againBtn").onclick=start;
+$("pauseBtn").onclick=function(){if(!state)return;state.paused=!state.paused;this.textContent=state.paused?"▶ Resume":"⏸ Pause"};
+$("recenterBtn").onclick=function(){if(!state||state.recentered)return;state.recentered=true;this.disabled=true;var p=state.prices[state.tick];recenter(state.acc,p,state.s.range,state.s.grids);log("🎯 Grid recentered around "+p.toFixed(2));draw();updateStats()};
+$("sellAllBtn").onclick=function(){if(!state)return;var p=state.prices[state.tick],r=sellAll(state.acc,p);log("🧯 Sold everything ("+r.qty.toFixed(2)+" coins) @ "+p.toFixed(2)+" — sitting in cash.");this.disabled=true;$("recenterBtn").disabled=true;updateStats()};
+$("shareBtn").onclick=function(){var t=state&&state.shareText||"";if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){$("shareBtn").textContent="✅ Copied!";setTimeout(function(){$("shareBtn").textContent="📋 Copy result to share"},2000)})};
+draw();
+})();
+</script>
+</body>
+</html>

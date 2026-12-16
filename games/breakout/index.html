@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Breakout Online Free — Brick Breaker Game, No Download</title>
+<meta name="description" content="Play breakout online for free in your browser. Bounce the ball off your paddle, smash every brick, and clear level after level. Mouse, touch, and keyboard controls — no download or sign-up.">
+<link rel="canonical" href="https://viassh.github.io/games/breakout/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Play Breakout Online Free — Brick Breaker Game">
+<meta property="og:description" content="Bounce, aim, and smash every brick. A free brick breaker game that runs right in your browser on desktop and mobile.">
+<meta property="og:url" content="https://viassh.github.io/games/breakout/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How do I play this breakout game?","acceptedAnswer":{"@type":"Answer","text":"Move the paddle with your mouse, by dragging on a touch screen, or with the left and right arrow keys. Click, tap, or press Space to launch the ball. Bounce the ball into the bricks to break them, and don't let it fall past your paddle."}},
+{"@type":"Question","name":"How do I aim the ball?","acceptedAnswer":{"@type":"Answer","text":"Where the ball lands on the paddle decides its angle. A hit in the center sends it straight up, while a hit near the edge sends it off at a sharp angle, so position the paddle to steer the ball toward the bricks you want to clear."}},
+{"@type":"Question","name":"What happens when I clear all the bricks?","acceptedAnswer":{"@type":"Answer","text":"You advance to the next level with a new brick layout and a faster ball. From level 2 onward the top row of bricks takes two hits to break. You keep your score and your remaining lives."}},
+{"@type":"Question","name":"Is my best score saved?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your best score is stored in your browser's local storage on this device, so it is still there when you come back. Nothing is sent to a server and no account is needed."}}
+]}
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<script>(function(){try{var t=localStorage.getItem('ssh-tools-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<link rel="stylesheet" href="../assets/games.css">
+<style>
+canvas.game.breakout-board{width:min(640px,100%);aspect-ratio:4/3;margin:0 auto;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<a class="brand" href="/">SSH's DEV</a>
+<nav>
+<a href="/tools/">Tools</a>
+<a href="/games/">Games</a>
+<button class="theme-toggle" type="button" aria-label="Switch to dark mode">🌙</button>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Breakout</h1>
+<p>Bounce the ball off your paddle and smash every brick on the wall. Simple to start, hard to put down — how many levels can you clear?</p>
+</section>
+
+<section class="card" aria-label="Breakout game">
+<div class="game-head">
+<div class="stats">
+<div class="stat"><span class="label">Score</span><span class="value" id="score">0</span></div>
+<div class="stat"><span class="label">Best</span><span class="value" id="best">0</span></div>
+<div class="stat"><span class="label">Level</span><span class="value" id="level">1</span></div>
+<div class="stat"><span class="label">Lives</span><span class="value" id="lives">●●●</span></div>
+</div>
+<div class="controls">
+<button class="btn primary" id="startBtn" type="button">▶ Start</button>
+<button class="btn" id="pauseBtn" type="button" disabled>⏸ Pause</button>
+<button class="btn" id="restartBtn" type="button">↻ Restart</button>
+</div>
+</div>
+<div class="board-wrap">
+<canvas class="game breakout-board" id="board" width="640" height="480" tabindex="0" role="img" aria-label="Breakout game board. Move the paddle with the mouse, touch, or left and right arrow keys, and click or press Space to launch the ball."></canvas>
+</div>
+<p class="status" id="status" aria-live="polite">Press Start, then click or tap the board to launch the ball.</p>
+</section>
+
+<div class="ad-slot" aria-hidden="true"><!-- AdSense auto ads --></div>
+
+<section class="card">
+<h2>How to play</h2>
+<p>The goal is simple: break every brick on the wall without letting the ball fall past your paddle. You start each level with the ball resting on the paddle. Launch it, keep it bouncing, and chip away at the rows of bricks above you. Each brick you break scores points — the higher rows are worth more — and clearing the whole wall moves you on to the next level, where the layout grows and the ball moves faster. You have three lives; every time the ball slips past your paddle you lose one, and when they are gone the game is over.</p>
+<p><strong>Controls:</strong> move the paddle with your <strong>mouse</strong>, drag with a <strong>finger</strong> on touch screens, or hold <kbd>←</kbd> and <kbd>→</kbd> (or <kbd>A</kbd> and <kbd>D</kbd>) on the keyboard. <strong>Click</strong>, <strong>tap</strong>, or press <kbd>Space</kbd> to launch the ball, and press <kbd>Space</kbd> or <kbd>P</kbd> again to pause.</p>
+<p>The real skill is aiming. The ball does not just bounce straight back: where it strikes the paddle decides the angle. A dead-center hit sends it straight up, while catching it near the edge deflects it sharply sideways. Use that to steer the ball into stubborn corners, or to slip it behind the wall of bricks where it can ricochet around breaking several bricks before coming back down. From level 2 onward, the top row of bricks is reinforced and takes two hits — it changes shade after the first hit so you can see it is weakened.</p>
+<p>A few tips for longer runs. Keep the paddle moving smoothly rather than darting at the last second; small, early adjustments are far more reliable than desperate lunges. Watch the ball's angle as it comes off a brick so you can predict where it will land instead of chasing it. And when only a few bricks remain, aim deliberately with the edge of the paddle rather than bouncing straight up and hoping. Your best score is saved on this device, so every run is a chance to beat it.</p>
+</section>
+
+<div class="ad-slot" aria-hidden="true"><!-- AdSense auto ads --></div>
+
+<section class="card">
+<h2>Frequently asked questions</h2>
+<details>
+<summary>How do I play this breakout game?</summary>
+<p>Move the paddle with your mouse, by dragging on a touch screen, or with the left and right arrow keys. Click, tap, or press Space to launch the ball. Bounce the ball into the bricks to break them, and don't let it fall past your paddle.</p>
+</details>
+<details>
+<summary>How do I aim the ball?</summary>
+<p>Where the ball lands on the paddle decides its angle. A hit in the center sends it straight up, while a hit near the edge sends it off at a sharp angle, so position the paddle to steer the ball toward the bricks you want to clear.</p>
+</details>
+<details>
+<summary>What happens when I clear all the bricks?</summary>
+<p>You advance to the next level with a new brick layout and a faster ball. From level 2 onward the top row of bricks takes two hits to break. You keep your score and your remaining lives.</p>
+</details>
+<details>
+<summary>Is my best score saved?</summary>
+<p>Yes. Your best score is stored in your browser's local storage on this device, so it is still there when you come back. Nothing is sent to a server and no account is needed.</p>
+</details>
+</section>
+
+<section class="card">
+<h2>More free games</h2>
+<div class="related">
+<a href="../snake/"><span class="t">Snake</span><span class="d">Eat, grow longer, and don't bite your own tail.</span></a>
+<a href="../block-drop/"><span class="t">Block Drop</span><span class="d">Stack falling blocks and clear lines before the pile reaches the top.</span></a>
+<a href="../memory-match/"><span class="t">Memory Match</span><span class="d">Flip the cards and find every matching pair in as few moves as you can.</span></a>
+</div>
+</section>
+
+<footer class="site">
+<p>SSH's DEV — free browser games and developer tools. <a href="/games/">All games</a> · <a href="/tools/">All tools</a></p>
+</footer>
+</div>
+
+<script src="../assets/games.js"></script>
+<script>
+(function(){
+"use strict";
+var W=640,H=480;
+var PADDLE_W=92,PADDLE_H=12,PADDLE_Y=H-30,BALL_R=8;
+var COLS=8,BRICK_TOP=56,BRICK_H=22,BRICK_GAP=6,BRICK_MARGIN=24;
+var BRICK_W=(W-BRICK_MARGIN*2-BRICK_GAP*(COLS-1))/COLS;
+var ROW_COLORS=["#ef4444","#f97316","#eab308","#22c55e","#06b6d4","#3b82f6","#a855f7"];
+var MAX_BOUNCE=65*Math.PI/180; /* max deflection from vertical off the paddle edge */
+
+var canvas=document.getElementById("board"),ctx=canvas.getContext("2d");
+var scoreEl=document.getElementById("score"),bestEl=document.getElementById("best"),
+    levelEl=document.getElementById("level"),livesEl=document.getElementById("lives"),
+    statusEl=document.getElementById("status");
+var startBtn=document.getElementById("startBtn"),pauseBtn=document.getElementById("pauseBtn"),
+    restartBtn=document.getElementById("restartBtn");
+
+var state="ready"; /* ready | aiming | playing | paused | over */
+var paddleX,bricks,ball,score,lives,level,keys={},lastTs=null,rafId=null;
+var colors={};
+
+function readColors(){
+  var cs=getComputedStyle(document.documentElement);
+  var dark=document.documentElement.getAttribute("data-theme")==="dark";
+  colors={
+    bg:cs.getPropertyValue("--surface-2").trim()||(dark?"#0f1729":"#f8fafc"),
+    paddle:dark?"#60a5fa":"#2563eb",
+    ball:dark?"#f8fafc":"#17233b",
+    text:cs.getPropertyValue("--text").trim()||(dark?"#e6edf7":"#17233b"),
+    muted:cs.getPropertyValue("--muted").trim()||(dark?"#9db0ca":"#5b6b84"),
+    overlay:dark?"rgba(11,17,32,.72)":"rgba(255,255,255,.78)"
+  };
+}
+function fitCanvas(){
+  var dpr=Math.min(window.devicePixelRatio||1,3);
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  draw();
+}
+function ballSpeed(){return Math.min(560,330+(level-1)*45);}
+function buildLevel(){
+  var rows=Math.min(7,4+level); /* level 1: 5 rows, grows to 7 */
+  bricks=[];
+  for(var r=0;r<rows;r++){
+    for(var c=0;c<COLS;c++){
+      /* From level 3, punch a checkerboard gap pattern into the bottom row. */
+      if(level>=3&&r===rows-1&&(c%2===1))continue;
+      bricks.push({
+        x:BRICK_MARGIN+c*(BRICK_W+BRICK_GAP),
+        y:BRICK_TOP+r*(BRICK_H+BRICK_GAP),
+        w:BRICK_W,h:BRICK_H,row:r,
+        hp:(level>=2&&r===0)?2:1,
+        alive:true
+      });
+    }
+  }
+}
+function resetBall(){
+  ball={x:paddleX+PADDLE_W/2,y:PADDLE_Y-BALL_R-1,vx:0,vy:0};
+}
+function resetGame(){
+  score=0;lives=3;level=1;
+  paddleX=(W-PADDLE_W)/2;
+  buildLevel();resetBall();updateStats();
+}
+function updateStats(){
+  scoreEl.textContent=score;
+  levelEl.textContent=level;
+  livesEl.textContent=lives>0?new Array(lives+1).join("●"):"—";
+  var best=window.Games.getBest("breakout");
+  bestEl.textContent=best===null?0:best;
+}
+function setStatus(msg,cls){
+  statusEl.textContent=msg;
+  statusEl.className="status"+(cls?" "+cls:"");
+}
+function syncButtons(){
+  startBtn.textContent=state==="over"?"▶ Play again":"▶ Start";
+  startBtn.disabled=(state==="playing"||state==="aiming");
+  pauseBtn.disabled=!(state==="playing"||state==="aiming"||state==="paused");
+  pauseBtn.textContent=state==="paused"?"▶ Resume":"⏸ Pause";
+}
+function setState(s){state=s;syncButtons();draw();}
+
+function launch(){
+  if(state!=="aiming")return;
+  var angle=(Math.random()*0.6-0.3); /* slight random tilt from vertical */
+  var sp=ballSpeed();
+  ball.vx=sp*Math.sin(angle);
+  ball.vy=-sp*Math.cos(angle);
+  setState("playing");
+  setStatus("Level "+level+" — break every brick!");
+  lastTs=null;
+  cancelAnimationFrame(rafId);
+  rafId=requestAnimationFrame(loop);
+}
+function start(){
+  if(state==="playing")return;
+  if(state==="aiming"){launch();return;}
+  if(state==="over"||state==="ready")resetGame();
+  if(state==="paused"){
+    setState(ball.vx||ball.vy?"playing":"aiming");
+    setStatus(state==="aiming"?"Click or tap to launch the ball.":"Level "+level+" — break every brick!");
+    if(state==="playing"){lastTs=null;cancelAnimationFrame(rafId);rafId=requestAnimationFrame(loop);}else ensureLoop();
+    draw();return;
+  }
+  setState("aiming");
+  setStatus("Move the paddle, then click, tap, or press Space to launch.");
+  ensureLoop();
+  canvas.focus({preventScroll:true});
+}
+function pause(){
+  if(state==="playing"||state==="aiming"){
+    setState("paused");
+    setStatus("Paused. Press Space or Resume to continue.");
+  }else if(state==="paused")start();
+}
+function restart(){resetGame();setState("ready");start();}
+
+function loseLife(){
+  lives--;updateStats();
+  if(lives<=0){
+    var isBest=window.Games.setBest("breakout",score,"max");
+    updateStats();
+    setState("over");
+    setStatus("Game over! Final score: "+score+(isBest&&score>0?" — new best!":""),isBest?"good":"bad");
+  }else{
+    resetBall();
+    setState("aiming");
+    setStatus("Ball lost — "+lives+(lives===1?" life":" lives")+" left. Click or tap to launch again.","bad");
+  }
+}
+function levelCleared(){
+  level++;
+  buildLevel();resetBall();updateStats();
+  setState("aiming");
+  setStatus("Level cleared! Level "+level+" — the ball is faster now. Click or tap to launch.","good");
+}
+
+/* Circle vs rectangle: returns the axis to reflect on ("x"/"y") or null. */
+function brickHitAxis(b){
+  var nx=Math.max(b.x,Math.min(ball.x,b.x+b.w));
+  var ny=Math.max(b.y,Math.min(ball.y,b.y+b.h));
+  var dx=ball.x-nx,dy=ball.y-ny;
+  if(dx*dx+dy*dy>BALL_R*BALL_R)return null;
+  var overlapL=(ball.x+BALL_R)-b.x, overlapR=(b.x+b.w)-(ball.x-BALL_R);
+  var overlapT=(ball.y+BALL_R)-b.y, overlapB=(b.y+b.h)-(ball.y-BALL_R);
+  var minX=Math.min(overlapL,overlapR),minY=Math.min(overlapT,overlapB);
+  return minX<minY?"x":"y";
+}
+function stepPhysics(dt){
+  /* Keyboard paddle movement */
+  var paddleSpeed=520;
+  if(keys.left)paddleX-=paddleSpeed*dt;
+  if(keys.right)paddleX+=paddleSpeed*dt;
+  paddleX=Math.max(0,Math.min(W-PADDLE_W,paddleX));
+
+  if(state!=="playing"){ /* ball rides the paddle while aiming */
+    ball.x=paddleX+PADDLE_W/2;ball.y=PADDLE_Y-BALL_R-1;
+    return;
+  }
+  /* Sub-step so a fast ball can't tunnel through bricks or the paddle. */
+  var dist=Math.hypot(ball.vx,ball.vy)*dt;
+  var steps=Math.max(1,Math.ceil(dist/4));
+  var sdt=dt/steps;
+  for(var s=0;s<steps;s++){
+    ball.x+=ball.vx*sdt;
+    ball.y+=ball.vy*sdt;
+    if(ball.x<BALL_R){ball.x=BALL_R;ball.vx=Math.abs(ball.vx);}
+    if(ball.x>W-BALL_R){ball.x=W-BALL_R;ball.vx=-Math.abs(ball.vx);}
+    if(ball.y<BALL_R){ball.y=BALL_R;ball.vy=Math.abs(ball.vy);}
+    if(ball.y-BALL_R>H){loseLife();return;}
+
+    /* Paddle bounce: angle depends on where the ball strikes. */
+    if(ball.vy>0&&ball.y+BALL_R>=PADDLE_Y&&ball.y-BALL_R<PADDLE_Y+PADDLE_H&&
+       ball.x>=paddleX-BALL_R&&ball.x<=paddleX+PADDLE_W+BALL_R){
+      var rel=Math.max(-1,Math.min(1,(ball.x-(paddleX+PADDLE_W/2))/(PADDLE_W/2)));
+      var angle=rel*MAX_BOUNCE,sp=ballSpeed();
+      ball.vx=sp*Math.sin(angle);
+      ball.vy=-sp*Math.cos(angle);
+      ball.y=PADDLE_Y-BALL_R-0.5;
+    }
+    /* Bricks: handle at most one per sub-step. */
+    for(var i=0;i<bricks.length;i++){
+      var b=bricks[i];
+      if(!b.alive)continue;
+      var axis=brickHitAxis(b);
+      if(!axis)continue;
+      if(axis==="x")ball.vx=(ball.x<b.x+b.w/2)?-Math.abs(ball.vx):Math.abs(ball.vx);
+      else ball.vy=(ball.y<b.y+b.h/2)?-Math.abs(ball.vy):Math.abs(ball.vy);
+      b.hp--;
+      if(b.hp<=0){
+        b.alive=false;
+        score+=(7-b.row)*10;
+      }else{
+        score+=5;
+      }
+      updateStats();
+      break;
+    }
+    if(bricks.every(function(b){return !b.alive;})){levelCleared();return;}
+  }
+}
+function loop(ts){
+  if(state!=="playing"&&state!=="aiming")return;
+  if(lastTs===null)lastTs=ts;
+  var dt=Math.min(0.033,(ts-lastTs)/1000);
+  lastTs=ts;
+  stepPhysics(dt);
+  draw();
+  if(state==="playing"||state==="aiming")rafId=requestAnimationFrame(loop);
+}
+function ensureLoop(){
+  if(state==="aiming"){lastTs=null;cancelAnimationFrame(rafId);rafId=requestAnimationFrame(loop);}
+}
+
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function draw(){
+  if(!bricks)return;
+  ctx.fillStyle=colors.bg;ctx.fillRect(0,0,W,H);
+  bricks.forEach(function(b){
+    if(!b.alive)return;
+    ctx.globalAlpha=b.hp>1?1:0.92;
+    ctx.fillStyle=ROW_COLORS[b.row%ROW_COLORS.length];
+    roundRect(b.x,b.y,b.w,b.h,5);ctx.fill();
+    ctx.globalAlpha=1;
+    ctx.fillStyle="rgba(255,255,255,.28)";
+    roundRect(b.x+2,b.y+2,b.w-4,6,3);ctx.fill();
+    if(b.hp>1){ /* reinforced brick marker */
+      ctx.fillStyle="rgba(0,0,0,.35)";
+      ctx.fillRect(b.x+b.w/2-1,b.y+3,2,b.h-6);
+    }
+  });
+  ctx.fillStyle=colors.paddle;
+  roundRect(paddleX,PADDLE_Y,PADDLE_W,PADDLE_H,6);ctx.fill();
+  ctx.fillStyle=colors.ball;
+  ctx.beginPath();ctx.arc(ball.x,ball.y,BALL_R,0,Math.PI*2);ctx.fill();
+
+  if(state==="ready"||state==="paused"||state==="over"){
+    ctx.fillStyle=colors.overlay;ctx.fillRect(0,0,W,H);
+    ctx.textAlign="center";
+    ctx.fillStyle=colors.text;
+    ctx.font="800 36px -apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+    ctx.fillText(state==="ready"?"Ready?":state==="paused"?"Paused":"Game over",W/2,H/2-12);
+    ctx.fillStyle=colors.muted;
+    ctx.font="600 17px -apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+    ctx.fillText(state==="ready"?"Press Start, then click to launch the ball"
+      :state==="paused"?"Press Space or Resume to continue"
+      :"Score "+score+" — press Play again to retry",W/2,H/2+24);
+  }else if(state==="aiming"){
+    ctx.textAlign="center";
+    ctx.fillStyle=colors.muted;
+    ctx.font="600 16px -apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+    ctx.fillText("Click or tap to launch",W/2,H-64);
+  }
+}
+
+function pointerToBoardX(e){
+  var rect=canvas.getBoundingClientRect();
+  return (e.clientX-rect.left)/rect.width*W;
+}
+canvas.addEventListener("pointermove",function(e){
+  if(state==="playing"||state==="aiming"){
+    paddleX=Math.max(0,Math.min(W-PADDLE_W,pointerToBoardX(e)-PADDLE_W/2));
+    if(state==="aiming"){ball.x=paddleX+PADDLE_W/2;draw();}
+  }
+});
+canvas.addEventListener("pointerdown",function(e){
+  if(state==="ready"||state==="over"){start();return;}
+  if(state==="paused"){start();return;}
+  paddleX=Math.max(0,Math.min(W-PADDLE_W,pointerToBoardX(e)-PADDLE_W/2));
+  if(state==="aiming"){ball.x=paddleX+PADDLE_W/2;launch();}
+});
+document.addEventListener("keydown",function(e){
+  var active=state==="playing"||state==="aiming"||state==="paused"||document.activeElement===canvas;
+  if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A"){
+    if(active)e.preventDefault();keys.left=true;
+  }else if(e.key==="ArrowRight"||e.key==="d"||e.key==="D"){
+    if(active)e.preventDefault();keys.right=true;
+  }else if(e.key===" "||e.key==="Spacebar"){
+    if(!active)return;
+    e.preventDefault();
+    if(state==="aiming")launch();
+    else if(state==="playing"||state==="paused")pause();
+    else start();
+  }else if(e.key==="p"||e.key==="P"){
+    if(state==="playing"||state==="aiming"||state==="paused")pause();
+  }
+});
+document.addEventListener("keyup",function(e){
+  if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")keys.left=false;
+  if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")keys.right=false;
+});
+startBtn.addEventListener("click",function(){start();ensureLoop();});
+pauseBtn.addEventListener("click",pause);
+restartBtn.addEventListener("click",function(){restart();ensureLoop();});
+document.addEventListener("themechange",function(){readColors();draw();});
+window.addEventListener("resize",fitCanvas);
+
+readColors();resetGame();fitCanvas();syncButtons();
+})();
+</script>
+</body>
+</html>

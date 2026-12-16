@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Memory Match Online Free — Card Matching Game</title>
+<meta name="description" content="Play memory match online for free in your browser. Flip the cards, remember the shapes, and find every matching pair in as few moves as you can. Three difficulties, no download or sign-up.">
+<link rel="canonical" href="https://viassh.github.io/games/memory-match/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Play Memory Match Online Free — Card Matching Game">
+<meta property="og:description" content="Flip the cards, remember the shapes, and find every pair in as few moves as you can. A free memory game for desktop and mobile.">
+<meta property="og:url" content="https://viassh.github.io/games/memory-match/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is this memory match game free to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. This memory match game is completely free to play in your browser, with no download, no sign-up, and no account needed. It works on desktop, tablet, and phone, so you can start a game whenever you have a spare minute."}},
+{"@type":"Question","name":"What is the difference between Easy, Medium, and Hard?","acceptedAnswer":{"@type":"Answer","text":"The difficulty changes the size of the board. Easy is a 4 by 3 grid with 6 pairs to find, Medium is a 4 by 4 grid with 8 pairs, and Hard is a 6 by 5 grid with 15 pairs. More pairs means more positions to remember, so Hard is a real test of your memory."}},
+{"@type":"Question","name":"How is my best score saved?","acceptedAnswer":{"@type":"Answer","text":"Your best result for each difficulty, measured as the fewest moves you needed to clear the board, is stored in your browser's local storage on this device. It is still there when you come back, nothing is sent to a server, and clearing your browser data will reset it."}},
+{"@type":"Question","name":"What tips help improve at memory matching games?","acceptedAnswer":{"@type":"Answer","text":"Work through the board in a pattern instead of flipping cards at random, and quietly name each card and its position as you reveal it, such as red circle, top left. Grouping the board into sections, focusing on one area at a time, and always flipping a card you already know second will cut your move count quickly."}}
+]}
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<script>(function(){try{var t=localStorage.getItem('ssh-tools-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<link rel="stylesheet" href="../assets/games.css">
+<style>
+.memory-board{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:10px;
+  width:min(var(--board-w,560px),100%);margin:0 auto;padding:6px 0}
+.memory-card{appearance:none;border:0;background:none;padding:0;cursor:pointer;
+  aspect-ratio:3/4;min-height:48px;perspective:600px;font:inherit;
+  -webkit-tap-highlight-color:transparent;border-radius:14px}
+.card-inner{position:relative;display:block;width:100%;height:100%;
+  transform-style:preserve-3d;transition:transform .45s cubic-bezier(.4,.1,.3,1)}
+.memory-card.flipped .card-inner{transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;border-radius:14px;backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;border:1px solid var(--border);overflow:hidden}
+.card-back{background:var(--hero-grad);color:#fff;box-shadow:var(--shadow-sm);
+  transition:transform .15s,box-shadow .15s}
+.card-back::before{content:"";position:absolute;inset:6px;border:2px solid rgba(255,255,255,.45);
+  border-radius:9px}
+.card-back .q{font-size:clamp(1.3rem,5vw,2rem);font-weight:800;line-height:1;
+  text-shadow:0 2px 8px rgba(0,0,0,.25)}
+.memory-card:not(.flipped):hover .card-back{transform:translateY(-3px);box-shadow:var(--shadow)}
+.memory-card:not(.flipped):active .card-back{transform:scale(.96)}
+.card-front{background:var(--surface-2);transform:rotateY(180deg);box-shadow:var(--shadow-sm)}
+.card-front svg{width:58%;height:auto;display:block}
+.card-num{position:absolute;top:5px;right:7px;font-size:.72rem;font-weight:800;
+  color:var(--muted);font-variant-numeric:tabular-nums}
+.memory-card.matched{cursor:default}
+.memory-card.matched .card-front{border-color:var(--good);
+  box-shadow:0 0 0 2px var(--good),var(--shadow-sm);animation:match-pop .45s ease}
+@keyframes match-pop{0%{transform:rotateY(180deg) scale(1)}40%{transform:rotateY(180deg) scale(1.09)}
+  100%{transform:rotateY(180deg) scale(1)}}
+.memory-card.shake .card-inner{animation:card-shake .4s ease}
+@keyframes card-shake{0%,100%{transform:rotateY(180deg) translateX(0)}
+  25%{transform:rotateY(180deg) translateX(-4px)}75%{transform:rotateY(180deg) translateX(4px)}}
+@media (max-width:560px){
+  .memory-board{gap:7px}
+  .card-num{font-size:.62rem;top:3px;right:5px}
+  .card-back::before{inset:4px;border-radius:7px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<a class="brand" href="/">SSH's DEV</a>
+<nav>
+<a href="/tools/">Tools</a>
+<a href="/games/">Games</a>
+<button class="theme-toggle" type="button" aria-label="Switch to dark mode">🌙</button>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Memory Match</h1>
+<p>Flip two cards at a time and find every matching pair. The shapes are easy to tell apart — remembering where you saw them is the hard part. Clear the board in as few moves as you can.</p>
+</section>
+
+<section class="card" aria-label="Memory match game">
+<div class="game-head">
+<div class="stats">
+<div class="stat"><span class="label">Moves</span><span class="value" id="moves">0</span></div>
+<div class="stat"><span class="label">Time</span><span class="value" id="time">0:00</span></div>
+<div class="stat"><span class="label">Best</span><span class="value" id="best">—</span></div>
+</div>
+<div class="controls" role="group" aria-label="Difficulty and new game">
+<button class="btn diff-btn active" type="button" data-diff="easy" aria-pressed="true">Easy</button>
+<button class="btn diff-btn" type="button" data-diff="medium" aria-pressed="false">Medium</button>
+<button class="btn diff-btn" type="button" data-diff="hard" aria-pressed="false">Hard</button>
+<button class="btn primary" id="newGameBtn" type="button">New Game</button>
+</div>
+</div>
+<div class="board-wrap">
+<div class="memory-board" id="board" role="group" aria-label="Memory match card board"></div>
+</div>
+<p class="status" id="status" aria-live="polite">Pick a card to start. Find all 6 pairs.</p>
+</section>
+
+<div class="ad-slot" aria-hidden="true"><!-- AdSense auto ads --></div>
+
+<section class="card">
+<h2>How to play</h2>
+<p>Memory match, also known as concentration, is a simple game with a sneaky challenge. The board starts with every card face down. On each turn you flip over two cards. If the two cards show the same shape, color, and number, they are a pair and stay face up for the rest of the game. If they do not match, both cards flip back over after a moment, and you have to remember what you saw and where you saw it. The game ends when every pair on the board has been found.</p>
+<p>Two numbers track how well you are doing. Your <strong>moves</strong> count goes up by one each time you flip a second card, whether the pair matches or not, so wasted flips are what you are trying to avoid. The <strong>timer</strong> starts on your very first flip and stops when the last pair is matched. Your best result for each difficulty, measured in the fewest moves, is saved on this device, which gives you a personal record to chase every time you come back.</p>
+<p>There are three board sizes. <strong>Easy</strong> is a 4 by 3 grid with 6 pairs, perfect for a quick warm-up or younger players. <strong>Medium</strong> is a 4 by 4 grid with 8 pairs, the classic layout. <strong>Hard</strong> is a 6 by 5 grid with 15 pairs, and keeping that many positions in your head at once is genuinely demanding. Click or tap a card to flip it, or use the <kbd>Tab</kbd> key to move between cards and <kbd>Enter</kbd> or <kbd>Space</kbd> to flip the focused card.</p>
+<p>A few habits will cut your move count fast. Flip cards in a steady pattern, such as left to right along each row, instead of jumping around at random, because a system makes positions easier to recall. When a card you have seen before turns up again, flip its known partner second rather than guessing. Quietly naming each card and its place, like "blue triangle, second row," gives your memory a second hook to hold on to. And when you reveal a brand-new card first, use the second flip to check another unknown card, so every move teaches you something new.</p>
+</section>
+
+<div class="ad-slot" aria-hidden="true"><!-- AdSense auto ads --></div>
+
+<section class="card">
+<h2>Frequently asked questions</h2>
+<details>
+<summary>Is this memory match game free to play?</summary>
+<p>Yes. This memory match game is completely free to play in your browser, with no download, no sign-up, and no account needed. It works on desktop, tablet, and phone, so you can start a game whenever you have a spare minute.</p>
+</details>
+<details>
+<summary>What is the difference between Easy, Medium, and Hard?</summary>
+<p>The difficulty changes the size of the board. Easy is a 4 by 3 grid with 6 pairs to find, Medium is a 4 by 4 grid with 8 pairs, and Hard is a 6 by 5 grid with 15 pairs. More pairs means more positions to remember, so Hard is a real test of your memory.</p>
+</details>
+<details>
+<summary>How is my best score saved?</summary>
+<p>Your best result for each difficulty, measured as the fewest moves you needed to clear the board, is stored in your browser's local storage on this device. It is still there when you come back, nothing is sent to a server, and clearing your browser data will reset it.</p>
+</details>
+<details>
+<summary>What tips help improve at memory matching games?</summary>
+<p>Work through the board in a pattern instead of flipping cards at random, and quietly name each card and its position as you reveal it, such as red circle, top left. Grouping the board into sections, focusing on one area at a time, and always flipping a card you already know second will cut your move count quickly.</p>
+</details>
+</section>
+
+<section class="card">
+<h2>More free games</h2>
+<div class="related">
+<a href="../sudoku/"><span class="t">Sudoku</span><span class="d">Fill the 9 by 9 grid so every row, column, and box holds 1 to 9.</span></a>
+<a href="../word-guess/"><span class="t">Word Guess</span><span class="d">Guess the hidden five-letter word in six tries with color clues.</span></a>
+<a href="../minesweeper/"><span class="t">Minesweeper</span><span class="d">Use the number clues to flag every mine without setting one off.</span></a>
+</div>
+</section>
+
+<footer class="site">
+<p>SSH's DEV — free browser games and developer tools. <a href="/games/">All games</a> · <a href="/tools/">All tools</a></p>
+</footer>
+</div>
+
+<script src="../assets/games.js"></script>
+<script>
+(function(){
+"use strict";
+/*PURE-START*/
+var DIFFS={
+  easy:{cols:4,rows:3,pairs:6,label:"Easy"},
+  medium:{cols:4,rows:4,pairs:8,label:"Medium"},
+  hard:{cols:6,rows:5,pairs:15,label:"Hard"}
+};
+/* 15 symbols distinguished by shape + color + number (never color alone). */
+var SYMBOLS=[
+  {name:"red circle",color:"#e11d48",svg:'<circle cx="50" cy="50" r="34"/>'},
+  {name:"blue triangle",color:"#2563eb",svg:'<path d="M50 14 L88 82 L12 82 Z"/>'},
+  {name:"green square",color:"#16a34a",svg:'<rect x="18" y="18" width="64" height="64" rx="6"/>'},
+  {name:"purple diamond",color:"#9333ea",svg:'<path d="M50 8 L86 50 L50 92 L14 50 Z"/>'},
+  {name:"orange star",color:"#ea580c",svg:'<path d="M50 6 L62 38 L96 39 L69 60 L79 93 L50 74 L21 93 L31 60 L4 39 L38 38 Z"/>'},
+  {name:"teal hexagon",color:"#0d9488",svg:'<path d="M50 8 L86 29 L86 71 L50 92 L14 71 L14 29 Z"/>'},
+  {name:"pink cross",color:"#db2777",svg:'<path d="M38 12 L62 12 L62 38 L88 38 L88 62 L62 62 L62 88 L38 88 L38 62 L12 62 L12 38 L38 38 Z"/>'},
+  {name:"crimson heart",color:"#be123c",svg:'<path d="M50 86 C20 62 12 44 12 31 C12 18 21 10 33 10 C42 10 48 15 50 21 C52 15 58 10 67 10 C79 10 88 18 88 31 C88 44 80 62 50 86 Z"/>'},
+  {name:"indigo crescent",color:"#4f46e5",svg:'<path d="M66 8 A42 42 0 1 0 66 92 A34 34 0 1 1 66 8 Z"/>'},
+  {name:"lime pentagon",color:"#65a30d",svg:'<path d="M50 8 L90 38 L75 86 L25 86 L10 38 Z"/>'},
+  {name:"amber lightning bolt",color:"#d97706",svg:'<path d="M56 4 L18 56 L44 56 L38 96 L82 40 L54 40 Z"/>'},
+  {name:"cyan ring",color:"#0891b2",svg:'<path fill-rule="evenodd" d="M50 12 A38 38 0 1 0 50 88 A38 38 0 1 0 50 12 Z M50 32 A18 18 0 1 1 50 68 A18 18 0 1 1 50 32 Z"/>'},
+  {name:"brown trapezoid",color:"#92400e",svg:'<path d="M28 24 L72 24 L90 78 L10 78 Z"/>'},
+  {name:"sky arrow",color:"#0284c7",svg:'<path d="M50 8 L88 48 L64 48 L64 90 L36 90 L36 48 L12 48 Z"/>'},
+  {name:"violet octagon",color:"#7c3aed",svg:'<path d="M32 10 L68 10 L90 32 L90 68 L68 90 L32 90 L10 68 L10 32 Z"/>'}
+];
+function shuffle(arr,rand){
+  rand=rand||Math.random;
+  for(var i=arr.length-1;i>0;i--){
+    var j=Math.floor(rand()*(i+1));
+    var t=arr[i];arr[i]=arr[j];arr[j]=t;
+  }
+  return arr;
+}
+function buildDeck(diff,rand){
+  var cfg=DIFFS[diff];
+  if(!cfg)throw new Error("unknown difficulty: "+diff);
+  var deck=[];
+  for(var i=0;i<cfg.pairs;i++){deck.push(i);deck.push(i);}
+  return shuffle(deck,rand);
+}
+function isMatch(a,b){return a!==null&&a!==undefined&&a===b;}
+/*PURE-END*/
+
+var boardEl=document.getElementById("board");
+var movesEl=document.getElementById("moves");
+var timeEl=document.getElementById("time");
+var bestEl=document.getElementById("best");
+var statusEl=document.getElementById("status");
+var newGameBtn=document.getElementById("newGameBtn");
+var diffBtns=Array.prototype.slice.call(document.querySelectorAll(".diff-btn"));
+
+var diff="easy";
+var deck=[];          /* symbol index per position */
+var cardEls=[];
+var firstPick=null;   /* index of first flipped card this turn */
+var lock=false;       /* true while a mismatch is being shown */
+var moves=0;
+var matchedPairs=0;
+var startedAt=null;   /* timestamp of first flip */
+var timerId=null;
+var elapsed=0;
+var finished=false;
+
+function symbolSVG(idx){
+  var s=SYMBOLS[idx];
+  return '<svg viewBox="0 0 100 100" fill="'+s.color+'" aria-hidden="true" focusable="false">'+s.svg+"</svg>";
+}
+function cardLabel(pos){
+  var idx=deck[pos],s=SYMBOLS[idx];
+  return "Card "+(pos+1)+", "+s.name+", number "+(idx+1);
+}
+function setStatus(text,kind){
+  statusEl.textContent=text;
+  statusEl.className="status"+(kind?" "+kind:"");
+}
+function updateStats(){
+  movesEl.textContent=String(moves);
+  timeEl.textContent=Games.fmtTime(elapsed);
+  var best=Games.getBest("memory-"+diff);
+  bestEl.textContent=(best===null||best===undefined)?"—":String(best);
+  bestEl.title=best==null?"No finished game yet on "+DIFFS[diff].label
+    :"Fewest moves on "+DIFFS[diff].label+": "+best;
+}
+function startTimer(){
+  if(timerId!==null||startedAt!==null)return;
+  startedAt=Date.now();
+  timerId=setInterval(function(){
+    elapsed=Math.floor((Date.now()-startedAt)/1000);
+    timeEl.textContent=Games.fmtTime(elapsed);
+  },250);
+}
+function stopTimer(){
+  if(timerId!==null){clearInterval(timerId);timerId=null;}
+  if(startedAt!==null)elapsed=Math.floor((Date.now()-startedAt)/1000);
+}
+function buildBoard(){
+  var cfg=DIFFS[diff];
+  boardEl.style.setProperty("--cols",String(cfg.cols));
+  boardEl.style.setProperty("--board-w",(cfg.cols===6?720:cfg.cols===4&&cfg.rows===4?560:520)+"px");
+  boardEl.innerHTML="";
+  cardEls=deck.map(function(idx,pos){
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className="memory-card";
+    btn.setAttribute("aria-label","Card "+(pos+1)+", face down");
+    btn.innerHTML='<span class="card-inner">'+
+      '<span class="card-face card-back" aria-hidden="true"><span class="q">?</span></span>'+
+      '<span class="card-face card-front" aria-hidden="true">'+symbolSVG(idx)+
+      '<span class="card-num">'+(idx+1)+"</span></span></span>";
+    btn.addEventListener("click",function(){flip(pos);});
+    boardEl.appendChild(btn);
+    return btn;
+  });
+}
+function newGame(nextDiff){
+  if(nextDiff&&DIFFS[nextDiff])diff=nextDiff;
+  stopTimer();
+  deck=buildDeck(diff);
+  firstPick=null;lock=false;moves=0;matchedPairs=0;
+  startedAt=null;elapsed=0;finished=false;
+  diffBtns.forEach(function(b){
+    var on=b.getAttribute("data-diff")===diff;
+    b.classList.toggle("active",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  buildBoard();
+  updateStats();
+  setStatus("Pick a card to start. Find all "+DIFFS[diff].pairs+" pairs.");
+}
+
+function flip(pos){
+  if(lock||finished)return;
+  var el=cardEls[pos];
+  if(el.classList.contains("flipped"))return; /* already up or matched */
+  startTimer();
+  el.classList.add("flipped");
+  el.setAttribute("aria-label",cardLabel(pos));
+  if(firstPick===null){
+    firstPick=pos;
+    return;
+  }
+  var first=firstPick;
+  firstPick=null;
+  moves++;
+  movesEl.textContent=String(moves);
+  if(isMatch(deck[first],deck[pos])){
+    [first,pos].forEach(function(p){
+      cardEls[p].classList.add("matched");
+      cardEls[p].setAttribute("aria-label",cardLabel(p)+", matched");
+      cardEls[p].setAttribute("aria-disabled","true");
+    });
+    matchedPairs++;
+    if(matchedPairs===DIFFS[diff].pairs){
+      finish();
+    }else{
+      var left=DIFFS[diff].pairs-matchedPairs;
+      setStatus("Match! "+left+(left===1?" pair":" pairs")+" to go.","good");
+    }
+  }else{
+    lock=true;
+    setStatus("Not a match — remember those two.");
+    cardEls[first].classList.add("shake");
+    cardEls[pos].classList.add("shake");
+    setTimeout(function(){
+      [first,pos].forEach(function(p){
+        cardEls[p].classList.remove("flipped","shake");
+        cardEls[p].setAttribute("aria-label","Card "+(p+1)+", face down");
+      });
+      lock=false;
+    },850);
+  }
+}
+function finish(){
+  finished=true;
+  stopTimer();
+  var isBest=Games.setBest("memory-"+diff,moves,"min");
+  updateStats();
+  setStatus("You win! All "+DIFFS[diff].pairs+" pairs found in "+moves+
+    " moves and "+Games.fmtTime(elapsed)+"."+
+    (isBest?" That's a new best for "+DIFFS[diff].label+"!":""),"good");
+}
+diffBtns.forEach(function(b){
+  b.addEventListener("click",function(){newGame(b.getAttribute("data-diff"));});
+});
+newGameBtn.addEventListener("click",function(){newGame();});
+newGame("easy");
+})();
+</script>
+</body>
+</html>

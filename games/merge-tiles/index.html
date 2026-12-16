@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Merge Tiles Online Free — Number Tile Puzzle Game</title>
+<meta name="description" content="Play Merge Tiles free in your browser. Slide numbered tiles, merge matching pairs into bigger numbers, and build the big 2K tile. No download needed.">
+<link rel="canonical" href="https://viassh.github.io/games/merge-tiles/">
+<meta property="og:title" content="Play Merge Tiles Online Free — Number Tile Puzzle Game">
+<meta property="og:description" content="Slide, merge, and double your tiles on a 4 by 4 board. Free to play in your browser, on desktop and mobile.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://viassh.github.io/games/merge-tiles/">
+<meta name="twitter:card" content="summary">
+<script>(function(){try{var t=localStorage.getItem('ssh-tools-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<link rel="stylesheet" href="../assets/games.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "Is Merge Tiles free to play?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Merge Tiles runs entirely in your web browser, so there is nothing to download or install and no account to create. It works on desktop and mobile, and a new board is ready whenever you are."}},
+    {"@type": "Question", "name": "How do tiles merge and where do new tiles come from?", "acceptedAnswer": {"@type": "Answer", "text": "When two tiles with the same number collide during a slide, they merge into one tile worth double. A tile can only merge once per move. After every successful slide, one new tile appears in a random empty cell: usually a 2, and occasionally a 4."}},
+    {"@type": "Question", "name": "What is the goal, and can I keep playing after reaching it?", "acceptedAnswer": {"@type": "Answer", "text": "The goal is to merge your way up to the big 2K tile. Reaching it earns a celebration message, but the game does not have to stop there: you can keep sliding and merging for an even higher score until the board fills up and no moves remain."}},
+    {"@type": "Question", "name": "Can I undo a move, and is my best score saved?", "acceptedAnswer": {"@type": "Answer", "text": "Yes to both. The Undo button takes back your most recent move, including after the board locks up. Your best score is stored in your browser on this device; clearing your browser site data will reset it."}}
+  ]
+}
+</script>
+<style>
+  .board-wrap{padding:6px 0}
+  .merge-board{
+    --gap:clamp(8px,2.4vw,14px);
+    position:relative;width:min(440px,92vw);aspect-ratio:1/1;margin:0 auto;
+    background:var(--surface-2);border:1px solid var(--border);
+    border-radius:var(--radius-sm);touch-action:none;user-select:none;-webkit-user-select:none;
+    container-type:inline-size;
+  }
+  .merge-bg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);
+    grid-template-rows:repeat(4,1fr);gap:var(--gap);padding:var(--gap)}
+  .merge-bg .cell{background:var(--track);border-radius:10px;opacity:.55}
+  .tile{
+    position:absolute;top:var(--gap);left:var(--gap);
+    width:calc((100% - 5*var(--gap))/4);aspect-ratio:1/1;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:10px;font-weight:800;font-size:9.5cqw;line-height:1;
+    transition:transform .13s ease-in-out;will-change:transform;z-index:2;
+  }
+  .tile.e7,.tile.e8,.tile.e9{font-size:7.5cqw}
+  .tile.e10,.tile.e11,.tile.e12,.tile.big{font-size:6cqw}
+  .tile.e1{background:#eee4da;color:#776e65}
+  .tile.e2{background:#ede0c8;color:#776e65}
+  .tile.e3{background:#f2b179;color:#fff}
+  .tile.e4{background:#f59563;color:#fff}
+  .tile.e5{background:#f67c5f;color:#fff}
+  .tile.e6{background:#f65e3b;color:#fff}
+  .tile.e7{background:#edcf72;color:#fff}
+  .tile.e8{background:#edcc61;color:#fff}
+  .tile.e9{background:#edc850;color:#fff}
+  .tile.e10{background:#edc53f;color:#fff}
+  .tile.e11{background:#edc22e;color:#fff;box-shadow:0 0 18px rgba(237,194,46,.75)}
+  .tile.big{background:#3c3a32;color:#f9f6f2;box-shadow:0 0 18px rgba(60,58,50,.6)}
+  html[data-theme="dark"] .tile.e1{background:#3a4358;color:#e6edf7}
+  html[data-theme="dark"] .tile.e2{background:#4a4232;color:#f5e9c8}
+  @keyframes tile-pop{0%{scale:.6}55%{scale:1.18}100%{scale:1}}
+  @keyframes tile-appear{0%{scale:0;opacity:0}100%{scale:1;opacity:1}}
+  .tile.pop{animation:tile-pop .18s ease-in-out}
+  .tile.appear{animation:tile-appear .16s ease-out}
+  .pause-overlay{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+    background:rgba(15,23,41,.55);color:#fff;font-weight:800;font-size:1.4rem;border-radius:var(--radius-sm)}
+  .pause-overlay[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="/">SSH's DEV</a>
+    <nav>
+      <a href="/tools/">Tools</a>
+      <a href="/games/">Games</a>
+      <button class="theme-toggle" type="button" aria-label="Switch theme">🌙</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Merge Tiles</h1>
+    <p>The addictive number-tile puzzle, free in your browser. Slide the tiles, merge matching pairs, and build your way up to the big 2K tile.</p>
+  </section>
+
+  <section class="card" aria-label="Merge Tiles game">
+    <div class="game-head">
+      <div class="stats">
+        <div class="stat"><span class="label">Score</span><span class="value" id="score">0</span></div>
+        <div class="stat"><span class="label">Best</span><span class="value" id="best">0</span></div>
+        <div class="stat"><span class="label">Largest tile</span><span class="value" id="largest">2</span></div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="btn-start" type="button">Start</button>
+        <button class="btn" id="btn-pause" type="button">Pause</button>
+        <button class="btn" id="btn-restart" type="button">Restart</button>
+        <button class="btn" id="btn-undo" type="button" disabled>Undo</button>
+      </div>
+    </div>
+
+    <div class="board-wrap">
+      <div class="merge-board" id="board" aria-label="Merge Tiles board, 4 by 4">
+        <div class="merge-bg" aria-hidden="true">
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+        </div>
+        <div class="pause-overlay" id="pause-overlay" hidden>Paused</div>
+      </div>
+    </div>
+
+    <p class="status" id="status" aria-live="polite">Slide the tiles and merge matching numbers.</p>
+  </section>
+
+  <div class="ad-slot" aria-hidden="true"><!-- AdSense auto ads --></div>
+
+  <section class="card">
+    <h2>How to play</h2>
+    <p>Merge Tiles is played on a four-by-four board sprinkled with numbered tiles. Every move slides all of the tiles on the board as far as they can go in one direction: up, down, left, or right. When two tiles carrying the same number bump into each other during a slide, they merge into a single tile worth double, so two 2s become a 4, two 4s become an 8, and so on up the powers of two. Each merge adds the new tile's value to your score. After every successful slide, one fresh tile pops up in a random empty cell, usually a 2 and occasionally a 4, so the board slowly fills even as you merge.</p>
+    <p>On a keyboard, slide with the arrow keys <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> or with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. On a phone or tablet, simply swipe across the board in the direction you want the tiles to travel. Press <kbd>P</kbd> to pause, and use the Undo button to take back your most recent move if a slide goes wrong. A tile can only merge once per move, so a row like 2, 2, 4 sliding left becomes 4, 4 rather than jumping straight to 8. The game ends when the board is completely full and no two neighbouring tiles match.</p>
+    <p>Your goal is to keep doubling until you build the big 2K tile, then keep going for an even higher score. The secret is tidiness: park your largest tile in a corner and build a descending chain of tiles along one edge, so merges cascade in order instead of stranding small tiles in the middle of the board. Avoid sliding away from your corner unless you must, and always keep at least one empty cell in reserve. One careless move can scramble a perfect setup, but that is exactly what makes every comeback so satisfying.</p>
+  </section>
+
+  <div class="ad-slot" aria-hidden="true"><!-- AdSense auto ads --></div>
+
+  <section class="card">
+    <h2>Frequently asked questions</h2>
+    <details>
+      <summary>Is Merge Tiles free to play?</summary>
+      <p>Yes. Merge Tiles runs entirely in your web browser, so there is nothing to download or install and no account to create. It works on desktop and mobile, and a new board is ready whenever you are.</p>
+    </details>
+    <details>
+      <summary>How do tiles merge and where do new tiles come from?</summary>
+      <p>When two tiles with the same number collide during a slide, they merge into one tile worth double. A tile can only merge once per move. After every successful slide, one new tile appears in a random empty cell: usually a 2, and occasionally a 4.</p>
+    </details>
+    <details>
+      <summary>What is the goal, and can I keep playing after reaching it?</summary>
+      <p>The goal is to merge your way up to the big 2K tile. Reaching it earns a celebration message, but the game does not have to stop there: you can keep sliding and merging for an even higher score until the board fills up and no moves remain.</p>
+    </details>
+    <details>
+      <summary>Can I undo a move, and is my best score saved?</summary>
+      <p>Yes to both. The Undo button takes back your most recent move, including after the board locks up. Your best score is stored in your browser on this device; clearing your browser site data will reset it.</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>More games</h2>
+    <div class="related">
+      <a href="../block-drop/"><span class="t">Block Drop</span><span class="d">Stack falling blocks, clear lines, and survive as the speed keeps climbing.</span></a>
+      <a href="../memory-match/"><span class="t">Memory Match</span><span class="d">Flip the cards and find every matching pair in as few moves as you can.</span></a>
+      <a href="../sudoku/"><span class="t">Sudoku</span><span class="d">Fill the grid so every row, column, and box holds the digits one to nine.</span></a>
+    </div>
+  </section>
+
+  <footer class="site">
+    <p>© 2026 SSH's DEV · <a href="/tools/">Tools</a> · <a href="/games/">Games</a></p>
+  </footer>
+</div>
+
+<script src="../assets/games.js"></script>
+<script>
+(function(){
+  "use strict";
+  /* CORE-START */
+  var SIZE=4;
+  var TARGET=Math.pow(2,11);
+  function emptyGrid(){
+    var g=[];
+    for(var r=0;r<SIZE;r++){var row=[];for(var c=0;c<SIZE;c++)row.push(0);g.push(row);}
+    return g;
+  }
+  function copyGrid(grid){
+    return grid.map(function(row){return row.slice();});
+  }
+  /* cells: [{r,c,value}] ordered from the edge tiles slide toward.
+     Returns merged entries in order; a tile merges at most once. */
+  function slideCells(cells){
+    var filled=cells.filter(function(cell){return cell.value>0;});
+    var entries=[], gained=0;
+    for(var i=0;i<filled.length;i++){
+      var cur=filled[i], nxt=filled[i+1];
+      if(nxt&&nxt.value===cur.value){
+        var value=cur.value*2;
+        entries.push({value:value,sources:[{r:cur.r,c:cur.c},{r:nxt.r,c:nxt.c}]});
+        gained+=value;
+        i++; /* the merged tile cannot merge again this move */
+      }else{
+        entries.push({value:cur.value,sources:[{r:cur.r,c:cur.c}]});
+      }
+    }
+    return {entries:entries,gained:gained};
+  }
+  function lineCoords(dir,line){
+    var coords=[];
+    for(var i=0;i<SIZE;i++){
+      if(dir==="left")coords.push({r:line,c:i});
+      else if(dir==="right")coords.push({r:line,c:SIZE-1-i});
+      else if(dir==="up")coords.push({r:i,c:line});
+      else if(dir==="down")coords.push({r:SIZE-1-i,c:line});
+    }
+    return coords;
+  }
+  function computeMove(grid,dir){
+    var next=emptyGrid(), gained=0, moved=false, placements=[];
+    for(var line=0;line<SIZE;line++){
+      var coords=lineCoords(dir,line);
+      var cells=coords.map(function(p){return {r:p.r,c:p.c,value:grid[p.r][p.c]};});
+      var result=slideCells(cells);
+      gained+=result.gained;
+      result.entries.forEach(function(entry,i){
+        var dest=coords[i];
+        next[dest.r][dest.c]=entry.value;
+        placements.push({r:dest.r,c:dest.c,value:entry.value,sources:entry.sources});
+        if(entry.sources.length>1||entry.sources[0].r!==dest.r||entry.sources[0].c!==dest.c){
+          moved=true;
+        }
+      });
+    }
+    return {grid:next,gained:gained,moved:moved,placements:placements};
+  }
+  function emptyCells(grid){
+    var cells=[];
+    for(var r=0;r<SIZE;r++)
+      for(var c=0;c<SIZE;c++)
+        if(!grid[r][c])cells.push({r:r,c:c});
+    return cells;
+  }
+  function canMove(grid){
+    if(emptyCells(grid).length>0)return true;
+    for(var r=0;r<SIZE;r++){
+      for(var c=0;c<SIZE;c++){
+        if(c+1<SIZE&&grid[r][c]===grid[r][c+1])return true;
+        if(r+1<SIZE&&grid[r][c]===grid[r+1][c])return true;
+      }
+    }
+    return false;
+  }
+  function addRandomTile(grid,rand){
+    rand=rand||Math.random;
+    var empties=emptyCells(grid);
+    if(empties.length===0)return null;
+    var spot=empties[Math.floor(rand()*empties.length)];
+    var value=rand()<0.9?2:4;
+    var next=copyGrid(grid);
+    next[spot.r][spot.c]=value;
+    return {grid:next,r:spot.r,c:spot.c,value:value};
+  }
+  function maxTile(grid){
+    var m=0;
+    for(var r=0;r<SIZE;r++)
+      for(var c=0;c<SIZE;c++)
+        if(grid[r][c]>m)m=grid[r][c];
+    return m;
+  }
+  /* CORE-END */
+
+  var boardEl=document.getElementById("board");
+  var overlay=document.getElementById("pause-overlay");
+  var els={
+    score:document.getElementById("score"),
+    best:document.getElementById("best"),
+    largest:document.getElementById("largest"),
+    status:document.getElementById("status"),
+    start:document.getElementById("btn-start"),
+    pause:document.getElementById("btn-pause"),
+    restart:document.getElementById("btn-restart"),
+    undo:document.getElementById("btn-undo")
+  };
+
+  var grid=emptyGrid();
+  var score=0;
+  var state="playing"; /* playing | paused | over */
+  var animating=false;
+  var celebrated=false;
+  var undoSnapshot=null;
+  var tileEls={}; /* "r,c" -> element */
+  var best=window.Games.getBest("merge-tiles")||0;
+
+  function key(r,c){return r+","+c;}
+  function setStatus(msg,kind){
+    els.status.textContent=msg;
+    els.status.className="status"+(kind?" "+kind:"");
+  }
+  function updateStats(){
+    els.score.textContent=score;
+    els.best.textContent=Math.max(best,score);
+    els.largest.textContent=maxTile(grid)||2;
+  }
+  function syncButtons(){
+    els.start.disabled=(state==="playing");
+    els.start.textContent=(state==="paused")?"Resume":"Start";
+    els.pause.disabled=(state!=="playing");
+    els.undo.disabled=!undoSnapshot||animating;
+    overlay.hidden=(state!=="paused");
+  }
+  function tileClass(value){
+    var exp=Math.round(Math.log2(value));
+    return "tile "+(exp<=11?"e"+exp:"big");
+  }
+  function placeEl(el,r,c){
+    el.style.transform="translate(calc("+c*100+"% + "+c+"*var(--gap)), calc("+r*100+"% + "+r+"*var(--gap)))";
+  }
+  function createTileEl(value,r,c,appear){
+    var el=document.createElement("div");
+    el.className=tileClass(value)+(appear?" appear":"");
+    el.textContent=value;
+    placeEl(el,r,c);
+    boardEl.appendChild(el);
+    return el;
+  }
+  function renderAll(appear){
+    Object.keys(tileEls).forEach(function(k){tileEls[k].remove();});
+    tileEls={};
+    for(var r=0;r<SIZE;r++){
+      for(var c=0;c<SIZE;c++){
+        if(grid[r][c])tileEls[key(r,c)]=createTileEl(grid[r][c],r,c,appear);
+      }
+    }
+  }
+  function newGame(){
+    grid=emptyGrid();
+    var first=addRandomTile(grid);
+    grid=first.grid;
+    var second=addRandomTile(grid);
+    grid=second.grid;
+    score=0;
+    state="playing";
+    animating=false;
+    celebrated=false;
+    undoSnapshot=null;
+    renderAll(true);
+    updateStats();syncButtons();
+    setStatus("Slide the tiles and merge matching numbers.");
+  }
+  function finishMove(result){
+    var spawned=addRandomTile(result.grid);
+    grid=spawned?spawned.grid:result.grid;
+    score+=result.gained;
+    if(score>best){
+      best=score;
+      window.Games.setBest("merge-tiles",score,"max");
+    }
+    if(spawned){
+      tileEls[key(spawned.r,spawned.c)]=createTileEl(spawned.value,spawned.r,spawned.c,true);
+    }
+    updateStats();
+    animating=false;
+    if(!celebrated&&maxTile(grid)>=TARGET){
+      celebrated=true;
+      setStatus("You built the big 2K tile — congratulations! Keep going for an even higher score.","good");
+    }else if(!canMove(grid)){
+      state="over";
+      setStatus("No moves left. You scored "+score+" points. Undo your last move or press Restart.","bad");
+    }else if(result.gained>0){
+      setStatus("Merged for +"+result.gained+" points. Keep building!");
+    }else{
+      setStatus("Slide the tiles and merge matching numbers.");
+    }
+    syncButtons();
+  }
+  function move(dir){
+    if(state!=="playing"||animating)return;
+    var result=computeMove(grid,dir);
+    if(!result.moved)return;
+    undoSnapshot={grid:copyGrid(grid),score:score,celebrated:celebrated};
+    animating=true;
+    syncButtons();
+    var oldEls=tileEls;
+    var newEls={};
+    var leftovers=[];
+    result.placements.forEach(function(p){
+      var survivor=null;
+      p.sources.forEach(function(src){
+        var el=oldEls[key(src.r,src.c)];
+        if(!el)return;
+        placeEl(el,p.r,p.c);
+        if(!survivor){
+          survivor=el;
+          el.style.zIndex=p.sources.length>1?4:2;
+        }else{
+          el.style.zIndex=3;
+          leftovers.push(el);
+        }
+      });
+      if(survivor){
+        newEls[key(p.r,p.c)]=survivor;
+        survivor.dataset.pendingValue=p.value;
+        survivor.dataset.merged=p.sources.length>1?"1":"";
+      }
+    });
+    tileEls=newEls;
+    setTimeout(function(){
+      leftovers.forEach(function(el){el.remove();});
+      Object.keys(tileEls).forEach(function(k){
+        var el=tileEls[k];
+        var value=parseInt(el.dataset.pendingValue,10);
+        var merged=el.dataset.merged==="1";
+        el.className=tileClass(value)+(merged?" pop":"");
+        el.textContent=value;
+        el.style.zIndex=2;
+        delete el.dataset.pendingValue;
+        delete el.dataset.merged;
+      });
+      finishMove(result);
+    },140);
+  }
+  function undo(){
+    if(!undoSnapshot||animating)return;
+    grid=undoSnapshot.grid;
+    score=undoSnapshot.score;
+    celebrated=undoSnapshot.celebrated;
+    undoSnapshot=null;
+    if(state==="over")state="playing";
+    renderAll(false);
+    updateStats();syncButtons();
+    setStatus("Move undone. Choose a different direction this time.");
+  }
+  function pauseGame(){
+    if(state!=="playing")return;
+    state="paused";
+    syncButtons();
+    setStatus("Paused. Press Resume to keep playing.");
+  }
+  function resumeGame(){
+    if(state!=="paused")return;
+    state="playing";
+    syncButtons();
+    setStatus("Back to merging!");
+  }
+
+  els.start.addEventListener("click",function(){
+    if(state==="paused")resumeGame();
+    else if(state==="over")newGame();
+  });
+  els.pause.addEventListener("click",pauseGame);
+  els.restart.addEventListener("click",newGame);
+  els.undo.addEventListener("click",undo);
+
+  var KEY_DIRS={
+    ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down",
+    a:"left",A:"left",d:"right",D:"right",w:"up",W:"up",s:"down",S:"down"
+  };
+  document.addEventListener("keydown",function(e){
+    if(e.key==="p"||e.key==="P"){
+      if(state==="playing")pauseGame();
+      else if(state==="paused")resumeGame();
+      return;
+    }
+    var dir=KEY_DIRS[e.key];
+    if(!dir||state!=="playing")return;
+    if(e.key.indexOf("Arrow")===0)e.preventDefault();
+    move(dir);
+  });
+
+  /* Swipe on the board */
+  var touchStart=null;
+  boardEl.addEventListener("pointerdown",function(e){
+    touchStart={x:e.clientX,y:e.clientY};
+  });
+  boardEl.addEventListener("pointerup",function(e){
+    if(!touchStart)return;
+    var dx=e.clientX-touchStart.x, dy=e.clientY-touchStart.y;
+    touchStart=null;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+    if(Math.abs(dx)>Math.abs(dy))move(dx>0?"right":"left");
+    else move(dy>0?"down":"up");
+  });
+  boardEl.addEventListener("pointercancel",function(){touchStart=null;});
+
+  newGame();
+})();
+</script>
+</body>
+</html>

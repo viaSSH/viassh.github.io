@@ -25,6 +25,10 @@ author_profile: false
   }
 </style>
 
+<!-- three.js + OrbitControls + dat.gui are needed only by this page, so they are loaded here instead of in _includes/head/custom.html. The old https://threejs.org/build/three.js URL returns 404, so a pinned CDN build is used. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="{{ '/assets/js/orbit.js' | relative_url }}"></script>
+<script src="{{ '/assets/js/dat.gui.min.js' | relative_url }}"></script>
 <script type="text/javascript">
 var renderer = new THREE.WebGLRenderer( { antialias: true, alpha: true} );
 renderer.setSize( window.innerWidth, window.innerHeight );
@@ -58,17 +62,17 @@ camera.lookAt( 0, 0, 0 );
 scene.background = new THREE.Color( 0xcce0ff );
 scene.fog = new THREE.Fog( 0xcce0ff, 500, 10000 );
 
-var loader = new THREE.TextureLoader();
-// ground
-var groundTexture = loader.load( 'three.js-master/examples/textures/terrain/grasslight-big.jpg' );
-groundTexture.wrapS = groundTexture.wrapT = THREE.RepeatWrapping;
-groundTexture.repeat.set( 25, 25 );
-groundTexture.anisotropy = 16;
-var groundMaterial = new THREE.MeshLambertMaterial( { map: groundTexture } );
-var mesh = new THREE.Mesh( new THREE.PlaneBufferGeometry( 20000, 20000 ), groundMaterial );
-mesh.position.y = -250;
-mesh.rotation.x = - Math.PI / 2;
-mesh.receiveShadow = true;
+// ground mesh is not added to the scene yet, and the texture path below is a dead 404.
+// var loader = new THREE.TextureLoader();
+// var groundTexture = loader.load( 'three.js-master/examples/textures/terrain/grasslight-big.jpg' );
+// groundTexture.wrapS = groundTexture.wrapT = THREE.RepeatWrapping;
+// groundTexture.repeat.set( 25, 25 );
+// groundTexture.anisotropy = 16;
+// var groundMaterial = new THREE.MeshLambertMaterial( { map: groundTexture } );
+// var mesh = new THREE.Mesh( new THREE.PlaneBufferGeometry( 20000, 20000 ), groundMaterial );
+// mesh.position.y = -250;
+// mesh.rotation.x = - Math.PI / 2;
+// mesh.receiveShadow = true;
 // scene.add( mesh );
 
 

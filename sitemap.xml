@@ -31,23 +31,25 @@
 
     </url>
   {% endfor %}
-  {% unless paginator %}
   {% for page in site.pages %}
+    {% assign page_no = page.url | remove_first: "/page" %}
+    {% assign page_first = page_no | slice: 0, 1 %}
     {% unless page.url contains "." %}
       {% unless page.url == "/" %}
         {% unless page.hidden %}
-          {% if page.sitemap != false %}
+          {% unless "0123456789" contains page_first %}
+            {% if page.sitemap != false %}
     <url>
       <loc>{{ site.url }}{{ page.url }}</loc>
       <changefreq>weekly</changefreq>
       <priority>0.6</priority>
     </url>
-          {% endif %}
+            {% endif %}
+          {% endunless %}
         {% endunless %}
       {% endunless %}
     {% endunless %}
   {% endfor %}
-  {% endunless %}
   {% for file in site.static_files %}
     {% if file.extname == ".html" %}
       {% unless file.name == "notuse404.html" %}

@@ -31,6 +31,7 @@
 
     </url>
   {% endfor %}
+  {% unless paginator %}
   {% for page in site.pages %}
     {% unless page.url contains "." %}
       {% unless page.url == "/" %}
@@ -46,4 +47,5 @@
       {% endunless %}
     {% endunless %}
   {% endfor %}
+  {% endunless %}
 </urlset>

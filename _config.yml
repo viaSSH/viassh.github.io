@@ -94,11 +94,11 @@ analytics:
 
 # Site Author
 author:
-  name             : "Seungsoo Han"
+  name             : "SSH"
   avatar           : "/assets/images/SSH.png" # path of avatar image, e.g. "/assets/images/bio-photo.jpg"
-  bio              : "생각을 현실로 구현하는 엔지니어, 불편함을 해결하기 위해 끊임없는 도전을 하는 개발자입니다. 👨‍💻"
-  location         : "South Korea"
-  email            : "viassh2@gmail.com"
+  bio              : "계산기, 미니 게임, 개발 기록을 공유합니다."
+  location         :
+  email            :
   links:
     
     - label: "Website"
@@ -271,7 +271,7 @@ defaults:
       type: posts
     values:
       layout: single
-      author_profile: true
+      author_profile: false
       read_time: false
       comments: true
       share: true
@@ -281,4 +281,4 @@ defaults:
       type: pages
     values:
       layout: single
-      author_profile: true
+      author_profile: false

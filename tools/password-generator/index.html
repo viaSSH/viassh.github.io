@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strong Password Generator — Free, Secure, In Your Browser</title><meta name="description" content="Generate strong random passwords with custom length and character sets. Uses crypto.getRandomValues locally — nothing is sent to a server.">
+<link rel="canonical" href="https://viassh.github.io/tools/password-generator/">
+<meta property="og:type" content="website"><meta property="og:title" content="Strong Password Generator — Free, Secure, In Your Browser">
+<meta property="og:description" content="Generate strong random passwords with custom length and character sets. Uses crypto.getRandomValues locally — nothing is sent to a server."><meta property="og:url" content="https://viassh.github.io/tools/password-generator/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<link rel="stylesheet" href="../assets/tools.css"><script>(function(){try{var t=localStorage.getItem('tools-theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this password generator safe?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Passwords are generated locally with crypto.getRandomValues, the browser's cryptographically secure random source. Nothing is transmitted or stored."}}, {"@type": "Question", "name": "How long should my password be?", "acceptedAnswer": {"@type": "Answer", "text": "At least 14 characters for everyday accounts, 16\u201320 for email and banking. Length matters more than symbol variety."}}, {"@type": "Question", "name": "What is entropy in bits?", "acceptedAnswer": {"@type": "Answer", "text": "Entropy measures unpredictability: log2 of the number of possible passwords. Above 80 bits is effectively unguessable; above 100 bits is excellent."}}, {"@type": "Question", "name": "Should I exclude ambiguous characters?", "acceptedAnswer": {"@type": "Answer", "text": "Only if you must read or type the password by hand. It slightly reduces the character pool, so add a couple of characters to compensate."}}]}</script>
+<style>.big-out{font-size:1.4rem;font-weight:800;word-break:break-all}.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.stat{background:var(--card,#fff);border:1px solid var(--border,#e5e7eb);border-radius:14px;padding:14px;text-align:center}.stat b{display:block;font-size:1.5rem}textarea,input[type=text]{width:100%}.timer-face{font-size:4rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}.type-text{font-size:1.25rem;line-height:1.9;letter-spacing:.02em}.type-text .ok{color:#16a34a}.type-text .bad{color:#dc2626;background:rgba(220,38,38,.12)}.type-text .cur{border-bottom:3px solid #7c3aed}progress{width:100%;height:14px}</style>
+</head><body><div class="wrap">
+<header class="site"><a class="brand" href="/">SSH's DEV</a><nav><a href="/tools/">All Tools</a><a href="/games/">Games</a><button type="button" class="theme-toggle" aria-label="Switch theme">☾</button></nav></header>
+<main>
+<div class="hero"><h1>Strong Password Generator</h1><p class="intro">Create a strong, random password in one click. Generation happens entirely in your browser with the Web Crypto API, so your password never leaves your device.</p></div>
+<div class="ad-slot" aria-hidden="true" style="min-height:90px"></div>
+<section class="calc"><div class="field"><label for="len">Length: <b id="lenVal">16</b></label><input type="range" id="len" min="6" max="64" value="16"></div>
+<div class="field"><label><input type="checkbox" id="upper" checked> Uppercase A–Z</label>
+<label><input type="checkbox" id="lower" checked> Lowercase a–z</label>
+<label><input type="checkbox" id="digits" checked> Numbers 0–9</label>
+<label><input type="checkbox" id="symbols" checked> Symbols !@#$%</label>
+<label><input type="checkbox" id="ambig"> Exclude ambiguous (0 O 1 l I)</label></div>
+<p class="big-out" id="out" aria-live="polite"></p>
+<p>Strength: <b id="strength"></b> · Entropy ≈ <b id="entropy"></b> bits</p>
+<progress id="meter" max="128" value="0"></progress>
+<div class="actions"><button class="action-btn" id="gen" type="button">Generate new</button><button class="action-btn" id="copy" type="button">Copy password</button></div></section>
+<h2>How strong is a password?</h2><p>Strength is mostly length. Each character multiplies the combinations an attacker must try. A 16-character password drawn from 94 printable characters has about 105 bits of entropy — far beyond brute force. A passphrase of 5 random words is similarly strong and easier to type.</p>
+<h2>Recommended lengths</h2><table class="ref"><tr><th>Use</th><th>Length</th></tr><tr><td>Everyday accounts</td><td>14–16 characters</td></tr><tr><td>Email / banking</td><td>16–20 characters</td></tr><tr><td>Password manager master</td><td>20+ or a 6-word passphrase</td></tr></table>
+<p class="note">Never reuse a password across sites. Store generated passwords in a password manager and turn on two-factor authentication where available.</p>
+<section class="faq"><h2>Frequently asked questions</h2><details><summary>Is this password generator safe?</summary><p>Yes. Passwords are generated locally with crypto.getRandomValues, the browser's cryptographically secure random source. Nothing is transmitted or stored.</p></details><details><summary>How long should my password be?</summary><p>At least 14 characters for everyday accounts, 16–20 for email and banking. Length matters more than symbol variety.</p></details><details><summary>What is entropy in bits?</summary><p>Entropy measures unpredictability: log2 of the number of possible passwords. Above 80 bits is effectively unguessable; above 100 bits is excellent.</p></details><details><summary>Should I exclude ambiguous characters?</summary><p>Only if you must read or type the password by hand. It slightly reduces the character pool, so add a couple of characters to compensate.</p></details></section>
+<nav class="related"><h2>Related tools</h2><ul><li><a href="/tools/word-counter/">Word Counter</a></li><li><a href="/tools/typing-test/">Typing Speed Test</a></li><li><a href="/tools/credit-card-payoff-calculator/">Credit Card Payoff Calculator</a></li></ul></nav>
+</main>
+<footer><p><a href="/tools/">All calculators &amp; tools</a> · <a href="/games/">Mini games</a></p></footer>
+</div>
+<script src="../assets/tools.js" defer></script>
+<script>
+function charset(o){var s='';if(o.upper)s+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';if(o.lower)s+='abcdefghijklmnopqrstuvwxyz';if(o.digits)s+='0123456789';if(o.symbols)s+='!@#$%^&*()-_=+[]{};:,.<>?';if(o.ambig)s=s.replace(/[0O1lI]/g,'');return s;}
+function genPassword(len,o,rand){var cs=charset(o);if(!cs||len<1)return'';var out='';for(var i=0;i<len;i++){out+=cs[Math.floor(rand()*cs.length)];}return out;}
+function entropyBits(len,pool){return pool>1?Math.round(len*Math.log2(pool)):0;}
+if(typeof module!=='undefined')module.exports={charset:charset,genPassword:genPassword,entropyBits:entropyBits};
+if(typeof document!=='undefined'&&document.getElementById('out')){
+var $=function(id){return document.getElementById(id);};
+function opts(){return{upper:$('upper').checked,lower:$('lower').checked,digits:$('digits').checked,symbols:$('symbols').checked,ambig:$('ambig').checked};}
+function secureRand(){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;}
+function render(){var len=+$('len').value;$('lenVal').textContent=len;var o=opts();var pw=genPassword(len,o,secureRand);$('out').textContent=pw||'Select at least one character set';var e=entropyBits(len,charset(o).length);$('entropy').textContent=e;$('meter').value=Math.min(e,128);$('strength').textContent=e<50?'Weak':e<80?'Fair':e<100?'Strong':'Excellent';}
+['len','upper','lower','digits','symbols','ambig'].forEach(function(id){$(id).addEventListener('input',render);});
+$('gen').addEventListener('click',render);
+$('copy').addEventListener('click',function(){navigator.clipboard&&navigator.clipboard.writeText($('out').textContent);$('copy').textContent='Copied!';setTimeout(function(){$('copy').textContent='Copy password';},1500);});
+render();}
+</script>
+</body></html>

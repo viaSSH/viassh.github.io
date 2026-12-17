@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Compressor — Reduce JPG/PNG Size Online, Free & Private</title><meta name="description" content="Compress images in your browser: resize and re-encode JPG, PNG, or WebP with quality control. Files never leave your device — no uploads.">
+<link rel="canonical" href="https://viassh.github.io/tools/image-compressor/">
+<meta property="og:type" content="website"><meta property="og:title" content="Image Compressor — Reduce JPG/PNG Size Online, Free & Private">
+<meta property="og:description" content="Compress images in your browser: resize and re-encode JPG, PNG, or WebP with quality control. Files never leave your device — no uploads."><meta property="og:url" content="https://viassh.github.io/tools/image-compressor/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<link rel="stylesheet" href="../assets/tools.css"><script>(function(){try{var t=localStorage.getItem('tools-theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Are my images uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Compression uses your browser's Canvas API; the file never leaves your device."}}, {"@type": "Question", "name": "JPEG or WebP?", "acceptedAnswer": {"@type": "Answer", "text": "WebP is typically 25\u201335% smaller at the same quality and is supported by all modern browsers. JPEG is the safest for email and older software."}}, {"@type": "Question", "name": "Why is my PNG still large?", "acceptedAnswer": {"@type": "Answer", "text": "PNG is lossless. For photos, convert to JPEG or WebP; keep PNG for screenshots and logos with sharp edges."}}, {"@type": "Question", "name": "What quality should I use?", "acceptedAnswer": {"@type": "Answer", "text": "80 is a good default. Below 60, artifacts become visible; above 90, size grows fast with little visible gain."}}]}</script>
+<style>.big-out{font-size:1.4rem;font-weight:800;word-break:break-all}.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.stat{background:var(--card,#fff);border:1px solid var(--border,#e5e7eb);border-radius:14px;padding:14px;text-align:center}.stat b{display:block;font-size:1.5rem}textarea,input[type=text]{width:100%}.timer-face{font-size:4rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}.type-text{font-size:1.25rem;line-height:1.9;letter-spacing:.02em}.type-text .ok{color:#16a34a}.type-text .bad{color:#dc2626;background:rgba(220,38,38,.12)}.type-text .cur{border-bottom:3px solid #7c3aed}progress{width:100%;height:14px}</style>
+</head><body><div class="wrap">
+<header class="site"><a class="brand" href="/">SSH's DEV</a><nav><a href="/tools/">All Tools</a><a href="/games/">Games</a><button type="button" class="theme-toggle" aria-label="Switch theme">☾</button></nav></header>
+<main>
+<div class="hero"><h1>Image Compressor</h1><p class="intro">Shrink photos for web, email, or uploads. Everything runs locally with the Canvas API — your images are never uploaded to a server.</p></div>
+<div class="ad-slot" aria-hidden="true" style="min-height:90px"></div>
+<section class="calc"><div class="field"><label for="file">Choose an image (JPG, PNG, WebP)</label><input type="file" id="file" accept="image/*"></div>
+<div class="field"><label for="quality">Quality: <b id="qVal">80</b>%</label><input type="range" id="quality" min="10" max="100" value="80"></div>
+<div class="field"><label for="maxw">Max width (px, 0 = original)</label><input type="number" id="maxw" value="1600" min="0"></div>
+<div class="field"><label for="format">Output format</label><select id="format"><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option></select></div>
+<div class="stat-grid"><div class="stat"><b id="orig">–</b>Original</div><div class="stat"><b id="comp">–</b>Compressed</div><div class="stat"><b id="saved">–</b>Saved</div><div class="stat"><b id="dims">–</b>Dimensions</div></div>
+<p><img id="preview" alt="Compressed preview" style="max-width:100%;border-radius:14px;display:none"></p>
+<div class="actions"><button class="action-btn" id="run" type="button">Compress</button><a class="action-btn" id="download" href="#" download="compressed.jpg" style="display:none">Download</a></div></section>
+<h2>How compression works</h2><p>JPEG and WebP are lossy formats: lowering quality discards fine detail your eye barely notices, often cutting file size by 60–80%. Resizing to the width you actually display (1600px is plenty for most web use) saves even more. PNG is lossless and best for graphics with text, but photos stay large.</p>
+<h2>Recommended settings</h2><table class="ref"><tr><th>Use</th><th>Settings</th></tr><tr><td>Blog / website</td><td>WebP, quality 80, max width 1600</td></tr><tr><td>Email attachment</td><td>JPEG, quality 75, max width 1280</td></tr><tr><td>Social upload</td><td>JPEG, quality 85, max width 2048</td></tr></table>
+<section class="faq"><h2>Frequently asked questions</h2><details><summary>Are my images uploaded?</summary><p>No. Compression uses your browser's Canvas API; the file never leaves your device.</p></details><details><summary>JPEG or WebP?</summary><p>WebP is typically 25–35% smaller at the same quality and is supported by all modern browsers. JPEG is the safest for email and older software.</p></details><details><summary>Why is my PNG still large?</summary><p>PNG is lossless. For photos, convert to JPEG or WebP; keep PNG for screenshots and logos with sharp edges.</p></details><details><summary>What quality should I use?</summary><p>80 is a good default. Below 60, artifacts become visible; above 90, size grows fast with little visible gain.</p></details></section>
+<nav class="related"><h2>Related tools</h2><ul><li><a href="/tools/password-generator/">Password Generator</a></li><li><a href="/tools/word-counter/">Word Counter</a></li><li><a href="/tools/pool-volume-calculator/">Pool Volume Calculator</a></li></ul></nav>
+</main>
+<footer><p><a href="/tools/">All calculators &amp; tools</a> · <a href="/games/">Mini games</a></p></footer>
+</div>
+<script src="../assets/tools.js" defer></script>
+<script>
+function scaledDims(w,h,maxw){if(!maxw||w<=maxw)return{w:w,h:h};var r=maxw/w;return{w:maxw,h:Math.round(h*r)};}
+function fmtBytes(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(2)+' MB';}
+function savedPct(orig,comp){return orig?Math.round((1-comp/orig)*100):0;}
+if(typeof module!=='undefined')module.exports={scaledDims:scaledDims,fmtBytes:fmtBytes,savedPct:savedPct};
+if(typeof document!=='undefined'&&document.getElementById('file')){
+var $=function(id){return document.getElementById(id);};var img=new Image(),fileSize=0,fileName='image';
+$('quality').addEventListener('input',function(){$('qVal').textContent=$('quality').value;});
+$('file').addEventListener('change',function(){var f=$('file').files[0];if(!f)return;fileSize=f.size;fileName=f.name.replace(/\.[^.]+$/,'');$('orig').textContent=fmtBytes(fileSize);var url=URL.createObjectURL(f);img.onload=function(){$('dims').textContent=img.naturalWidth+'×'+img.naturalHeight;compress();};img.src=url;});
+function compress(){if(!img.naturalWidth)return;var d=scaledDims(img.naturalWidth,img.naturalHeight,+$('maxw').value);var c=document.createElement('canvas');c.width=d.w;c.height=d.h;var ctx=c.getContext('2d');if($('format').value==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,d.w,d.h);}ctx.drawImage(img,0,0,d.w,d.h);c.toBlob(function(blob){if(!blob)return;$('comp').textContent=fmtBytes(blob.size);$('saved').textContent=savedPct(fileSize,blob.size)+'%';$('dims').textContent=d.w+'×'+d.h;var url=URL.createObjectURL(blob);$('preview').src=url;$('preview').style.display='block';var ext=$('format').value.split('/')[1].replace('jpeg','jpg');var a=$('download');a.href=url;a.download=fileName+'-compressed.'+ext;a.style.display='inline-block';},$('format').value,+$('quality').value/100);}
+$('run').addEventListener('click',compress);
+['quality','maxw','format'].forEach(function(id){$(id).addEventListener('change',compress);});}
+</script>
+</body></html>

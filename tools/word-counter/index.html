@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Counter — Count Words, Characters & Reading Time</title><meta name="description" content="Free online word counter: words, characters, sentences, paragraphs, reading and speaking time, updated as you type. Works offline in your browser.">
+<link rel="canonical" href="https://viassh.github.io/tools/word-counter/">
+<meta property="og:type" content="website"><meta property="og:title" content="Word Counter — Count Words, Characters & Reading Time">
+<meta property="og:description" content="Free online word counter: words, characters, sentences, paragraphs, reading and speaking time, updated as you type. Works offline in your browser."><meta property="og:url" content="https://viassh.github.io/tools/word-counter/">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script><script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-5MY9NDH9L9');</script>
+<link rel="stylesheet" href="../assets/tools.css"><script>(function(){try{var t=localStorage.getItem('tools-theme');if(!t)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does my text get uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Counting runs entirely in your browser; nothing is sent to a server."}}, {"@type": "Question", "name": "How is reading time estimated?", "acceptedAnswer": {"@type": "Answer", "text": "Words divided by 200 per minute for reading and 130 per minute for speaking. Dense technical text reads slower."}}, {"@type": "Question", "name": "Do numbers count as words?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, any whitespace-separated token counts as one word, matching most word processors."}}, {"@type": "Question", "name": "Why do counts differ from my editor?", "acceptedAnswer": {"@type": "Answer", "text": "Editors differ on hyphenated words, em-dashes, and numbers. Differences are usually under 1%."}}]}</script>
+<style>.big-out{font-size:1.4rem;font-weight:800;word-break:break-all}.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.stat{background:var(--card,#fff);border:1px solid var(--border,#e5e7eb);border-radius:14px;padding:14px;text-align:center}.stat b{display:block;font-size:1.5rem}textarea,input[type=text]{width:100%}.timer-face{font-size:4rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}.type-text{font-size:1.25rem;line-height:1.9;letter-spacing:.02em}.type-text .ok{color:#16a34a}.type-text .bad{color:#dc2626;background:rgba(220,38,38,.12)}.type-text .cur{border-bottom:3px solid #7c3aed}progress{width:100%;height:14px}</style>
+</head><body><div class="wrap">
+<header class="site"><a class="brand" href="/">SSH's DEV</a><nav><a href="/tools/">All Tools</a><a href="/games/">Games</a><button type="button" class="theme-toggle" aria-label="Switch theme">☾</button></nav></header>
+<main>
+<div class="hero"><h1>Word Counter</h1><p class="intro">Paste or type your text and get instant counts — words, characters, sentences, paragraphs, plus estimated reading and speaking time. Your text never leaves your browser.</p></div>
+<div class="ad-slot" aria-hidden="true" style="min-height:90px"></div>
+<section class="calc"><div class="field"><label for="text">Your text</label><textarea id="text" rows="10" placeholder="Start typing or paste your essay, article, or post here..."></textarea></div>
+<div class="stat-grid">
+<div class="stat"><b id="words">0</b>Words</div><div class="stat"><b id="chars">0</b>Characters</div>
+<div class="stat"><b id="charsNs">0</b>Chars (no spaces)</div><div class="stat"><b id="sentences">0</b>Sentences</div>
+<div class="stat"><b id="paras">0</b>Paragraphs</div><div class="stat"><b id="reading">0s</b>Reading time</div>
+<div class="stat"><b id="speaking">0s</b>Speaking time</div><div class="stat"><b id="avg">0</b>Avg word length</div></div>
+<div class="actions"><button class="action-btn" id="clear" type="button">Clear</button><button class="action-btn" id="sample" type="button">Load sample</button></div></section>
+<h2>How counting works</h2><p>Words are sequences separated by whitespace. Sentences end with . ! or ?. Reading time assumes 200 words per minute, a typical adult silent-reading speed; speaking time assumes 130 wpm, a comfortable presentation pace.</p>
+<h2>Common word limits</h2><table class="ref"><tr><th>Format</th><th>Typical length</th></tr><tr><td>Social post</td><td>40–80 words</td></tr><tr><td>Blog article</td><td>800–1,500 words</td></tr><tr><td>College essay</td><td>500–650 words</td></tr><tr><td>5-minute speech</td><td>≈650 words</td></tr></table>
+<section class="faq"><h2>Frequently asked questions</h2><details><summary>Does my text get uploaded?</summary><p>No. Counting runs entirely in your browser; nothing is sent to a server.</p></details><details><summary>How is reading time estimated?</summary><p>Words divided by 200 per minute for reading and 130 per minute for speaking. Dense technical text reads slower.</p></details><details><summary>Do numbers count as words?</summary><p>Yes, any whitespace-separated token counts as one word, matching most word processors.</p></details><details><summary>Why do counts differ from my editor?</summary><p>Editors differ on hyphenated words, em-dashes, and numbers. Differences are usually under 1%.</p></details></section>
+<nav class="related"><h2>Related tools</h2><ul><li><a href="/tools/typing-test/">Typing Speed Test</a></li><li><a href="/tools/password-generator/">Password Generator</a></li><li><a href="/tools/pomodoro-timer/">Pomodoro Timer</a></li></ul></nav>
+</main>
+<footer><p><a href="/tools/">All calculators &amp; tools</a> · <a href="/games/">Mini games</a></p></footer>
+</div>
+<script src="../assets/tools.js" defer></script>
+<script>
+function countText(t){var words=t.trim()?t.trim().split(/\s+/).length:0;var chars=t.length;var charsNs=t.replace(/\s/g,'').length;var sentences=(t.match(/[^.!?]+[.!?]+/g)||[]).length;var paras=t.trim()?t.trim().split(/\n\s*\n/).filter(function(p){return p.trim();}).length:0;return{words:words,chars:chars,charsNs:charsNs,sentences:sentences,paras:paras,readingSec:Math.round(words/200*60),speakingSec:Math.round(words/130*60),avg:words?(charsNs/words):0};}
+function fmtTime(s){if(s<60)return s+'s';return Math.floor(s/60)+'m '+(s%60)+'s';}
+if(typeof module!=='undefined')module.exports={countText:countText,fmtTime:fmtTime};
+if(typeof document!=='undefined'&&document.getElementById('text')){
+var $=function(id){return document.getElementById(id);};
+function render(){var c=countText($('text').value);$('words').textContent=c.words;$('chars').textContent=c.chars;$('charsNs').textContent=c.charsNs;$('sentences').textContent=c.sentences;$('paras').textContent=c.paras;$('reading').textContent=fmtTime(c.readingSec);$('speaking').textContent=fmtTime(c.speakingSec);$('avg').textContent=c.avg.toFixed(1);}
+$('text').addEventListener('input',render);
+$('clear').addEventListener('click',function(){$('text').value='';render();$('text').focus();});
+$('sample').addEventListener('click',function(){$('text').value='The quick brown fox jumps over the lazy dog. Good writing is clear thinking made visible.\n\nCount your words, then cut ten percent.';render();});
+render();}
+</script>
+</body></html>

@@ -1,0 +1,35 @@
+# SSH's DEV
+
+> SSH's DEV (https://viassh.github.io/) is a Korean technical blog by SSH, a DevOps engineer, alongside free browser games and small web tools. Articles cover AWS, Kubernetes, CI/CD, containers and networking. Games and tools run entirely in the browser with no sign-up or install.
+
+## Games
+
+- [꼬물꼬물 이불마을](https://viassh.github.io/games/ibulmaeul/): Cozy merge puzzle (Korean). Drag matching items together, serve guests and wake the sleeping statues.
+- [Blanket Village](https://viassh.github.io/games/blanket-village/): English version of 꼬물꼬물 이불마을, a free cozy merge puzzle.
+- [내 직업 맞히고 1년 버티기](https://viassh.github.io/games/job-survival/): Six questions guess your job, then try to survive one year in it. 9 jobs, 27 endings, a daily challenge (Korean).
+- [Guess My Job, Survive a Year](https://viassh.github.io/games/job-survival/en/): English version of 내 직업 맞히고 1년 버티기.
+- [All games](https://viassh.github.io/games/): 12 free browser games, including Grid Trader, Deploy or Rollback, Minesweeper, Sudoku, Snake, Block Drop, Merge Tiles, Memory Match, Word Guess and Breakout.
+
+## Tools
+
+- [Free online tools](https://viassh.github.io/tools/): password generator, word counter, Pomodoro timer, typing speed test and image compressor. Everything runs locally in the browser.
+
+## Technical articles
+
+- [JDK 컨테이너 이미지는 어떻게 골라야 할까?](https://viassh.github.io/container/k8s-jdk-base-image-strategy/): Choosing JDK container images — Temurin, Corretto, Zulu, Slim, Alpine and Distroless, and why vulnerability scans show up.
+- [Kubernetes Deployment에서 Argo Rollouts로: 개념과 기본 동작 원리](https://viassh.github.io/container/argo-rollouts-intro/): Argo Rollouts concepts and canary deployment basics.
+- [EKS 콘솔 권한 오류 해결](https://viassh.github.io/network/eks-setting-rbac/): RBAC when the current user or role cannot access Kubernetes objects in an EKS cluster.
+- [VPC 플로우 로그 에러해결과 설정하기 with 테라폼](https://viassh.github.io/network/vpc-flow-log/): VPC Flow Logs troubleshooting, setup and a Terraform example.
+- [s5cmd 사용 가이드 (s3 cp, s3 sync)](https://viassh.github.io/aws/s3-s5cmd/): Copying and syncing S3 files quickly with s5cmd.
+- [All articles](https://viassh.github.io/year-archive/): Every post, grouped by year.
+
+## Site
+
+- [About](https://viassh.github.io/about/)
+- [Sitemap](https://viassh.github.io/sitemap/)
+- [Privacy](https://viassh.github.io/privacy/)
+
+## Notes
+
+- Most articles are written in Korean. The main games are available in Korean and English.
+- Scores and settings stay in the browser's local storage; nothing is uploaded.

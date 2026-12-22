@@ -53,11 +53,11 @@ var toolList=$('.tool-list');
 if(toolList){
   var search=document.createElement('input');
   search.type='search';search.className='hub-search';
-  search.placeholder='Search calculators… (e.g. loan, gravel, calories)';
-  search.setAttribute('aria-label','Search calculators');
+  search.placeholder='Search tools… (e.g. image, typing)';
+  search.setAttribute('aria-label','Search tools');
   toolList.parentNode.insertBefore(search,toolList);
   var empty=document.createElement('p');empty.className='hub-empty';empty.hidden=true;
-  empty.textContent='No calculators match your search.';
+  empty.textContent='No tools match your search.';
   toolList.parentNode.insertBefore(empty,toolList.nextSibling);
   search.addEventListener('input',function(){
     var q=search.value.trim().toLowerCase(),shown=0;

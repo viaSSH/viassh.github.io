@@ -52,7 +52,7 @@
   {% endfor %}
   {% for file in site.static_files %}
     {% if file.extname == ".html" %}
-      {% unless file.name == "notuse404.html" %}
+      {% unless file.name == "404.html" %}
     <url>
       <loc>{{ site.url }}{{ file.path | remove: "index.html" }}</loc>
       <changefreq>monthly</changefreq>

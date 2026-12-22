@@ -1,11 +1,7 @@
 main:
-  - title: "Feed"
-    url: /
-  - title: "Tools"
-    url: /tools/
-  - title: "Games"
-    url: /games/
-  - title: "Blog"
+  - title: "이불마을"
+    url: /games/ibulmaeul/
+  - title: "개발 글"
     url: /year-archive/
-  - title: "Tags"
-    url: /tags/
+  - title: "소개"
+    url: /about/

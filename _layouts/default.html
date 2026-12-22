@@ -1,42 +1,37 @@
 ---
 ---
-
 <!doctype html>
-<!--
-  Minimal Mistakes Jekyll Theme 4.21.0 by Michael Rose
-  Copyright 2013-2020 Michael Rose - mademistakes.com | @mmistakes
-  Free for personal and commercial use under the MIT license
-  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
--->
-<html lang="{{ site.locale | slice: 0,2 | default: "ko" }}" class="no-js">
-  <head>
-    {% include head.html %}
-    {% include head/custom.html %}
-  </head>
-
-  <body class="layout--{{ page.layout | default: layout.layout }}{% if page.classes or layout.classes %}{{ page.classes | default: layout.classes | join: ' ' | prepend: ' ' }}{% endif %}">
-    {% include_cached skip-links.html %}
-    {% include_cached browser-upgrade.html %}
-    {% include_cached masthead.html %}
-
-    <div class="initial-content">
-      {{ content }}
-    </div>
-
-    {% if site.search == true %}
-      <div class="search-content">
-        {% include_cached search/search_form.html %}
-      </div>
-    {% endif %}
-
-    <div id="footer" class="page__footer">
-      <footer>
-        {% include footer/custom.html %}
-        {% include_cached footer.html %}
-      </footer>
-    </div>
-
-    {% include scripts.html %}
-
-  </body>
+<html lang="{{ page.lang | default: 'ko' }}">
+<head>
+{% include head-site.html %}
+</head>
+<body>
+<a class="skip" href="#main">본문으로 바로 가기</a>
+<header class="top">
+  <div class="in">
+    <a class="brand" href="/">SSH's DEV</a>
+    <nav aria-label="주 메뉴">
+      {% for link in site.data.navigation.main %}<a href="{{ link.url }}"{% if page.url == link.url %} aria-current="page"{% elsif page.collection == "posts" and link.url == "/year-archive/" %} class="here"{% endif %}>{{ link.title }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+</header>
+<main id="main">
+{{ content }}
+</main>
+<footer class="foot">
+  <div class="in">
+    <p>직접 만든 게임과 개발 기록</p>
+    <nav aria-label="사이트 안내">
+      <a href="/about/">소개</a>
+      <a href="/games/">모든 게임</a>
+      <a href="/tools/">작은 도구</a>
+      <a href="/feed.xml">RSS</a>
+      <a href="/privacy/">개인정보처리방침</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+{% include analytics.html %}
+</body>
 </html>

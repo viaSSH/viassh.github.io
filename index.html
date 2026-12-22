@@ -1,98 +1,31 @@
 ---
-layout: feed
-title: "계산기 · 미니 게임 · 개발 기록"
-description: "금융·건강·생활 계산기, 브라우저 미니 게임, 개발과 운영 기록을 한곳에서."
-author_profile: false
+layout: default
+title: "이불마을 게임과 개발 기록"
+description: "귀여운 머지 퍼즐 꼬물꼬물 이불마을을 바로 플레이하고, AWS와 Kubernetes 개발·운영 기록을 읽어 보세요."
+header:
+  og_image: /assets/images/home/share.jpg
 ---
-
-<header class="feed-top">
-  <a class="feed-logo" href="/">SSH<span>'s</span> DEV</a>
-  <nav>
-    <a href="/tools/">Tools</a>
-    <a href="/games/">Games</a>
-    <a href="/year-archive/">Blog</a>
-    <a href="/tags/">Tags</a>
-  </nav>
-</header>
-
-<section class="feed-hero">
-  <h1>바로 쓰는 계산기,<br>가볍게 즐기는 게임</h1>
-  <p>금융·건강·생활 계산기와 브라우저 미니 게임, 그리고 개발 기록을 피드처럼 모아뒀습니다.</p>
+<section class="hero">
+  <div class="in">
+    <div class="say">
+      <h1>꼬물꼬물<br>이불마을</h1>
+      <p>재료를 합쳐 손님을 맞이하고, 잠든 동상 친구들을 깨우는 머지 퍼즐이에요.</p>
+      <a class="play" href="/games/ibulmaeul/">바로 하기</a>
+      <small>설치와 가입 없이 열려요. 휴대폰 세로 화면에 맞췄어요.</small>
+    </div>
+    <img src="/assets/images/home/friends.webp" width="1100" height="345" alt="베개, 양말, 털뭉치, 주전자, 별 모양의 이불마을 친구들" fetchpriority="high">
+  </div>
 </section>
-
-<nav class="stories" aria-label="바로가기">
-  <a class="story" href="/games/grid-trader/"><span class="ring"><i>📈</i></span>Grid Trader</a>
-  <a class="story" href="/games/deploy-or-rollback/"><span class="ring"><i>🚀</i></span>Deploy</a>
-  <a class="story" href="/tools/credit-card-payoff-calculator/"><span class="ring"><i>💳</i></span>카드 상환</a>
-  <a class="story" href="/tools/loan-payoff-calculator/"><span class="ring"><i>🏦</i></span>대출 상환</a>
-  <a class="story" href="/tools/overtime-pay-calculator/"><span class="ring"><i>⏰</i></span>야근 수당</a>
-  <a class="story" href="/games/"><span class="ring"><i>🎮</i></span>게임 전체</a>
-  <a class="story" href="/tools/password-generator/"><span class="ring"><i>🔐</i></span>비밀번호</a>
-  <a class="story" href="/tools/pomodoro-timer/"><span class="ring"><i>🍅</i></span>포모도로</a>
-  <a class="story" href="/tools/"><span class="ring"><i>🧮</i></span>도구 전체</a>
-</nav>
-
-<h2 class="section-title">지금 해보기</h2>
-<div class="card-grid">
-  <a class="mini-card featured" href="/games/deploy-or-rollback/">
-    <span class="emoji">🚀</span><b>Deploy or Rollback</b>
-    <span>카나리 배포 중 장애 신호를 보고 승격할지 롤백할지 판단하는 게임</span>
-  </a>
-  <a class="mini-card" href="/games/grid-trader/">
-    <span class="emoji">📈</span><b>Grid Trader</b><span>그리드 전략으로 90초 트레이딩</span>
-  </a>
-  <a class="mini-card" href="/tools/credit-card-payoff-calculator/">
-    <span class="emoji">💳</span><b>Credit Card Payoff</b><span>카드 빚을 언제 다 갚을지 계산</span>
-  </a>
-  <a class="mini-card" href="/tools/gravel-calculator/">
-    <span class="emoji">🪨</span><b>Gravel Calculator</b><span>자갈 양과 비용 계산</span>
-  </a>
-  <a class="mini-card" href="/games/word-guess/">
-    <span class="emoji">🔤</span><b>Word Guess</b><span>매일 새 단어 맞히기</span>
-  </a>
+<div class="home">
+  <section>
+    <h2>많이 찾는 글</h2>
+    <ul class="picks">
+      {% for pick in site.data.picks %}<li><a href="{{ pick.url }}"><b>{{ pick.name }}</b><span>{{ pick.text }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section>
+    <div class="line"><h2>최근 글</h2><a href="/year-archive/">글 전체</a></div>
+    <ul class="rows">{% for post in site.posts limit: 6 %}{% include post-row.html post=post %}{% endfor %}</ul>
+  </section>
 </div>
-
-<h2 class="section-title">계산기 도구</h2>
-<div class="card-grid">
-  <a class="mini-card" href="/tools/loan-payoff-calculator/"><span class="emoji">🏦</span><b>Loan Payoff</b><span>추가 상환 효과 계산</span></a>
-  <a class="mini-card" href="/tools/overtime-pay-calculator/"><span class="emoji">⏰</span><b>Overtime Pay</b><span>야근·연장 수당 계산</span></a>
-  <a class="mini-card" href="/tools/concrete-slab-calculator/"><span class="emoji">🧱</span><b>Concrete Slab</b><span>콘크리트 양 계산</span></a>
-  <a class="mini-card" href="/tools/dog-calorie-calculator/"><span class="emoji">🐶</span><b>Dog Calorie</b><span>반려견 하루 칼로리</span></a>
-  <a class="mini-card" href="/tools/treadmill-calorie-calculator/"><span class="emoji">🏃</span><b>Treadmill Calorie</b><span>러닝머신 소모 칼로리</span></a>
-  <a class="mini-card" href="/tools/image-compressor/"><span class="emoji">🖼️</span><b>Image Compressor</b><span>업로드 없이 이미지 압축</span></a>
-  <a class="mini-card" href="/tools/"><span class="emoji">🧮</span><b>도구 전체 보기</b><span>계산기·도구 15종</span></a>
-</div>
-
-<h2 class="section-title">미니 게임</h2>
-<div class="card-grid">
-  <a class="mini-card" href="/games/minesweeper/"><span class="emoji">💣</span><b>Minesweeper</b><span>지뢰찾기</span></a>
-  <a class="mini-card" href="/games/sudoku/"><span class="emoji">🔢</span><b>Sudoku</b><span>스도쿠</span></a>
-  <a class="mini-card" href="/games/snake/"><span class="emoji">🐍</span><b>Snake</b><span>스네이크</span></a>
-  <a class="mini-card" href="/games/merge-tiles/"><span class="emoji">🧩</span><b>Merge Tiles</b><span>타일 합치기</span></a>
-  <a class="mini-card" href="/games/memory-match/"><span class="emoji">🃏</span><b>Memory Match</b><span>카드 짝 맞추기</span></a>
-  <a class="mini-card" href="/games/"><span class="emoji">🎮</span><b>게임 전체 보기</b><span>미니 게임 10종</span></a>
-</div>
-
-<h2 class="section-title">최근 글</h2>
-{% for post in site.posts limit: 12 %}
-<a class="post-card" href="{{ post.url | relative_url }}">
-  <div class="post-meta">
-    <span class="avatar">S</span>
-    <span><b style="color:#f5f5f7">SSH's DEV</b><br>{{ post.date | date: "%Y-%m-%d" }}</span>
-  </div>
-  <h3>{{ post.title }}</h3>
-  <p>{{ post.excerpt | strip_html | truncate: 160 }}</p>
-  <div class="post-actions"><span>♡</span><span>💬</span><span>↗ 공유</span>
-    {% for cat in post.categories limit: 2 %}<span class="chip">{{ cat }}</span>{% endfor %}
-  </div>
-</a>
-{% endfor %}
-<a class="more-link" href="/year-archive/">모든 글 보기 →</a>
-
-<nav class="bottom-nav" aria-label="하단 메뉴">
-  <a href="/"><b>⌂</b>Feed</a>
-  <a href="/tools/"><b>🧮</b>Tools</a>
-  <a href="/games/"><b>🎮</b>Games</a>
-  <a href="/year-archive/"><b>✎</b>Blog</a>
-  <a href="/tags/"><b>#</b>Tags</a>
-</nav>

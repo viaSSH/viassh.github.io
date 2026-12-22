@@ -1,35 +1,19 @@
 ---
-layout: archive
-title: "Sitemap"
+layout: single
+title: "사이트맵"
 permalink: /sitemap/
-author_profile: false
 ---
 
-A list of all the posts and pages found on the site. For you robots out there is an [XML version]({{ "sitemap.xml" | relative_url }}) available for digesting as well.
+- [첫 화면](/)
+- [꼬물꼬물 이불마을](/games/ibulmaeul/)
+- [모든 게임](/games/)
+- [작은 도구](/tools/)
+- [소개](/about/)
+- [개인정보처리방침](/privacy/)
+- [태그로 찾기](/tags/)
+- [분류로 찾기](/categories/)
 
-<h2>Pages</h2>
-{% for post in site.pages %}
-  {% include archive-single.html %}
-{% endfor %}
+## 개발 글
 
-<h2>Posts</h2>
-{% for post in site.posts %}
-  {% include archive-single.html %}
-{% endfor %}
-
-{% capture written_label %}'None'{% endcapture %}
-
-{% for collection in site.collections %}
-{% unless collection.output == false or collection.label == "posts" %}
-  {% capture label %}{{ collection.label }}{% endcapture %}
-  {% if label != written_label %}
-  <h2>{{ label }}</h2>
-  {% capture written_label %}{{ label }}{% endcapture %}
-  {% endif %}
-{% endunless %}
-{% for post in collection.docs %}
-  {% unless collection.output == false or collection.label == "posts" %}
-  {% include archive-single.html %}
-  {% endunless %}
-{% endfor %}
+{% for post in site.posts %}- [{{ post.title }}]({{ post.url }})
 {% endfor %}

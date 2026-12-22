@@ -186,6 +186,8 @@ if (typeof document !== "undefined") (function () {
     if (/\/en\/(index\.html)?$/.test(location.pathname)) return "en";
     let saved; try { saved = localStorage.getItem("job-survival:lang"); } catch (e) {}
     if (saved === "ko" || saved === "en") return saved;
+    // 검색 로봇은 영어 브라우저로 들어온다. 한국어 주소는 한국어로 색인되게 자동 전환을 하지 않는다.
+    if (/bot|crawl|spider|slurp|yeti|lighthouse|facebookexternalhit/i.test(navigator.userAgent)) return "ko";
     return /^ko/i.test(navigator.language || "") ? "ko" : "en";
   }
   const link = q => SITE + (lang === "en" ? "en/" : "") + "?" + new URLSearchParams(q);

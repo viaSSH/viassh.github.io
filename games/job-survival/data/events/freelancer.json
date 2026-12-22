@@ -1,0 +1,167 @@
+[
+  {
+    "id": "unpaid",
+    "emoji": "🧾",
+    "choices": [
+      {
+        "effects": { "mental": -10, "reputation": -5, "money": 17 },
+        "flag": "contract"
+      },
+      {
+        "effects": { "mental": -8, "reputation": 4, "money": -19 },
+        "flag": "free"
+      }
+    ]
+  },
+  {
+    "id": "revision",
+    "emoji": "🌀",
+    "choices": [
+      {
+        "effects": { "mental": -4, "reputation": -8, "performance": 4, "money": 14 },
+        "flag": "contract"
+      },
+      {
+        "effects": { "mental": -15, "reputation": 10, "performance": 4, "money": -6 },
+        "flag": "free"
+      }
+    ]
+  },
+  {
+    "id": "health-ins",
+    "emoji": "🏥",
+    "months": [11, 12, 1],
+    "choices": [
+      {
+        "effects": { "mental": -9, "performance": -3, "money": 7 },
+        "flag": "contract"
+      },
+      {
+        "effects": { "mental": -4, "performance": 3, "money": -19 }
+      }
+    ]
+  },
+  {
+    "id": "slow-season",
+    "emoji": "🍂",
+    "months": [1, 2, 7, 8],
+    "choices": [
+      {
+        "effects": { "mental": -5, "reputation": 6, "performance": 12, "money": -11 }
+      },
+      {
+        "effects": { "mental": -10, "reputation": -6, "performance": 4, "money": 7 },
+        "flag": "free"
+      },
+      {
+        "effects": { "mental": 14, "performance": -8, "money": -15 }
+      }
+    ]
+  },
+  {
+    "id": "price-talk",
+    "emoji": "🤝",
+    "choices": [
+      {
+        "effects": { "mental": -6, "reputation": -4, "performance": 5, "money": 14 },
+        "flag": "contract"
+      },
+      {
+        "effects": { "mental": -8, "reputation": 8, "performance": 3, "money": -10 },
+        "flag": "free"
+      }
+    ]
+  },
+  {
+    "id": "friend-free",
+    "emoji": "🍖",
+    "choices": [
+      {
+        "effects": { "mental": -12, "reputation": 9, "money": -9 },
+        "flag": "free"
+      },
+      {
+        "effects": { "mental": 3, "reputation": -10, "money": 9 },
+        "flag": "contract"
+      }
+    ]
+  },
+  {
+    "id": "all-nighter",
+    "emoji": "☕",
+    "choices": [
+      {
+        "effects": { "mental": -19, "reputation": 9, "performance": 12, "money": 17 }
+      },
+      {
+        "effects": { "mental": 3, "reputation": -7, "performance": 4, "money": 4 }
+      }
+    ]
+  },
+  {
+    "id": "no-contract",
+    "emoji": "📃",
+    "choices": [
+      {
+        "effects": { "mental": -4, "reputation": -5, "performance": 3, "money": 11 },
+        "flag": "contract"
+      },
+      {
+        "effects": { "mental": -8, "reputation": 8, "performance": 7, "money": -14 },
+        "flag": "free"
+      }
+    ]
+  },
+  {
+    "id": "loneliness",
+    "emoji": "🪴",
+    "choices": [
+      {
+        "effects": { "mental": 13, "reputation": 4, "performance": 3, "money": -16 }
+      },
+      {
+        "effects": { "mental": 3, "performance": 2, "money": -2 }
+      }
+    ]
+  },
+  {
+    "id": "tax-may",
+    "emoji": "📮",
+    "months": [5],
+    "choices": [
+      {
+        "effects": { "mental": 9, "performance": 3, "money": -12 },
+        "flag": "contract"
+      },
+      {
+        "effects": { "mental": -15, "performance": 3, "money": 3 }
+      }
+    ]
+  },
+  {
+    "id": "job-offer",
+    "emoji": "🏢",
+    "choices": [
+      {
+        "effects": { "mental": 7, "reputation": 3, "performance": 5, "money": -8 }
+      },
+      {
+        "effects": { "mental": -7, "reputation": 8, "performance": 3, "money": 13 }
+      }
+    ]
+  },
+  {
+    "id": "client-ghost",
+    "emoji": "👻",
+    "choices": [
+      {
+        "effects": { "mental": -6, "reputation": -4, "performance": 3, "money": 13 },
+        "flag": "contract"
+      },
+      {
+        "effects": { "mental": 4, "reputation": 3, "performance": 6, "money": -8 },
+        "flag": "free"
+      }
+    ]
+  }
+]

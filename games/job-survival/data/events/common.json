@@ -1,0 +1,288 @@
+[
+  {
+    "id": "yearend-tax",
+    "emoji": "🧾",
+    "months": [1, 2],
+    "exclude": ["freelancer"],
+    "choices": [
+      {
+        "effects": { "mental": -8, "money": 10 }
+      },
+      {
+        "effects": { "mental": 4, "money": -16 }
+      }
+    ]
+  },
+  {
+    "id": "salary-talk",
+    "emoji": "💸",
+    "months": [1, 2, 3],
+    "exclude": ["freelancer"],
+    "choices": [
+      {
+        "effects": { "mental": -8, "reputation": -5, "money": 17 }
+      },
+      {
+        "effects": { "mental": -6, "reputation": 9, "money": 3 }
+      },
+      {
+        "effects": { "mental": -4, "reputation": -16, "money": 20 }
+      }
+    ]
+  },
+  {
+    "id": "dinner",
+    "emoji": "🍻",
+    "exclude": ["freelancer"],
+    "choices": [
+      {
+        "effects": { "mental": -7, "reputation": 8 }
+      },
+      {
+        "effects": { "mental": 9, "reputation": -11 }
+      },
+      {
+        "effects": { "mental": -15, "reputation": 15, "money": -5 }
+      }
+    ]
+  },
+  {
+    "id": "new-boss",
+    "emoji": "🪑",
+    "exclude": ["freelancer"],
+    "choices": [
+      {
+        "effects": { "mental": -5, "reputation": 11, "performance": 3 }
+      },
+      {
+        "effects": { "mental": 6, "reputation": -8 }
+      }
+    ]
+  },
+  {
+    "id": "ai-rollout",
+    "emoji": "🤖",
+    "exclude": ["freelancer"],
+    "choices": [
+      {
+        "effects": { "mental": -8, "reputation": 4, "performance": 14 }
+      },
+      {
+        "effects": { "mental": 6, "reputation": -4, "performance": -14 }
+      },
+      {
+        "effects": { "mental": -12, "reputation": 15, "performance": 3 }
+      }
+    ]
+  },
+  {
+    "id": "workshop",
+    "emoji": "🚌",
+    "months": [4, 5, 9, 10],
+    "exclude": ["freelancer"],
+    "choices": [
+      {
+        "effects": { "mental": -13, "reputation": 11 }
+      },
+      {
+        "effects": { "mental": 9, "reputation": -12 }
+      }
+    ]
+  },
+  {
+    "id": "health-check",
+    "emoji": "🩺",
+    "exclude": ["freelancer"],
+    "choices": [
+      {
+        "effects": { "mental": 9, "money": -16 }
+      },
+      {
+        "effects": { "mental": 4 }
+      },
+      {
+        "effects": { "mental": -10, "performance": 7 }
+      }
+    ]
+  },
+  {
+    "id": "review-season",
+    "emoji": "📊",
+    "months": [6, 7, 11, 12],
+    "exclude": ["freelancer"],
+    "choices": [
+      {
+        "effects": { "mental": -7, "reputation": 3, "performance": 10, "money": 5 }
+      },
+      {
+        "effects": { "mental": 2, "reputation": 4, "performance": -16, "money": -6 }
+      }
+    ]
+  },
+  {
+    "id": "wedding",
+    "emoji": "💌",
+    "months": [3, 4, 5, 9, 10, 11],
+    "exclude": ["freelancer"],
+    "choices": [
+      {
+        "effects": { "mental": -5, "reputation": 9, "money": -12 }
+      },
+      {
+        "effects": { "mental": 3, "reputation": -4, "money": -8 }
+      },
+      {
+        "effects": { "mental": 4, "reputation": -12 }
+      }
+    ]
+  },
+  {
+    "id": "vacation",
+    "emoji": "🏖️",
+    "months": [7, 8],
+    "exclude": ["freelancer"],
+    "choices": [
+      {
+        "effects": { "mental": 18, "reputation": -10, "performance": -8, "money": -12 }
+      },
+      {
+        "effects": { "mental": -4, "reputation": 6, "performance": 7, "money": -11 }
+      },
+      {
+        "effects": { "mental": -14, "reputation": 6, "performance": 8, "money": 4 }
+      }
+    ]
+  },
+  {
+    "id": "side-job",
+    "emoji": "🌙",
+    "exclude": ["freelancer"],
+    "choices": [
+      {
+        "effects": { "mental": -15, "performance": -8, "money": 18 }
+      },
+      {
+        "effects": { "mental": 7, "performance": 3, "money": -2 }
+      }
+    ]
+  },
+  {
+    "id": "colleague-quits",
+    "emoji": "📦",
+    "exclude": ["freelancer"],
+    "choices": [
+      {
+        "effects": { "mental": -16, "reputation": 13, "performance": 9, "money": 3 }
+      },
+      {
+        "effects": { "mental": -3, "reputation": -7, "performance": 3 }
+      },
+      {
+        "effects": { "mental": 8, "reputation": -6, "performance": -8 }
+      }
+    ]
+  },
+  {
+    "id": "stock-tip",
+    "emoji": "📈",
+    "exclude": ["freelancer"],
+    "choices": [
+      {
+        "effects": { "mental": -8, "performance": -5, "money": -18 }
+      },
+      {
+        "effects": { "mental": 4, "reputation": -2, "performance": 2, "money": 2 }
+      }
+    ]
+  },
+  {
+    "id": "anniversary-party",
+    "emoji": "🎤",
+    "months": [11, 12],
+    "exclude": ["freelancer"],
+    "choices": [
+      {
+        "effects": { "mental": -14, "reputation": 17, "money": 3 }
+      },
+      {
+        "effects": { "mental": -7, "reputation": 9 }
+      },
+      {
+        "effects": { "mental": 7, "reputation": -11 }
+      }
+    ]
+  },
+  {
+    "id": "lunch-price",
+    "emoji": "🍜",
+    "choices": [
+      {
+        "effects": { "mental": -6, "reputation": 2, "money": 10 }
+      },
+      {
+        "effects": { "mental": 8, "reputation": 3, "money": -11 }
+      }
+    ]
+  },
+  {
+    "id": "miracle-morning",
+    "emoji": "🌅",
+    "choices": [
+      {
+        "effects": { "mental": -10, "reputation": 3, "performance": 12 }
+      },
+      {
+        "effects": { "mental": 5, "performance": -5 }
+      }
+    ]
+  },
+  {
+    "id": "flu",
+    "emoji": "🤧",
+    "months": [1, 2, 3, 10, 11, 12],
+    "choices": [
+      {
+        "effects": { "mental": -16, "reputation": 8, "performance": 10 }
+      },
+      {
+        "effects": { "mental": 12, "reputation": -7, "performance": -11, "money": -4 }
+      }
+    ]
+  },
+  {
+    "id": "friend-house",
+    "emoji": "🏠",
+    "choices": [
+      {
+        "effects": { "mental": -8, "performance": 2, "money": 14 }
+      },
+      {
+        "effects": { "mental": 5, "reputation": 6, "money": -11 }
+      }
+    ]
+  },
+  {
+    "id": "secondhand",
+    "emoji": "🥕",
+    "choices": [
+      {
+        "effects": { "mental": -4, "performance": 2, "money": 9 }
+      },
+      {
+        "effects": { "mental": 8, "reputation": 5, "money": -6 }
+      }
+    ]
+  },
+  {
+    "id": "subscriptions",
+    "emoji": "🔁",
+    "choices": [
+      {
+        "effects": { "mental": -7, "performance": -3, "money": 12 }
+      },
+      {
+        "effects": { "mental": 5, "performance": 2, "money": -11 }
+      }
+    ]
+  }
+]

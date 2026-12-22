@@ -1,0 +1,314 @@
+{
+  "yearend-tax": {
+    "title": "Tax season",
+    "text": "Coworkers are comparing refunds. Your screen says \"amount owed.\"",
+    "choices": [
+      {
+        "label": "Dig out every receipt",
+        "result": "You even found one for glasses from three years ago. Your eyes got worse finding it."
+      },
+      {
+        "label": "Just pay it",
+        "result": "Peace of mind: acquired. Money: no longer acquired."
+      }
+    ]
+  },
+  "salary-talk": {
+    "title": "The salary talk",
+    "text": "\"You know things are tight this year.\" They were tight last year too. And the year before.",
+    "choices": [
+      {
+        "label": "Bring out your numbers",
+        "result": "Three seconds of silence, then a raise. Those three seconds took a year."
+      },
+      {
+        "label": "Smile and sign",
+        "result": "You are now known as easy to work with. Reputation is not legal tender."
+      },
+      {
+        "label": "Mention another offer",
+        "result": "They matched it. Now they check where you are every time you stand up."
+      }
+    ]
+  },
+  "dinner": {
+    "title": "Surprise team dinner",
+    "text": "5:40 p.m. \"Everyone's free tonight, right?\" The question mark is decorative.",
+    "choices": [
+      {
+        "label": "Go, but only for one drink",
+        "result": "\"Just one\" is now standing at the register of the second bar."
+      },
+      {
+        "label": "Say you have plans",
+        "result": "The plans were with your bed. A very productive meeting."
+      },
+      {
+        "label": "Stay to the bitter end",
+        "result": "You heard the boss's first-love story four times. It ends differently each time."
+      }
+    ]
+  },
+  "new-boss": {
+    "title": "New boss",
+    "text": "\"I believe in flat hierarchies,\" he announced. Everyone stood up to listen.",
+    "choices": [
+      {
+        "label": "Prepare a tidy handover brief",
+        "result": "\"You're good at this.\" Along with the praise came the work."
+      },
+      {
+        "label": "Observe quietly",
+        "result": "A month later he asked, \"Sorry, are you on my team?\""
+      }
+    ]
+  },
+  "ai-rollout": {
+    "title": "Company-wide AI rollout",
+    "text": "\"You have AI now, so you can do twice as much, right?\" The pay remains once as much.",
+    "choices": [
+      {
+        "label": "Actually learn it",
+        "result": "Your work was cut in half. So they gave you double."
+      },
+      {
+        "label": "Pretend to use it",
+        "result": "You wrote \"AI-assisted\" in the report. You did one search."
+      },
+      {
+        "label": "Teach the internal workshop",
+        "result": "You were paid with a coffee voucher. It expired yesterday."
+      }
+    ]
+  },
+  "workshop": {
+    "title": "Weekend offsite",
+    "text": "Leave Friday, back Saturday. The schedule says \"optional hike.\" It is not optional.",
+    "choices": [
+      {
+        "label": "Go",
+        "result": "In the group photo, you are smiling. Your eyes are not."
+      },
+      {
+        "label": "Say something came up at home",
+        "result": "Something did. Laundry counts."
+      }
+    ]
+  },
+  "health-check": {
+    "title": "Annual checkup",
+    "text": "\"Exercise more, drink less, avoid stress.\" All three are decided by your employer.",
+    "choices": [
+      {
+        "label": "Buy a one-year gym pass",
+        "result": "You went three times. Those were extremely expensive showers."
+      },
+      {
+        "label": "Take the stairs",
+        "result": "Refreshing up to the third floor. The office is on the eleventh."
+      },
+      {
+        "label": "Fold the results away",
+        "result": "You used the time to work. The results will be back next year."
+      }
+    ]
+  },
+  "review-season": {
+    "title": "Performance review",
+    "text": "Self-assessment, 500 words minimum. You cannot remember a single thing you did this year.",
+    "choices": [
+      {
+        "label": "Fill it with numbers",
+        "result": "You rebuilt your year from chat history. You did more than you thought."
+      },
+      {
+        "label": "Be modest",
+        "result": "They took your modesty at face value and scored it."
+      }
+    ]
+  },
+  "wedding": {
+    "title": "A wedding invite",
+    "text": "From someone who sat near you two years ago. The greeting is shorter than the gift registry.",
+    "choices": [
+      {
+        "label": "Go, smile, eat",
+        "result": "Great chicken. It cost about a hundred dollars."
+      },
+      {
+        "label": "Send a small gift",
+        "result": "The registry had thoughts about \"small.\""
+      },
+      {
+        "label": "Pretend you missed it",
+        "result": "Monday. The elevator. Just the two of you. Eleven floors."
+      }
+    ]
+  },
+  "vacation": {
+    "title": "Summer vacation",
+    "text": "You asked for five days. \"That's a long one.\" With weekends it's nine, and nine is what they'll remember.",
+    "choices": [
+      {
+        "label": "Take it all, mute everything",
+        "result": "The beach was lovely. So were the 412 unread emails."
+      },
+      {
+        "label": "Bring your laptop",
+        "result": "You worked remotely with an ocean view. Mostly as a wallpaper."
+      },
+      {
+        "label": "Save it for later",
+        "result": "Later never comes. Only the \"use it or lose it\" email does."
+      }
+    ]
+  },
+  "side-job": {
+    "title": "A side gig",
+    "text": "\"It's just an hour a night,\" says a friend. Nothing in history has taken an hour.",
+    "choices": [
+      {
+        "label": "Try it",
+        "result": "Money came in. Sleep moved out."
+      },
+      {
+        "label": "Pass",
+        "result": "That friend is still doing it. Four hours a night."
+      }
+    ]
+  },
+  "colleague-quits": {
+    "title": "Your desk neighbor quits",
+    "text": "\"This is my last month.\" You say congrats. You think: who gets the work?",
+    "choices": [
+      {
+        "label": "Volunteer to take it",
+        "result": "The handover doc was one line: \"see code / see folder.\""
+      },
+      {
+        "label": "Demand a replacement",
+        "result": "\"We're hiring.\" There was no job post."
+      },
+      {
+        "label": "Open your own résumé",
+        "result": "Last edited four years ago. Under skills it says \"punctual.\""
+      }
+    ]
+  },
+  "stock-tip": {
+    "title": "Stock tip by the coffee machine",
+    "text": "A manager leans in. \"I'm the only one who knows this.\" You are the seventh person to hear it.",
+    "choices": [
+      {
+        "label": "Put a little in",
+        "result": "Once it reached you, it was no longer information."
+      },
+      {
+        "label": "Just get your coffee",
+        "result": "A month later, that manager brings lunch from home."
+      }
+    ]
+  },
+  "anniversary-party": {
+    "title": "Holiday party talent show",
+    "text": "\"I heard you prepared something?\" This is news to you.",
+    "choices": [
+      {
+        "label": "Take the stage",
+        "result": "The video is on the intranet. It has more views than the company has employees."
+      },
+      {
+        "label": "Offer to host instead",
+        "result": "Better than singing. You held a microphone for three hours."
+      },
+      {
+        "label": "Develop a stomachache",
+        "result": "Your acting was superb. That was the talent show."
+      }
+    ]
+  },
+  "lunch-price": {
+    "title": "The eighteen-dollar salad",
+    "text": "Dressing is extra. You feel civilization wobble.",
+    "choices": [
+      {
+        "label": "Pack your own lunch",
+        "result": "Lasted two weeks. In week three, only the smell remained in your bag."
+      },
+      {
+        "label": "Enjoy it anyway",
+        "result": "The most reliable joy of the day. Nineteen dollars' worth."
+      }
+    ]
+  },
+  "miracle-morning": {
+    "title": "The 5 a.m. club",
+    "text": "In the videos, every successful person wakes at five. They never mention bedtime.",
+    "choices": [
+      {
+        "label": "Join them",
+        "result": "A genius at dawn. Furniture by 2 p.m."
+      },
+      {
+        "label": "Just set the alarm",
+        "result": "You turned it off and slept again. Two sleeps for the price of one."
+      }
+    ]
+  },
+  "flu": {
+    "title": "A cold, today of all days",
+    "text": "You're running a fever. The deadline is tomorrow. Your body always checks the calendar first.",
+    "choices": [
+      {
+        "label": "Medicate and push through",
+        "result": "You did it. You have no memory of what you wrote."
+      },
+      {
+        "label": "Sleep it off",
+        "result": "The world didn't end. You were a little hurt by that."
+      }
+    ]
+  },
+  "friend-house": {
+    "title": "A friend bought a house",
+    "text": "Photos in the group chat. There's a river in the window. You chose the emoji carefully.",
+    "choices": [
+      {
+        "label": "Save more every month",
+        "result": "At this rate you'll own one in 47 years. Starting with the bathroom."
+      },
+      {
+        "label": "Visit and celebrate properly",
+        "result": "You brought a candle. You looked out the window for a while."
+      }
+    ]
+  },
+  "secondhand": {
+    "title": "Selling an old chair",
+    "text": "\"Half price, and can you deliver?\" They live two hours away.",
+    "choices": [
+      {
+        "label": "Hold your price",
+        "result": "The third person paid in full. You are a negotiator now."
+      },
+      {
+        "label": "Give it away",
+        "result": "You got a bag of oranges. Best deal of the day."
+      }
+    ]
+  },
+  "subscriptions": {
+    "title": "Counting subscriptions",
+    "text": "Eleven of them charge you every month. You can't identify four.",
+    "choices": [
+      {
+        "label": "Cancel everything",
+        "result": "Finding the cancel button took all day. It was their best-engineered feature."
+      },
+      {
+        "label": "I'll use it someday",
+        "result": "You are renting \"someday\" for $9.99 a month."
+      }
+    ]
+  }
+}

@@ -1,0 +1,147 @@
+[
+  {
+    "id": "closing",
+    "emoji": "🧮",
+    "months": [1, 2, 3, 7],
+    "choices": [
+      {
+        "effects": { "mental": -14, "reputation": 7, "performance": 14 },
+        "flag": "audit"
+      },
+      {
+        "effects": { "mental": 7, "reputation": -5, "performance": -14 }
+      }
+    ]
+  },
+  {
+    "id": "missing-slip",
+    "emoji": "🧾",
+    "choices": [
+      {
+        "effects": { "mental": -7, "reputation": 8, "performance": 8 },
+        "flag": "audit"
+      },
+      {
+        "effects": { "mental": 2, "reputation": -10, "performance": 6 }
+      }
+    ]
+  },
+  {
+    "id": "exec-order",
+    "emoji": "🎩",
+    "choices": [
+      {
+        "effects": { "mental": -14, "reputation": 16, "money": 2 },
+        "flag": "pingpong"
+      },
+      {
+        "effects": { "mental": 2, "reputation": -8, "performance": 3 }
+      }
+    ]
+  },
+  {
+    "id": "pingpong",
+    "emoji": "🏓",
+    "choices": [
+      {
+        "effects": { "mental": -11, "reputation": 11, "performance": 4 },
+        "flag": "pingpong"
+      },
+      {
+        "effects": { "mental": -3, "reputation": -11, "performance": 9 },
+        "flag": "audit"
+      }
+    ]
+  },
+  {
+    "id": "hiring",
+    "emoji": "📋",
+    "choices": [
+      {
+        "effects": { "mental": -5, "reputation": -5, "performance": 11 }
+      },
+      {
+        "effects": { "mental": 3, "reputation": 3, "performance": -16 }
+      }
+    ]
+  },
+  {
+    "id": "exit",
+    "emoji": "🚪",
+    "choices": [
+      {
+        "effects": { "mental": -8, "reputation": -8, "performance": 13 },
+        "flag": "audit"
+      },
+      {
+        "effects": { "mental": -5, "reputation": 6, "performance": -10 }
+      }
+    ]
+  },
+  {
+    "id": "excel",
+    "emoji": "📗",
+    "choices": [
+      {
+        "effects": { "mental": -12, "reputation": 4, "performance": 16 }
+      },
+      {
+        "effects": { "mental": 6, "reputation": 2, "performance": -11 }
+      }
+    ]
+  },
+  {
+    "id": "insurance",
+    "emoji": "☎️",
+    "choices": [
+      {
+        "effects": { "mental": -12, "reputation": 13 },
+        "flag": "pingpong"
+      },
+      {
+        "effects": { "mental": 7, "reputation": -11, "performance": 3 }
+      }
+    ]
+  },
+  {
+    "id": "audit-come",
+    "emoji": "🕵️",
+    "choices": [
+      {
+        "effects": { "mental": -15, "reputation": 8, "performance": 15 },
+        "flag": "audit"
+      },
+      {
+        "effects": { "mental": 2, "reputation": -11, "performance": -10 }
+      }
+    ]
+  },
+  {
+    "id": "card-abuse",
+    "emoji": "💳",
+    "choices": [
+      {
+        "effects": { "mental": -11, "reputation": -8, "performance": 13 },
+        "flag": "audit"
+      },
+      {
+        "effects": { "mental": -5, "reputation": 7, "performance": -16 },
+        "flag": "pingpong"
+      }
+    ]
+  },
+  {
+    "id": "tteok",
+    "emoji": "🌾",
+    "months": [1, 2, 8, 9],
+    "choices": [
+      {
+        "effects": { "mental": -8, "reputation": 7, "performance": 3 },
+        "flag": "pingpong"
+      },
+      {
+        "effects": { "mental": 5, "reputation": -8, "performance": 3 }
+      }
+    ]
+  }
+]

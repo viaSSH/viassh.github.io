@@ -1,0 +1,168 @@
+{
+  "friday-deploy": {
+    "title": "Friday, 5:50 p.m.",
+    "text": "A message from product. \"It's just one line. Can it go out today?\"",
+    "choices": [
+      {
+        "label": "Deploy",
+        "result": "It was one line. Six services were using that line."
+      },
+      {
+        "label": "Say Monday",
+        "result": "The weekend was quiet. Monday was not."
+      },
+      {
+        "label": "Ship it behind a flag",
+        "result": "Deployed, but not turned on. This is what adulthood looks like."
+      }
+    ]
+  },
+  "oncall": {
+    "title": "3:12 a.m.",
+    "text": "The pager goes off. \"CPU 91%.\" By the time your eyes open, it's 89%.",
+    "choices": [
+      {
+        "label": "Open the laptop",
+        "result": "It healed itself while you were investigating. You did not."
+      },
+      {
+        "label": "Give it five minutes",
+        "result": "Five minutes became 7 a.m. Luckily the graph was asleep too."
+      },
+      {
+        "label": "Raise the threshold to 95%",
+        "result": "Silence at last. Next time it will arrive at 96%."
+      }
+    ]
+  },
+  "postmortem": {
+    "title": "The postmortem",
+    "text": "\"This is a blameless process,\" says the host. Everyone is looking at you.",
+    "choices": [
+      {
+        "label": "Write the full timeline",
+        "result": "Three people read it. One of them was the CTO."
+      },
+      {
+        "label": "Blame \"transient network issues\"",
+        "result": "The network team has joined the meeting."
+      }
+    ]
+  },
+  "legacy": {
+    "title": "Seven-year-old code",
+    "text": "There's a comment: \"No idea why this works. DO NOT REMOVE.\" The author has left.",
+    "choices": [
+      {
+        "label": "Add tests first",
+        "result": "You found eleven bugs. Customers considered them features."
+      },
+      {
+        "label": "Leave it alone",
+        "result": "You added one more comment: \"Same.\""
+      },
+      {
+        "label": "Rewrite it all",
+        "result": "Three months later it was done. You caught yourself typing the same comment."
+      }
+    ]
+  },
+  "cloud-bill": {
+    "title": "The cloud bill",
+    "text": "Finance is at your desk. Costs doubled. There's a server named \"test-DO-NOT-DELETE.\"",
+    "choices": [
+      {
+        "label": "Delete unused stuff all night",
+        "result": "Costs fell 40%. You were praised. Then someone asked, \"Where did test go?\""
+      },
+      {
+        "label": "Insist it's all essential",
+        "result": "Finance asked for a list of what each one does. It has 312 rows."
+      }
+    ]
+  },
+  "kube": {
+    "title": "Let's adopt Kubernetes",
+    "text": "You have 200 users a day. The CTO just got back from a conference.",
+    "choices": [
+      {
+        "label": "Adopt it",
+        "result": "Nine nodes now attend to 200 users. The service is impeccable."
+      },
+      {
+        "label": "Say one server is enough",
+        "result": "You were right. Being right doesn't fit on a slide."
+      }
+    ]
+  },
+  "db-prod": {
+    "title": "You forgot the WHERE",
+    "text": "You realized 0.3 seconds after pressing Enter. \"48,201 rows affected.\"",
+    "choices": [
+      {
+        "label": "Speak up and restore",
+        "result": "There was a backup. Today is the first time anyone checked that it restores."
+      },
+      {
+        "label": "Fix it alone, silently",
+        "result": "Back to normal in two hours. Your heart rate is still pending."
+      }
+    ]
+  },
+  "interview-dev": {
+    "title": "Drafted as an interviewer",
+    "text": "The candidate's answer is better than yours. You don't actually know the answer to your question.",
+    "choices": [
+      {
+        "label": "Recommend hiring",
+        "result": "Two weeks in, they fixed your code. Politely."
+      },
+      {
+        "label": "Suggest \"more consideration\"",
+        "result": "They joined a competitor. Your on-call rotation is still three people."
+      }
+    ]
+  },
+  "migration": {
+    "title": "Database migration",
+    "text": "The window is 2 to 4 a.m. The last line of the plan is \"pray.\"",
+    "choices": [
+      {
+        "label": "Rehearse it three times",
+        "result": "It took eleven minutes. Nobody noticed. Perfect."
+      },
+      {
+        "label": "Just go",
+        "result": "The 4 a.m. finish was still going when people arrived for work."
+      }
+    ]
+  },
+  "headhunter": {
+    "title": "A recruiter writes",
+    "text": "\"Your frontend experience really stood out.\" You do backend.",
+    "choices": [
+      {
+        "label": "Reply anyway",
+        "result": "The salary turned out to be real. Now you know your market rate."
+      },
+      {
+        "label": "Ignore it",
+        "result": "The same email came the next day. This time your name was wrong too."
+      }
+    ]
+  },
+  "security-patch": {
+    "title": "Critical security patch",
+    "text": "A library the whole world uses has a hole in it. You use it too. Nobody knows where.",
+    "choices": [
+      {
+        "label": "Audit everything",
+        "result": "It was in 23 services. You learned that five of them exist."
+      },
+      {
+        "label": "Block it at the firewall",
+        "result": "You labeled it \"temporary.\" Here, temporary averages four years."
+      }
+    ]
+  }
+}

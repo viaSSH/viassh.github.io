@@ -1,0 +1,98 @@
+[
+  {
+    "options": [
+      {
+        "weights": { "backend-devops": 3, "semiconductor": 3, "marketer": 2 }
+      },
+      {
+        "weights": { "pm": 3, "office": 3 }
+      },
+      {
+        "weights": { "designer": 3, "frontend": 2, "freelancer": 2 }
+      },
+      {
+        "weights": { "sales": 3, "freelancer": 1, "pm": 1 }
+      }
+    ]
+  },
+  {
+    "options": [
+      {
+        "weights": { "frontend": 4, "designer": 1 }
+      },
+      {
+        "weights": { "backend-devops": 3, "semiconductor": 3 }
+      },
+      {
+        "weights": { "office": 3, "marketer": 3, "sales": 2 }
+      },
+      {
+        "weights": { "designer": 3, "freelancer": 3, "pm": 2 }
+      }
+    ]
+  },
+  {
+    "options": [
+      {
+        "weights": { "pm": 3, "sales": 3 }
+      },
+      {
+        "weights": { "backend-devops": 2, "semiconductor": 2, "frontend": 3 }
+      },
+      {
+        "weights": { "designer": 3, "marketer": 3, "freelancer": 2 }
+      },
+      {
+        "weights": { "office": 4, "pm": 1 }
+      }
+    ]
+  },
+  {
+    "options": [
+      {
+        "weights": { "backend-devops": 4, "semiconductor": 3 }
+      },
+      {
+        "weights": { "sales": 3, "freelancer": 3 }
+      },
+      {
+        "weights": { "designer": 2, "marketer": 2, "pm": 3, "frontend": 2 }
+      },
+      {
+        "weights": { "office": 3, "semiconductor": 1 }
+      }
+    ]
+  },
+  {
+    "options": [
+      {
+        "weights": { "semiconductor": 5 }
+      },
+      {
+        "weights": { "backend-devops": 3, "frontend": 3, "designer": 1 }
+      },
+      {
+        "weights": { "sales": 3, "office": 2, "pm": 2, "marketer": 2 }
+      },
+      {
+        "weights": { "freelancer": 5 }
+      }
+    ]
+  },
+  {
+    "options": [
+      {
+        "weights": { "backend-devops": 3, "semiconductor": 2, "office": 2 }
+      },
+      {
+        "weights": { "marketer": 4, "pm": 2, "semiconductor": 2 }
+      },
+      {
+        "weights": { "frontend": 3, "designer": 3 }
+      },
+      {
+        "weights": { "freelancer": 3, "sales": 3 }
+      }
+    ]
+  }
+]

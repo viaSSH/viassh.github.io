@@ -1,0 +1,160 @@
+{
+  "cleanroom": {
+    "title": "Just suited up",
+    "text": "Hood, mask, two layers of gloves, boots. You need the bathroom.",
+    "choices": [
+      {
+        "label": "Go out and come back",
+        "result": "Twenty minutes to undress and redress. Two air showers. Refreshing, honestly."
+      },
+      {
+        "label": "Hold it and finish",
+        "result": "The fastest tool setup of your career. You were motivated."
+      }
+    ]
+  },
+  "yield-drop": {
+    "title": "Yield fell off a cliff",
+    "text": "Down 11% in a day. \"Did anyone change anything?\" Everyone says no.",
+    "choices": [
+      {
+        "label": "Dig through all the data",
+        "result": "It was one replaced part. Replaced on the exact day \"nothing changed.\""
+      },
+      {
+        "label": "Watch it a few more days",
+        "result": "A trend line appeared. Pointing down. Now you're sure."
+      }
+    ]
+  },
+  "lot-hold": {
+    "title": "Lot on hold",
+    "text": "The measurement sits right at the spec limit. It ships tomorrow. Everyone is watching your mouth.",
+    "choices": [
+      {
+        "label": "Release it",
+        "result": "It shipped. Now every ringing phone sounds like that lot number."
+      },
+      {
+        "label": "Hold and remeasure",
+        "result": "Remeasurement found defects. The yelling came yesterday. The praise is pending."
+      }
+    ]
+  },
+  "sic-cost": {
+    "title": "The price of one wafer",
+    "text": "You heard a \"tick\" while moving a SiC wafer. That one wafer is a family vacation.",
+    "choices": [
+      {
+        "label": "Report it immediately",
+        "result": "It was debris on the chuck. You saved the next twenty-four."
+      },
+      {
+        "label": "Act like it was already cracked",
+        "result": "There's a camera. It's a cleanroom, so the picture is spotless."
+      }
+    ]
+  },
+  "night-call": {
+    "title": "The 3 a.m. call",
+    "text": "\"The tool is down.\" Four words, better than any alarm clock.",
+    "choices": [
+      {
+        "label": "Go in",
+        "result": "Fixed in an hour. The sun is up. Time for work. You're already there."
+      },
+      {
+        "label": "Guide them by phone",
+        "result": "\"Try resetting it.\" It worked. Even here, you turn it off and on again."
+      }
+    ]
+  },
+  "pm-day": {
+    "title": "Maintenance day",
+    "text": "Planned for six hours. The technician opened the lid and said \"Hmm.\" It was a long hmm.",
+    "choices": [
+      {
+        "label": "Replace everything properly",
+        "result": "It took 14 hours. The tool didn't stop once for two months."
+      },
+      {
+        "label": "Fix the urgent bits and run",
+        "result": "Production applauded. Three days later you opened the same lid."
+      }
+    ]
+  },
+  "8d-report": {
+    "title": "The 8D report",
+    "text": "A customer found a defect. Eight steps to the root cause. Ask \"why\" five times and it's always budget.",
+    "choices": [
+      {
+        "label": "Write the real cause",
+        "result": "For once, the customer had no follow-up questions. The highest praise."
+      },
+      {
+        "label": "Write \"retrain operators\"",
+        "result": "Sixth training this year. The operators teach it better than you do."
+      }
+    ]
+  },
+  "shift": {
+    "title": "The shift schedule",
+    "text": "\"Could you take my night shift, just this week?\" Last week was also just this week.",
+    "choices": [
+      {
+        "label": "Swap",
+        "result": "Night pay came in. The concept of day and night went out."
+      },
+      {
+        "label": "Say you can't this time",
+        "result": "For the first time in ages, you ate dinner at dinnertime."
+      }
+    ]
+  },
+  "high-temp": {
+    "title": "Working at 1,700°C",
+    "text": "The furnace is drifting by three degrees. Out of 1,700. \"Is that a lot?\" people ask.",
+    "choices": [
+      {
+        "label": "Stop and inspect",
+        "result": "The thermocouple was dying. Three degrees was a lot."
+      },
+      {
+        "label": "Hide it with an offset",
+        "result": "The number on screen is perfect. Only the furnace knows the real one."
+      }
+    ]
+  },
+  "customer-audit": {
+    "title": "The customer audit",
+    "text": "The auditor points to a yellow line on the floor. \"What's this for?\" It's been there for ten years.",
+    "choices": [
+      {
+        "label": "Admit you don't know, look it up",
+        "result": "It marked an old tool. You removed it. The fab feels bigger."
+      },
+      {
+        "label": "Invent a meaning on the spot",
+        "result": "\"Safety walkway.\" Since the next day, everyone has obeyed it."
+      }
+    ]
+  },
+  "explain-job": {
+    "title": "The family gathering",
+    "text": "\"Chips? You must be rich! So you make phones?\" asks your uncle. You make power chips for EVs.",
+    "choices": [
+      {
+        "label": "Explain from the start",
+        "result": "You got as far as band gaps. Your uncle is asleep."
+      },
+      {
+        "label": "\"Yes, phones\"",
+        "result": "Everyone was happy. Your nieces and nephews lined up for gifts."
+      },
+      {
+        "label": "Change the topic to stocks",
+        "result": "Your uncle knows your company better than you do."
+      }
+    ]
+  }
+}

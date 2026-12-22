@@ -1,0 +1,146 @@
+[
+  {
+    "id": "final-v7",
+    "emoji": "🗂️",
+    "choices": [
+      {
+        "effects": { "mental": -13, "reputation": 10, "performance": 4 },
+        "flag": "v7"
+      },
+      {
+        "effects": { "mental": -4, "reputation": -7, "performance": 10 }
+      }
+    ]
+  },
+  {
+    "id": "feeling",
+    "emoji": "✨",
+    "choices": [
+      {
+        "effects": { "mental": -12, "reputation": 11, "performance": 5 },
+        "flag": "v7"
+      },
+      {
+        "effects": { "mental": -4, "reputation": 2, "performance": 11 },
+        "flag": "system"
+      }
+    ]
+  },
+  {
+    "id": "reference",
+    "emoji": "📌",
+    "choices": [
+      {
+        "effects": { "mental": -8, "reputation": 4, "performance": 13 }
+      },
+      {
+        "effects": { "mental": 3, "reputation": 7, "performance": -21 }
+      }
+    ]
+  },
+  {
+    "id": "system",
+    "emoji": "🧩",
+    "choices": [
+      {
+        "effects": { "mental": -13, "reputation": 3, "performance": 17 },
+        "flag": "system"
+      },
+      {
+        "effects": { "mental": 6, "reputation": 2, "performance": -14 }
+      }
+    ]
+  },
+  {
+    "id": "impl-gap",
+    "emoji": "🪞",
+    "choices": [
+      {
+        "effects": { "mental": -8, "reputation": -4, "performance": 11 }
+      },
+      {
+        "effects": { "mental": -7, "reputation": 11, "performance": 8 },
+        "flag": "system"
+      },
+      {
+        "effects": { "mental": 5, "reputation": 3, "performance": -18 }
+      }
+    ]
+  },
+  {
+    "id": "logo-big",
+    "emoji": "🔍",
+    "choices": [
+      {
+        "effects": { "mental": -7, "reputation": 10, "performance": -13 },
+        "flag": "v7"
+      },
+      {
+        "effects": { "mental": -3, "reputation": 4, "performance": 9 }
+      }
+    ]
+  },
+  {
+    "id": "all-opinions",
+    "emoji": "🗣️",
+    "choices": [
+      {
+        "effects": { "mental": -14, "reputation": 12, "performance": -11 },
+        "flag": "v7"
+      },
+      {
+        "effects": { "mental": 2, "reputation": -10, "performance": 11 }
+      }
+    ]
+  },
+  {
+    "id": "sudden-ppt",
+    "emoji": "🖼️",
+    "choices": [
+      {
+        "effects": { "mental": -15, "reputation": 14, "money": 3 },
+        "flag": "v7"
+      },
+      {
+        "effects": { "mental": 3, "reputation": -5, "performance": 5 }
+      }
+    ]
+  },
+  {
+    "id": "font-license",
+    "emoji": "🔤",
+    "choices": [
+      {
+        "effects": { "mental": -11, "reputation": 8, "performance": 10 },
+        "flag": "system"
+      },
+      {
+        "effects": { "mental": 3, "reputation": -14 }
+      }
+    ]
+  },
+  {
+    "id": "trend",
+    "emoji": "🌈",
+    "choices": [
+      {
+        "effects": { "mental": -5, "reputation": 4, "performance": 10 }
+      },
+      {
+        "effects": { "mental": -14, "reputation": 8, "performance": 6 }
+      }
+    ]
+  },
+  {
+    "id": "tablet-die",
+    "emoji": "🖊️",
+    "choices": [
+      {
+        "effects": { "mental": -9, "performance": 3 }
+      },
+      {
+        "effects": { "mental": 7, "performance": 7, "money": -21 }
+      }
+    ]
+  }
+]

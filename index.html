@@ -30,3 +30,9 @@ header:
     <ul class="rows">{% for post in site.posts limit: 6 %}{% include post-row.html post=post %}{% endfor %}</ul>
   </section>
 </div>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":{{ site.title | jsonify }},"url":{{ '/' | absolute_url | jsonify }},"description":{{ page.description | jsonify }},"inLanguage":"ko","hasPart":[
+{"@type":["VideoGame","WebApplication"],"name":"내 직업 맞히고 1년 버티기","url":"https://viassh.github.io/games/job-survival/","inLanguage":["ko","en"],"applicationCategory":"GameApplication","operatingSystem":"Any"},
+{"@type":["VideoGame","WebApplication"],"name":"꼬물꼬물 이불마을","url":"https://viassh.github.io/games/ibulmaeul/","inLanguage":"ko","applicationCategory":"GameApplication","operatingSystem":"Any"}
+]}
+</script>

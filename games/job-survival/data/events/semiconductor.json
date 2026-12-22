@@ -1,0 +1,152 @@
+[
+  {
+    "id": "cleanroom",
+    "emoji": "🥼",
+    "choices": [
+      {
+        "effects": { "mental": 5, "reputation": -4, "performance": -10 }
+      },
+      {
+        "effects": { "mental": -12, "reputation": 3, "performance": 9 }
+      }
+    ]
+  },
+  {
+    "id": "yield-drop",
+    "emoji": "📉",
+    "choices": [
+      {
+        "effects": { "mental": -14, "reputation": 8, "performance": 16 },
+        "flag": "yield"
+      },
+      {
+        "effects": { "mental": 4, "reputation": -12, "performance": -13 },
+        "flag": "skip"
+      }
+    ]
+  },
+  {
+    "id": "lot-hold",
+    "emoji": "✋",
+    "choices": [
+      {
+        "effects": { "mental": 3, "reputation": 8, "performance": -8, "money": 3 },
+        "flag": "skip"
+      },
+      {
+        "effects": { "mental": -9, "reputation": -7, "performance": 12 },
+        "flag": "yield"
+      }
+    ]
+  },
+  {
+    "id": "sic-cost",
+    "emoji": "💎",
+    "choices": [
+      {
+        "effects": { "mental": -9, "reputation": 8, "performance": 3 },
+        "flag": "yield"
+      },
+      {
+        "effects": { "mental": -13, "reputation": -14 },
+        "flag": "skip"
+      }
+    ]
+  },
+  {
+    "id": "night-call",
+    "emoji": "🌃",
+    "choices": [
+      {
+        "effects": { "mental": -15, "reputation": 10, "performance": 11, "money": 7 },
+        "flag": "yield"
+      },
+      {
+        "effects": { "mental": 2, "reputation": -4, "performance": -5 },
+        "flag": "skip"
+      }
+    ]
+  },
+  {
+    "id": "pm-day",
+    "emoji": "🔧",
+    "choices": [
+      {
+        "effects": { "mental": -8, "reputation": -8, "performance": 15 },
+        "flag": "yield"
+      },
+      {
+        "effects": { "mental": -3, "reputation": 8, "performance": -14, "money": 4 },
+        "flag": "skip"
+      }
+    ]
+  },
+  {
+    "id": "8d-report",
+    "emoji": "📑",
+    "choices": [
+      {
+        "effects": { "mental": -13, "reputation": 3, "performance": 15 },
+        "flag": "yield"
+      },
+      {
+        "effects": { "mental": 6, "reputation": -10, "performance": -13 },
+        "flag": "skip"
+      }
+    ]
+  },
+  {
+    "id": "shift",
+    "emoji": "🔁",
+    "choices": [
+      {
+        "effects": { "mental": -15, "reputation": 12, "money": 9 }
+      },
+      {
+        "effects": { "mental": 9, "reputation": -7 }
+      }
+    ]
+  },
+  {
+    "id": "high-temp",
+    "emoji": "🌡️",
+    "choices": [
+      {
+        "effects": { "mental": -7, "reputation": -8, "performance": 14 },
+        "flag": "yield"
+      },
+      {
+        "effects": { "mental": 4, "reputation": 5, "performance": -18 },
+        "flag": "skip"
+      }
+    ]
+  },
+  {
+    "id": "customer-audit",
+    "emoji": "🧐",
+    "choices": [
+      {
+        "effects": { "mental": -7, "reputation": 6, "performance": 8 }
+      },
+      {
+        "effects": { "mental": -5, "reputation": 8, "performance": -6, "money": 3 }
+      }
+    ]
+  },
+  {
+    "id": "explain-job",
+    "emoji": "🥟",
+    "months": [1, 2, 8, 9],
+    "choices": [
+      {
+        "effects": { "mental": -8, "reputation": 3 }
+      },
+      {
+        "effects": { "mental": 8, "money": -11 }
+      },
+      {
+        "effects": { "mental": -5, "money": -4 }
+      }
+    ]
+  }
+]

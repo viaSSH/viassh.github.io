@@ -1,0 +1,156 @@
+{
+  "closing": {
+    "title": "Closing the books",
+    "text": "You're off by one cent. It isn't about money anymore. It's pride.",
+    "choices": [
+      {
+        "label": "Stay until you find it",
+        "result": "Found at dawn. It was rounding. You cried, though not from joy."
+      },
+      {
+        "label": "Call it a \"rounding difference\"",
+        "result": "The world went on. Sometimes you still think about that cent."
+      }
+    ]
+  },
+  "missing-slip": {
+    "title": "A missing receipt",
+    "text": "It's from sales. \"Oh, it's in my pants pocket.\" The pants are at the cleaners.",
+    "choices": [
+      {
+        "label": "Call the cleaners",
+        "result": "The receipt survived. The ink did not. You went to the card company."
+      },
+      {
+        "label": "Request a written explanation",
+        "result": "Reason given: \"laundering.\" An unfortunate choice of word."
+      }
+    ]
+  },
+  "exec-order": {
+    "title": "A special request",
+    "text": "\"It's a small thing.\" The chairman's route, the plants, the type of cake. By morning.",
+    "choices": [
+      {
+        "label": "Do it flawlessly",
+        "result": "\"Great instincts.\" Those instincts now run the summer picnic too."
+      },
+      {
+        "label": "Do what you can",
+        "result": "They changed the cake. The chairman doesn't eat cake."
+      }
+    ]
+  },
+  "pingpong": {
+    "title": "\"That's not our department\"",
+    "text": "Facilities says it's HR. HR says it's Facilities. There are 19 people in CC.",
+    "choices": [
+      {
+        "label": "Just do it yourself",
+        "result": "It took five minutes. It is now yours forever."
+      },
+      {
+        "label": "Pull out the responsibility chart",
+        "result": "It was listed under \"Other.\" Owner: \"Everyone.\""
+      }
+    ]
+  },
+  "hiring": {
+    "title": "\"We need someone yesterday\"",
+    "text": "Entry level, three years' experience, entry pay. \"Aren't there lots of people like that?\"",
+    "choices": [
+      {
+        "label": "Push to fix the terms",
+        "result": "They raised the pay and people applied. It was not a miracle."
+      },
+      {
+        "label": "Post it as is",
+        "result": "One applicant in three months. The cover letter was for another company."
+      }
+    ]
+  },
+  "exit": {
+    "title": "The exit interview",
+    "text": "\"You can be honest with me.\" Two hours have passed. You've been nodding too.",
+    "choices": [
+      {
+        "label": "Report it as told",
+        "result": "Six months later, one thing changed: the coffee machine. Still, one thing."
+      },
+      {
+        "label": "Write \"personal reasons\"",
+        "result": "That's fourteen this year. So many persons with so many reasons."
+      }
+    ]
+  },
+  "excel": {
+    "title": "The spreadsheet froze",
+    "text": "32 sheets, 90,000 formulas. Its creator has retired. The file is called \"budget_home.\"",
+    "choices": [
+      {
+        "label": "Rebuild it",
+        "result": "Opens in three seconds. Everyone misses the old colors."
+      },
+      {
+        "label": "Don't touch it",
+        "result": "It takes six minutes to open. You make coffee. It has its own charm."
+      }
+    ]
+  },
+  "insurance": {
+    "title": "Flooded with questions",
+    "text": "\"How many days off do I have?\" You posted it, emailed it, and built a page. Call number 26.",
+    "choices": [
+      {
+        "label": "Answer kindly",
+        "result": "\"You're always so nice!\" Call number 27 is coming in."
+      },
+      {
+        "label": "Send the link",
+        "result": "They replied: \"OK, but how many is it?\""
+      }
+    ]
+  },
+  "audit-come": {
+    "title": "The auditors are coming",
+    "text": "In three days. They want five years of records. Nobody knows where the storage key is.",
+    "choices": [
+      {
+        "label": "Reconcile everything",
+        "result": "Zero findings. The auditor asked for a copy of your template."
+      },
+      {
+        "label": "Submit what you have",
+        "result": "\"And the rest?\" You laughed. They did not."
+      }
+    ]
+  },
+  "card-abuse": {
+    "title": "A curious expense",
+    "text": "Saturday night, karaoke, $230. Memo: \"business discussion.\" The approver is the VP.",
+    "choices": [
+      {
+        "label": "Reject it by the book",
+        "result": "Two days later it was quietly repaid. Hallway greetings got slightly shorter."
+      },
+      {
+        "label": "Approve it",
+        "result": "Next Saturday, there was more business to discuss."
+      }
+    ]
+  },
+  "tteok": {
+    "title": "Picking the staff gift",
+    "text": "The budget is $25 a head. The brief is \"moved to tears on opening.\"",
+    "choices": [
+      {
+        "label": "Run a survey",
+        "result": "First: cash. Second: cash. Third: money."
+      },
+      {
+        "label": "Go with gift baskets",
+        "result": "A proven classic. Forty of them are on the resale app."
+      }
+    ]
+  }
+}

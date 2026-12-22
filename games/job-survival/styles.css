@@ -1,0 +1,168 @@
+/* 탁상달력 + 사원증. 색은 달력의 빨강/파랑, 나머지는 직업 색(--job) 하나만 쓴다. */
+:root{
+  --bg:#d9e2e7;--paper:#fff;--paper2:#eef3f5;--ink:#18212b;--sub:#4e5c69;--line:#b9c6ce;
+  --red:#cf2e25;--track:#cfd9df;--job:#1f5fbf;--ring:#8b99a4;
+  --head:"Black Han Sans","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;
+  --body:"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;
+  color-scheme:light;
+}
+html[data-theme=dark]{
+  --bg:#141a20;--paper:#222b34;--paper2:#2b3640;--ink:#eef3f6;--sub:#a9b8c4;--line:#3d4a56;
+  --red:#ff7468;--track:#3a4651;--ring:#6d7c88;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;font-synthesis-weight:none}
+html,body{overflow-x:clip}
+.screen{display:flex;flex-direction:column;flex:1}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty;
+  padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#app:focus,dialog:focus,h1:focus,h2:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h1,h2,h3,p{margin:0}
+.site,#app,.about{width:100%;max-width:480px;margin-inline:auto;padding-inline:16px}
+.site{display:flex;justify-content:space-between;align-items:center;height:52px;font-size:15px}
+.site a{text-decoration:none;font-weight:700;padding:10px 0}
+.site nav{display:flex;align-items:center;gap:8px}
+.site nav a{font-weight:500;color:var(--sub)}
+.site button{min-width:44px;height:44px;border:0;background:none;font-size:20px;padding:0}
+.site #lang{font-size:15px;font-weight:700;padding:0 6px}
+body.playing .site{display:none}
+#app{min-height:calc(100svh - 148px);display:flex;flex-direction:column}
+body.playing #app{min-height:calc(100svh - 96px);padding-top:calc(env(safe-area-inset-top) + 10px)}
+.head{font-family:var(--head);font-weight:800;line-height:1.22;letter-spacing:-.01em}
+.loading{font:800 36px/1.2 var(--head);margin-top:40px}
+
+/* 버튼 */
+.btns{display:grid;gap:10px;margin-top:20px}
+.btn{min-height:54px;padding:12px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);font-weight:700;font-size:17px;line-height:1.35;text-align:center}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn.quiet{border-color:transparent;background:none;min-height:46px;font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+.btn:active,.opt:active{transform:translateY(2px)}
+.one{display:grid}
+.btns.again{margin-top:26px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(hover:hover){.btn:hover,.opt:hover{border-color:var(--job)}.btn.main:hover{border-color:var(--ink);opacity:.9}.btn.quiet:hover{border-color:transparent}}
+
+/* 인트로 */
+.intro h1{font-size:clamp(42px,13.4vw,60px);line-height:1.08;margin:10px 0 14px}
+.intro .lead{font-size:18px;line-height:1.6;max-width:22em}
+.crew{display:grid;grid-template-columns:repeat(9,1fr);margin:22px -16px 0;padding:0 6px;border-bottom:3px solid var(--ink)}
+.crew svg{width:150%;height:auto;margin-left:-25%;display:block}
+.friend{background:var(--paper);border-radius:12px;padding:12px 14px;margin:4px 0 12px;font-size:15.5px;line-height:1.5}
+.dex-line{margin-top:14px;color:var(--sub);font-size:15px;text-align:center}
+
+/* 퀴즈 */
+.bar{display:flex;gap:5px;margin:8px 0 26px}
+.bar i{flex:1;height:6px;border-radius:3px;background:var(--track)}
+.bar i.on{background:var(--ink)}
+.quiz h2{font-size:30px;min-height:2.44em;display:flex;align-items:flex-end;margin-bottom:20px}
+.opt{display:block;width:100%;min-height:60px;margin-bottom:10px;padding:14px 18px;text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--paper);font-size:17px;font-weight:600;line-height:1.4}
+.opt.picked{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.enter{animation:enter .32s cubic-bezier(.2,.8,.3,1)}
+@keyframes enter{from{opacity:0;transform:translateX(26px)}}
+
+/* 사원증 */
+.badge{position:relative;background:var(--paper);border-radius:20px;padding:0 20px 24px;text-align:center;overflow:hidden;margin-top:22px;animation:drop .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-40px) rotate(-3deg)}}
+.badge .slot{height:44px;margin:0 -20px;background:var(--job);display:grid;place-items:center}
+.badge .slot::after{content:"";width:64px;height:12px;border-radius:6px;background:var(--bg)}
+.badge .face{width:168px;height:168px;margin:20px auto 14px;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--job) 22%,var(--paper2))}
+.badge .face svg{display:block;width:100%}
+.badge .ask{color:var(--sub);font-size:16px}
+.badge h2{font-size:34px;margin:2px 0 10px}
+.badge .face.small{width:112px;height:112px;margin:18px auto 12px}
+.badge .date{margin-top:18px}
+.badge .fortune{font-size:27px;line-height:1.35;margin:8px 0 0;text-wrap:balance}
+.badge .second{margin-top:12px;font-size:15px;color:var(--sub)}
+
+/* 생존기 */
+.top{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700;min-height:32px}
+.tools{display:flex;gap:4px;font-weight:500}
+.top button{border:0;background:none;color:var(--sub);font-size:15px;min-height:44px;margin:-6px -8px -6px 0;padding:0 8px}
+.year{display:flex;gap:3px;margin:4px 0 10px}
+.year i{flex:1;height:4px;border-radius:2px;background:var(--track)}
+.year i.on{background:var(--job)}
+html[data-theme=dark] .year i.on{background:color-mix(in srgb,var(--job) 60%,#fff)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.stat{position:relative;font-size:14px;font-weight:600;line-height:1.3}
+.stat div{display:flex;justify-content:space-between}
+.stat b{font-variant-numeric:tabular-nums}
+.stat .track{display:block;height:9px;border-radius:5px;background:var(--track);margin-top:4px;overflow:hidden}
+.stat .track i{display:block;height:100%;border-radius:5px;background:var(--ink);transition:width .55s cubic-bezier(.2,.8,.3,1)}
+.stat.low,.stat.low b{color:var(--red)}.stat.low .track i{background:var(--red)}
+.stat.hint::before{content:"";position:absolute;left:50%;top:-7px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--ink)}
+.stat.hint.big::before{width:10px;height:10px;margin-left:-5px;top:-10px}
+.delta{position:absolute;left:0;right:0;top:100%;text-align:center;font-size:15px;font-weight:800;animation:pop .5s cubic-bezier(.2,1.4,.4,1);font-variant-numeric:tabular-nums}
+.delta.minus{color:var(--red)}
+@keyframes pop{from{opacity:0;transform:translateY(-10px) scale(.7)}}
+.stage{position:relative;flex:1 1 auto;min-height:272px;display:flex}
+.cal{position:relative;flex:1;background:var(--paper);border-radius:6px 6px 18px 18px;padding:0 20px 18px;display:flex;flex-direction:column;touch-action:pan-y;user-select:none;-webkit-user-select:none;will-change:transform;box-shadow:0 5px 0 -1px var(--paper2),0 6px 0 var(--line)}
+.cal.in{animation:flip .34s cubic-bezier(.2,.8,.3,1)}
+@keyframes flip{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.cal.out{position:absolute;inset:0;z-index:2;pointer-events:none;transition:transform .38s ease-in,opacity .38s ease-in}
+.cal header{display:flex;align-items:center;justify-content:space-between;margin:0 -20px;padding:8px 20px 4px;background:var(--job);color:#fff;border-radius:6px 6px 0 0;position:relative}
+.cal header::before,.cal header::after{content:"";position:absolute;top:-9px;width:9px;height:20px;border-radius:5px;background:var(--ring)}
+.cal header::before{left:26%}.cal header::after{right:26%}
+.cal .mon{font:800 36px/1.2 var(--head)}
+.cal .emo{font-size:34px;line-height:1.2}
+.cal h2{font-size:25px;margin:16px 0 8px}
+.cal .txt{font-size:17.5px;line-height:1.6}
+.cal .picked-line{margin-top:16px;color:var(--sub);font-size:15.5px;font-weight:600}
+.cal .res{font-size:21px;font-weight:700;line-height:1.5;margin-top:8px}
+.cal .me{flex:1 1 0;min-height:0;max-height:96px;margin:auto -6px -18px 0;overflow:hidden;display:flex;justify-content:flex-end}
+.cal .me svg{width:100px;height:100px}
+.cal .swipe{position:absolute;top:70px;max-width:70%;padding:6px 12px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;opacity:0;z-index:1}
+.cal .swipe.l{right:14px}.cal .swipe.r{left:14px}
+.choices{display:grid;gap:9px;margin-top:18px;align-content:start;min-height:176px}
+.choices.n2{min-height:122px}
+.choices .opt{margin:0;min-height:52px;padding:11px 16px;font-size:16.5px;border-color:var(--ink)}
+.choices .next{min-height:54px}
+.tip{color:var(--sub);font-size:14.5px;text-align:center}
+
+/* 결과 */
+.end .shot{display:block;width:100%;max-width:360px;height:auto;aspect-ratio:4/5;margin:14px auto 0;border-radius:16px;background:var(--paper2);animation:drop .5s cubic-bezier(.2,1.2,.4,1)}
+.end .new{margin:16px 0 0;text-align:center;font-weight:700;font-size:17px}
+.note{margin-top:22px;padding-top:18px;border-top:2px solid var(--line)}
+.note h3{font-size:16px;margin-bottom:4px}
+.note .big{font:800 40px/1.2 var(--head)}
+.note .grid{white-space:pre;font-size:24px;line-height:1.35;letter-spacing:2px;margin:6px 0}
+.note .sub{color:var(--sub);font-size:15px}
+.meter{height:10px;border-radius:5px;background:var(--track);overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:var(--ink)}
+
+/* 창 */
+dialog{width:min(480px,100%);max-width:100%;max-height:88svh;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);padding:0 16px calc(env(safe-area-inset-bottom) + 96px);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(10,16,22,.6)}
+@media(min-width:600px){dialog{margin:auto;border-radius:20px;padding-bottom:24px}}
+.dhead{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:14px 0 10px;z-index:1}
+.dhead h2{font-size:25px}
+.dhead button{border:0;background:none;min-height:44px;padding:0 6px;font-weight:700}
+.jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.jobs button{border:2px solid var(--line);border-radius:14px;background:var(--paper);padding:0 2px 10px;overflow:hidden;font-weight:700;font-size:15px;line-height:1.35}
+.jobs .face{display:block;background:color-mix(in srgb,var(--job) 22%,var(--paper2));margin:0 -2px 8px}
+.jobs svg{display:block;width:78%;margin:auto}
+.jobs small{display:block;font-size:13px;font-weight:500;color:var(--sub)}
+.dex{list-style:none;margin:0;padding:0}
+.dex li{padding:12px 0;border-top:1px solid var(--line)}
+.dex b{display:block;font-size:17px}
+.dex span{color:var(--sub);font-size:15px;line-height:1.5;display:block}
+.dex .lock b{color:var(--sub);font-weight:600}
+.dex-h{font-size:16px;margin:22px 0 8px}
+
+.about{margin-top:56px;color:var(--sub);font-size:15.5px}
+.about h2{color:var(--ink);font-size:18px;margin:26px 0 8px}
+.about p+p{margin-top:12px}
+.more{list-style:none;padding:0;margin:0}
+.more li{padding:10px 0;border-top:1px solid var(--line)}
+.more a{font-weight:700;color:var(--ink)}
+.more span{display:block}
+body.playing .about{display:none}
+.err{margin-top:40px}
+@media(max-height:700px){.stage{min-height:236px}.cal h2{margin-top:12px;font-size:23px}.cal .txt{font-size:16.5px;line-height:1.5}.stats{margin-bottom:20px}.choices{margin-top:14px;min-height:168px}}
+@media(max-width:350px){.stat{font-size:13px}.stats{gap:7px}.cal{padding-inline:16px}.cal header{margin-inline:-16px;padding-inline:16px}.badge h2{font-size:29px}.quiz h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html[lang=en] .intro h1{font-size:clamp(34px,11.4vw,54px)}
+@media(max-height:600px){.stage{min-height:0}.cal .mon{font-size:27px}.cal .emo{font-size:26px}.cal h2{font-size:21px;margin-top:10px}.cal .txt{font-size:16px}.stats{margin-bottom:18px}.choices{margin-top:12px;gap:7px}.choices .opt{min-height:46px;padding:8px 14px;font-size:16px}}

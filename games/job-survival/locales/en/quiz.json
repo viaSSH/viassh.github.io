@@ -1,0 +1,56 @@
+[
+  {
+    "question": "What do you check first at work?",
+    "options": [
+      "The dashboard, to see what blew up overnight",
+      "99+ unread messages",
+      "Whether yesterday's file still exists",
+      "The calendar, to see who I'm meeting"
+    ]
+  },
+  {
+    "question": "Which sentence chills your spine?",
+    "options": [
+      "\"It looks weird on my phone\"",
+      "\"Uh, that thing just stopped\"",
+      "\"Why don't the numbers match?\"",
+      "\"I think the first one was better\""
+    ]
+  },
+  {
+    "question": "Where does most of your energy go?",
+    "options": [
+      "Convincing people",
+      "Finding out why it doesn't work",
+      "Making something from nothing",
+      "Catching what's missing and squaring it up"
+    ]
+  },
+  {
+    "question": "Your phone buzzes after work. Who is it?",
+    "options": [
+      "Not a person. A machine",
+      "A customer or a client",
+      "The team chat: \"by tomorrow morning?\"",
+      "It doesn't, except at month-end"
+    ]
+  },
+  {
+    "question": "What do you wear to work?",
+    "options": [
+      "Everything covered but my eyes",
+      "A hoodie and two monitors",
+      "Something safe for surprise visitors",
+      "Pajamas are workwear"
+    ]
+  },
+  {
+    "question": "When does it feel like a good day?",
+    "options": [
+      "When nothing happened",
+      "When the graph turned upward",
+      "When the screen came out just as I pictured",
+      "When the payment landed"
+    ]
+  }
+]

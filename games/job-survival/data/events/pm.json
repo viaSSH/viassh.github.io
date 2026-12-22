@@ -1,0 +1,147 @@
+[
+  {
+    "id": "why-not",
+    "emoji": "❓",
+    "choices": [
+      {
+        "effects": { "mental": -7, "reputation": 8, "performance": 8 },
+        "flag": "saidno"
+      },
+      {
+        "effects": { "mental": -14, "reputation": 6, "performance": -5, "money": 3 },
+        "flag": "creep"
+      }
+    ]
+  },
+  {
+    "id": "req-change",
+    "emoji": "🔄",
+    "choices": [
+      {
+        "effects": { "mental": -8, "reputation": -7, "performance": 12 },
+        "flag": "saidno"
+      },
+      {
+        "effects": { "mental": -13, "reputation": 7, "performance": -11 },
+        "flag": "creep"
+      }
+    ]
+  },
+  {
+    "id": "creep",
+    "emoji": "🪴",
+    "choices": [
+      {
+        "effects": { "mental": -14, "reputation": 8, "performance": -10 },
+        "flag": "creep"
+      },
+      {
+        "effects": { "mental": -5, "reputation": -10, "performance": 14 },
+        "flag": "saidno"
+      }
+    ]
+  },
+  {
+    "id": "stakeholders",
+    "emoji": "🪢",
+    "choices": [
+      {
+        "effects": { "mental": -14, "reputation": 14, "performance": 6 }
+      },
+      {
+        "effects": { "mental": 3, "reputation": -16, "performance": 11 },
+        "flag": "saidno"
+      }
+    ]
+  },
+  {
+    "id": "delay",
+    "emoji": "📅",
+    "choices": [
+      {
+        "effects": { "mental": -6, "reputation": -8, "performance": 8 }
+      },
+      {
+        "effects": { "mental": -12, "reputation": -11, "performance": 11 }
+      },
+      {
+        "effects": { "mental": -5, "reputation": 5, "performance": 6 }
+      }
+    ]
+  },
+  {
+    "id": "data-says",
+    "emoji": "🔍",
+    "choices": [
+      {
+        "effects": { "mental": -7, "reputation": -8, "performance": 14 }
+      },
+      {
+        "effects": { "mental": 2, "reputation": 8, "performance": -14 }
+      }
+    ]
+  },
+  {
+    "id": "meeting-day",
+    "emoji": "🗓️",
+    "choices": [
+      {
+        "effects": { "mental": -14, "reputation": 9, "performance": 2 }
+      },
+      {
+        "effects": { "mental": 8, "reputation": -8, "performance": 8 },
+        "flag": "saidno"
+      }
+    ]
+  },
+  {
+    "id": "dev-designer",
+    "emoji": "🥊",
+    "choices": [
+      {
+        "effects": { "mental": -8, "reputation": 11, "performance": 7 }
+      },
+      {
+        "effects": { "mental": 2, "reputation": -14, "performance": 3 }
+      }
+    ]
+  },
+  {
+    "id": "user-interview",
+    "emoji": "🎙️",
+    "choices": [
+      {
+        "effects": { "mental": -6, "reputation": 3, "performance": 14, "money": -4 }
+      },
+      {
+        "effects": { "mental": 4, "reputation": 10, "performance": -16 }
+      }
+    ]
+  },
+  {
+    "id": "release-day",
+    "emoji": "🎉",
+    "choices": [
+      {
+        "effects": { "mental": -10, "reputation": 8, "performance": 6 }
+      },
+      {
+        "effects": { "mental": 11, "reputation": 8, "performance": -6, "money": -11 }
+      }
+    ]
+  },
+  {
+    "id": "roadmap",
+    "emoji": "🗺️",
+    "choices": [
+      {
+        "effects": { "mental": 2, "reputation": -8, "performance": 9 },
+        "flag": "saidno"
+      },
+      {
+        "effects": { "mental": -3, "reputation": 12, "performance": -8, "money": 4 },
+        "flag": "creep"
+      }
+    ]
+  }
+]

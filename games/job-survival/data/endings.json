@@ -1,0 +1,51 @@
+[
+  {
+    "id": "dead-mental",
+    "when": { "alive": false, "zero": "mental" }
+  },
+  {
+    "id": "dead-reputation",
+    "when": { "alive": false, "zero": "reputation" }
+  },
+  {
+    "id": "dead-performance",
+    "when": { "alive": false, "zero": "performance" }
+  },
+  {
+    "id": "dead-money",
+    "when": { "alive": false, "zero": "money" }
+  },
+  {
+    "id": "ace",
+    "when": {
+      "alive": true,
+      "min": { "mental": 52, "reputation": 52, "performance": 52, "money": 52 }
+    }
+  },
+  {
+    "id": "hermit",
+    "when": {
+      "alive": true,
+      "min": { "money": 62 },
+      "max": { "reputation": 50 }
+    }
+  },
+  {
+    "id": "husk",
+    "when": {
+      "alive": true,
+      "max": { "mental": 22 }
+    }
+  },
+  {
+    "id": "unicorn",
+    "when": {
+      "alive": true,
+      "min": { "performance": 72 }
+    }
+  },
+  {
+    "id": "plain",
+    "when": { "alive": true }
+  }
+]

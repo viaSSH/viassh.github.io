@@ -1,0 +1,160 @@
+{
+  "final-v7": {
+    "title": "final_FINAL_v7",
+    "text": "Feedback is in. \"I think v3 was the best.\" You deleted v3 yesterday.",
+    "choices": [
+      {
+        "label": "Recreate it from memory",
+        "result": "\"Yes, this is it!\" It's v7 in a different color."
+      },
+      {
+        "label": "Explain why v7 is better",
+        "result": "You convinced them. The result is v8, a blend of v7 and v3."
+      }
+    ]
+  },
+  "feeling": {
+    "title": "\"Make it pop\"",
+    "text": "That's the entire brief. It's due today. If you ask, they say \"you know what I mean.\"",
+    "choices": [
+      {
+        "label": "Bring three options",
+        "result": "\"Love all three. Can you combine them?\""
+      },
+      {
+        "label": "Get them to define \"pop\"",
+        "result": "After 40 minutes, you established that it means \"blue.\""
+      }
+    ]
+  },
+  "reference": {
+    "title": "The reference",
+    "text": "\"Exactly like this, but different.\" The link is the biggest company on Earth.",
+    "choices": [
+      {
+        "label": "Learn the structure, draw your own",
+        "result": "Now it's ours. \"This looks different from the link, though?\""
+      },
+      {
+        "label": "Make it nearly identical",
+        "result": "Approved quickly. The comments were quick too: \"Seen this somewhere.\""
+      }
+    ]
+  },
+  "system": {
+    "title": "41 kinds of buttons",
+    "text": "You audited the product. There are 41 button styles. Nine are blue.",
+    "choices": [
+      {
+        "label": "Build a design system",
+        "result": "Down to four buttons. The next week, someone made a fifth."
+      },
+      {
+        "label": "Make the 42nd",
+        "result": "This one really is pretty. That's how they all started."
+      }
+    ]
+  },
+  "impl-gap": {
+    "title": "The built version",
+    "text": "You open what engineering shipped. It resembles your design the way a distant cousin would.",
+    "choices": [
+      {
+        "label": "Mark up every difference",
+        "result": "There were 63. The developer came over. With a chair."
+      },
+      {
+        "label": "Sit together and fix it",
+        "result": "Matched in two hours. The developer has started talking about whitespace."
+      },
+      {
+        "label": "You saw nothing",
+        "result": "For the portfolio, you'll use the mockup."
+      }
+    ]
+  },
+  "logo-big": {
+    "title": "Make the logo bigger",
+    "text": "\"The logo feels weak.\" The logo is a third of the screen.",
+    "choices": [
+      {
+        "label": "Make it bigger",
+        "result": "You can see it from far away. You can only see it."
+      },
+      {
+        "label": "Add space around it instead",
+        "result": "\"Bigger! Perfect.\" It's the same size."
+      }
+    ]
+  },
+  "all-opinions": {
+    "title": "The company-wide vote",
+    "text": "You put a banner to a vote. Accounting sent a paper on color theory.",
+    "choices": [
+      {
+        "label": "Use everyone's feedback",
+        "result": "Every opinion is in there. The banner is full."
+      },
+      {
+        "label": "Treat it as advisory",
+        "result": "Clicks doubled. The author of the paper no longer says hi."
+      }
+    ]
+  },
+  "sudden-ppt": {
+    "title": "\"Can you pretty up my slides?\"",
+    "text": "The CEO presents tomorrow. \"It'll be quick, right?\" There are 82 slides.",
+    "choices": [
+      {
+        "label": "Polish them all night",
+        "result": "The talk was canceled. They heard the slides were great."
+      },
+      {
+        "label": "Send a template",
+        "result": "All 82 came back in the default font. You closed your eyes."
+      }
+    ]
+  },
+  "font-license": {
+    "title": "A letter about a font",
+    "text": "It's certified mail. A font on a flyer from three years ago wasn't free.",
+    "choices": [
+      {
+        "label": "Audit every font",
+        "result": "You found twelve more. Legal bought you coffee for the first time ever."
+      },
+      {
+        "label": "Blame your predecessor",
+        "result": "The file lists its author. It's you."
+      }
+    ]
+  },
+  "trend": {
+    "title": "This year's trend",
+    "text": "Last year: flat. This year: glossy again. \"We should be trendy too,\" says an exec.",
+    "choices": [
+      {
+        "label": "Try it on one screen",
+        "result": "People liked it. By the time you roll it out, it'll be over."
+      },
+      {
+        "label": "Redo everything",
+        "result": "Support is flooded. \"The buttons are melting.\""
+      }
+    ]
+  },
+  "tablet-die": {
+    "title": "I hadn't saved",
+    "text": "The app froze. The wheel is spinning. Your last save was before lunch.",
+    "choices": [
+      {
+        "label": "Wait and pray",
+        "result": "It came back after 17 minutes. You now save every five seconds."
+      },
+      {
+        "label": "Force quit, buy a new machine",
+        "result": "It's fast. The installments come around fast too."
+      }
+    ]
+  }
+}

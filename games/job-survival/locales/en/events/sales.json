@@ -1,0 +1,164 @@
+{
+  "quarter-end": {
+    "title": "Three days to quarter-end",
+    "text": "You're 8% short with three days left. Your contact is on vacation.",
+    "choices": [
+      {
+        "label": "Discount until it closes",
+        "result": "You hit the number. The discount is now the regular price."
+      },
+      {
+        "label": "Push it to next quarter",
+        "result": "It was honest. So was the red cell in the spreadsheet."
+      },
+      {
+        "label": "Call every single client",
+        "result": "Number 42 said yes. Your voice left at number 30."
+      }
+    ]
+  },
+  "gapjil": {
+    "title": "Saturday morning call",
+    "text": "\"Come on, are there weekends between us?\" says the client. You're unsure what is between you.",
+    "choices": [
+      {
+        "label": "Handle it right away",
+        "result": "\"Knew I could count on you, Dave.\" You are not Dave."
+      },
+      {
+        "label": "Promise it for Monday",
+        "result": "You called on Monday. They'd forgotten about it."
+      }
+    ]
+  },
+  "crazy-discount": {
+    "title": "\"Half price, right?\"",
+    "text": "The other vendor offered half, they say. The other vendor doesn't make this product.",
+    "choices": [
+      {
+        "label": "Match it",
+        "result": "You signed. Finance made a chart of how much you lose per unit."
+      },
+      {
+        "label": "Explain the price",
+        "result": "They nodded and took 5% off. You suspect 5% was always the goal."
+      },
+      {
+        "label": "Get up to leave",
+        "result": "They stopped you at the elevator, like in a movie. Good thing they did."
+      }
+    ]
+  },
+  "delivery": {
+    "title": "\"By next week, right?\"",
+    "text": "The factory says six weeks. The client says one. You say, \"Let me check on that.\"",
+    "choices": [
+      {
+        "label": "Promise it",
+        "result": "The plant manager called. He was very polite. That was the scary part."
+      },
+      {
+        "label": "Offer partial delivery",
+        "result": "They only needed ten units urgently. Glad you asked."
+      }
+    ]
+  },
+  "golf": {
+    "title": "Weekend golf",
+    "text": "Up at 4 a.m. The ball goes into the woods. The conversation goes to college admissions.",
+    "choices": [
+      {
+        "label": "Go",
+        "result": "Eighteen holes, one sentence of business: \"Let's go ahead with it.\" An expensive sentence."
+      },
+      {
+        "label": "Suggest lunch instead",
+        "result": "You bonded over tacos. Tacos beat trees."
+      }
+    ]
+  },
+  "cancel": {
+    "title": "Moments before signing",
+    "text": "Eight months of work. The email subject is \"An update on our review.\" You can feel it.",
+    "choices": [
+      {
+        "label": "Go there in person",
+        "result": "Two hours in the lobby. You saved half the deal."
+      },
+      {
+        "label": "Let them go gracefully",
+        "result": "They said they'd be in touch in a year. You put it in the calendar."
+      }
+    ]
+  },
+  "crm": {
+    "title": "Updating the CRM",
+    "text": "Three months are blank. The director is looking tomorrow. Your memory starts yesterday.",
+    "choices": [
+      {
+        "label": "Reconstruct it overnight",
+        "result": "You did it with call logs and parking receipts, like a detective."
+      },
+      {
+        "label": "Write \"positive conversation\" x90",
+        "result": "\"If it's all so positive,\" asked the director, \"where's the revenue?\""
+      }
+    ]
+  },
+  "rival-bid": {
+    "title": "Competitive bid",
+    "text": "A 200-page proposal, a 15-minute pitch, and one question: \"So how much is it?\"",
+    "choices": [
+      {
+        "label": "Compete on quality",
+        "result": "You won. One judge remembered one of the 200 pages."
+      },
+      {
+        "label": "Bid the lowest price",
+        "result": "You won. The losers congratulated you. Sincerely."
+      }
+    ]
+  },
+  "tech-ask": {
+    "title": "\"It does that, right?\"",
+    "text": "The client asks about a feature. It doesn't exist. Your lead engineer turns to look at you.",
+    "choices": [
+      {
+        "label": "\"It's on the roadmap\"",
+        "result": "That evening, a roadmap was born. Engineering now avoids you."
+      },
+      {
+        "label": "Say no, offer an alternative",
+        "result": "\"I appreciate the honesty.\" The engineer bought you a coffee."
+      }
+    ]
+  },
+  "bonus": {
+    "title": "Commission day",
+    "text": "It's less than you calculated. The formula changed last month. It was on page 14 of the intranet.",
+    "choices": [
+      {
+        "label": "Dispute it",
+        "result": "You brought a spreadsheet. Theirs was wrong. The apology arrived as a cell comment."
+      },
+      {
+        "label": "Let it go",
+        "result": "It's not a big deal. It won't be a big deal next quarter either."
+      }
+    ]
+  },
+  "dropped-client": {
+    "title": "A new contact",
+    "text": "Your contact of three years has left. The new one asks, \"Why do we work with you?\"",
+    "choices": [
+      {
+        "label": "Pitch from the beginning",
+        "result": "While rewriting the deck, you found out why, too."
+      },
+      {
+        "label": "Follow the old contact",
+        "result": "They bought from you at the new place as well. It really is a people business."
+      }
+    ]
+  }
+}

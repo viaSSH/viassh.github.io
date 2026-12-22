@@ -1,0 +1,47 @@
+{
+  "dead-mental": {
+    "title": "Burned out, logged off",
+    "line": "You turned off Monday's alarm and never set it again. Last seen near a beach.",
+    "hint": "Run out of sanity…"
+  },
+  "dead-reputation": {
+    "title": "The quiet one in the group chat",
+    "line": "There was another chat without you. Your farewell party was announced there.",
+    "hint": "Run out of reputation…"
+  },
+  "dead-performance": {
+    "title": "White space on the org chart",
+    "line": "The new org chart is out. You zoomed in. You're still not on it.",
+    "hint": "Run out of results…"
+  },
+  "dead-money": {
+    "title": "Where the paycheck passed through",
+    "line": "The card bill arrived a day before payday. Every month. This month was the last.",
+    "hint": "Run out of cash…"
+  },
+  "ace": {
+    "title": "Legendary employee of the year",
+    "line": "You kept all four. You made the newsletter cover. The prize was a tumbler with the company logo.",
+    "hint": "Raise all four stats evenly…"
+  },
+  "hermit": {
+    "title": "The quiet, well-paid hermit",
+    "line": "Nobody knows what you do. Nobody knows what you make. It's best that way.",
+    "hint": "Stay invisible and grow your cash…"
+  },
+  "husk": {
+    "title": "Only the body showed up",
+    "line": "You made it. You left your soul somewhere around July. Lost and found is looking.",
+    "hint": "Survive with almost no sanity…"
+  },
+  "unicorn": {
+    "title": "Unicorn of the job market",
+    "line": "Your numbers are so good that recruiters remember your birthday. Your company forgot.",
+    "hint": "Overwhelm them with results…"
+  },
+  "plain": {
+    "title": "One more year, safely",
+    "line": "Nothing special happened. Only those who know, know how special that is.",
+    "hint": "Make it past December, somehow…"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "roas": {
+    "title": "Ad returns cut in half",
+    "text": "Monday, and the dashboard is red. You did nothing all weekend. Maybe that was the problem.",
+    "choices": [
+      {
+        "label": "Replace all the creative",
+        "result": "The laziest one won. You've decided not to look for meaning."
+      },
+      {
+        "label": "Give it one more day",
+        "result": "One more red day. But also one more day of data."
+      },
+      {
+        "label": "Set range to \"last 90 days\"",
+        "result": "The graph turned green. The one in your heart did not."
+      }
+    ]
+  },
+  "viral-up": {
+    "title": "The lazy post blew up",
+    "text": "You made it in five minutes. 800,000 views. The campaign you slaved over has 312.",
+    "choices": [
+      {
+        "label": "Make a sequel right away",
+        "result": "400,000. Still a hit. \"So, weekly?\" asks the CEO."
+      },
+      {
+        "label": "Present the secret",
+        "result": "You wrote \"authenticity.\" It was the typo."
+      }
+    ]
+  },
+  "backlash": {
+    "title": "The comments look odd",
+    "text": "You used some slang. It doesn't mean what you thought. The replies are arriving at record speed.",
+    "choices": [
+      {
+        "label": "Take it down, apologize",
+        "result": "Eleven people proofread the apology. The fire is out."
+      },
+      {
+        "label": "Ride it out. Attention is attention",
+        "result": "It arrived by phone. To support, to the CEO, to your mom."
+      }
+    ]
+  },
+  "rival": {
+    "title": "A rival's campaign",
+    "text": "A competitor has a massive hit. It's the idea your boss rejected three months ago.",
+    "choices": [
+      {
+        "label": "Resend the rejection email",
+        "result": "The room went quiet. Your next idea was approved immediately."
+      },
+      {
+        "label": "Do something similar",
+        "result": "\"Oh, they're doing it too.\" It was not a compliment."
+      }
+    ]
+  },
+  "algorithm": {
+    "title": "The algorithm changed",
+    "text": "Reach fell by 90% overnight. There was no announcement. There never is.",
+    "choices": [
+      {
+        "label": "Experiment from scratch",
+        "result": "The answer: short, with big captions. Valid until next month."
+      },
+      {
+        "label": "Fill the gap with ad spend",
+        "result": "The numbers came back. The budget won't."
+      }
+    ]
+  },
+  "budget-cut": {
+    "title": "Budget cut by 40%",
+    "text": "\"Marketing is about ideas, right?\" The target is unchanged. If only ideas accepted payment.",
+    "choices": [
+      {
+        "label": "Ask to cut the target too",
+        "result": "You argued with data. The target fell 20%. Their mood fell 40%."
+      },
+      {
+        "label": "Make it work with ideas",
+        "result": "It actually worked. Next year they'll cut 60%."
+      }
+    ]
+  },
+  "influencer": {
+    "title": "Sponsored content",
+    "text": "A celebrity filmed your product. A competitor's product is right behind it.",
+    "choices": [
+      {
+        "label": "Ask for a reshoot",
+        "result": "They reshot it. This time they held yours upside down."
+      },
+      {
+        "label": "Post it as is",
+        "result": "Every comment asked, \"What's that in the back?\" The competitor's sales rose."
+      }
+    ]
+  },
+  "copy-war": {
+    "title": "One line of copy",
+    "text": "Eight people. Two hours. Five words. You are now debating \"the.\"",
+    "choices": [
+      {
+        "label": "Suggest an A/B test",
+        "result": "The difference was 0.1%. The meeting cost more."
+      },
+      {
+        "label": "Go with the VP's version",
+        "result": "\"Together, Tomorrow.\" A tomorrow nobody clicked on."
+      }
+    ]
+  },
+  "trend-meme": {
+    "title": "A new meme",
+    "text": "The intern brought you a meme. They explained it. It isn't funny. That's how you know it's good.",
+    "choices": [
+      {
+        "label": "Trust the intern",
+        "result": "It exploded. You still don't know what it means."
+      },
+      {
+        "label": "Edit it yourself first",
+        "result": "You added an explanation. The meme died. So did the light in the intern's eyes."
+      }
+    ]
+  },
+  "report": {
+    "title": "The monthly report",
+    "text": "60 pages. People read one. The number on that page differs in every tool.",
+    "choices": [
+      {
+        "label": "Reconcile the numbers",
+        "result": "They matched at 1 a.m. Every team had its own meaning for \"conversion.\""
+      },
+      {
+        "label": "Use the prettier number",
+        "result": "The pretty number is next month's target."
+      }
+    ]
+  },
+  "event-gift": {
+    "title": "The giveaway",
+    "text": "The winner is your intern's cousin. The draw was truly fair. So fair no one will believe it.",
+    "choices": [
+      {
+        "label": "Publish the drawing process",
+        "result": "A screen recording of a spreadsheet became oddly popular."
+      },
+      {
+        "label": "Quietly draw again",
+        "result": "The cousin has a screenshot."
+      }
+    ]
+  }
+}

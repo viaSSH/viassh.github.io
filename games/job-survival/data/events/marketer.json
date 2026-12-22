@@ -1,0 +1,150 @@
+[
+  {
+    "id": "roas",
+    "emoji": "📉",
+    "choices": [
+      {
+        "effects": { "mental": -12, "reputation": 4, "performance": 13 }
+      },
+      {
+        "effects": { "mental": 4, "reputation": -10, "performance": -8 }
+      },
+      {
+        "effects": { "mental": 5, "reputation": 3, "performance": -18 },
+        "flag": "backlash"
+      }
+    ]
+  },
+  {
+    "id": "viral-up",
+    "emoji": "🔥",
+    "choices": [
+      {
+        "effects": { "mental": -11, "reputation": 8, "performance": 14, "money": 2 },
+        "flag": "viral"
+      },
+      {
+        "effects": { "mental": -4, "reputation": 13, "performance": -5, "money": 3 },
+        "flag": "viral"
+      }
+    ]
+  },
+  {
+    "id": "backlash",
+    "emoji": "🌪️",
+    "choices": [
+      {
+        "effects": { "mental": -10, "reputation": 5, "performance": -8 }
+      },
+      {
+        "effects": { "mental": -13, "reputation": -18, "performance": 9 },
+        "flag": "backlash"
+      }
+    ]
+  },
+  {
+    "id": "rival",
+    "emoji": "🥷",
+    "choices": [
+      {
+        "effects": { "mental": -4, "reputation": -11, "performance": 8 }
+      },
+      {
+        "effects": { "mental": -4, "reputation": 5, "performance": -10 },
+        "flag": "backlash"
+      }
+    ]
+  },
+  {
+    "id": "algorithm",
+    "emoji": "🎲",
+    "choices": [
+      {
+        "effects": { "mental": -12, "reputation": 2, "performance": 14 },
+        "flag": "viral"
+      },
+      {
+        "effects": { "mental": 3, "reputation": 3, "performance": 4, "money": -11 }
+      }
+    ]
+  },
+  {
+    "id": "budget-cut",
+    "emoji": "✂️",
+    "choices": [
+      {
+        "effects": { "mental": -5, "reputation": -11, "performance": 9 }
+      },
+      {
+        "effects": { "mental": -14, "reputation": 11, "performance": 7 },
+        "flag": "viral"
+      }
+    ]
+  },
+  {
+    "id": "influencer",
+    "emoji": "🤳",
+    "choices": [
+      {
+        "effects": { "mental": -9, "reputation": 3, "performance": 9, "money": -4 }
+      },
+      {
+        "effects": { "mental": 4, "reputation": -11, "performance": 4 },
+        "flag": "backlash"
+      }
+    ]
+  },
+  {
+    "id": "copy-war",
+    "emoji": "✍️",
+    "choices": [
+      {
+        "effects": { "mental": -2, "reputation": 5, "performance": 11 }
+      },
+      {
+        "effects": { "mental": 3, "reputation": 10, "performance": -14 }
+      }
+    ]
+  },
+  {
+    "id": "trend-meme",
+    "emoji": "🐸",
+    "choices": [
+      {
+        "effects": { "mental": -5, "reputation": 9, "performance": 11 },
+        "flag": "viral"
+      },
+      {
+        "effects": { "mental": -3, "reputation": -11, "performance": -8 },
+        "flag": "backlash"
+      }
+    ]
+  },
+  {
+    "id": "report",
+    "emoji": "📑",
+    "choices": [
+      {
+        "effects": { "mental": -12, "reputation": 5, "performance": 12 }
+      },
+      {
+        "effects": { "mental": 5, "reputation": 4, "performance": -16 },
+        "flag": "backlash"
+      }
+    ]
+  },
+  {
+    "id": "event-gift",
+    "emoji": "🎁",
+    "choices": [
+      {
+        "effects": { "mental": -7, "reputation": 11, "performance": 2 },
+        "flag": "viral"
+      },
+      {
+        "effects": { "mental": -4, "reputation": -16 },
+        "flag": "backlash"
+      }
+    ]
+  }
+]

@@ -1,0 +1,227 @@
+[
+  {
+    "id": "backend-devops",
+    "color": "#1f5fbf",
+    "avatar": {
+      "hair": "short",
+      "hairColor": "#2b2b33",
+      "top": "hoodie",
+      "topColor": "#39465e",
+      "extras": ["glasses", "headphones"]
+    },
+    "endings": [
+      {
+        "id": "friday",
+        "when": { "alive": false, "zero": "mental", "flag": "friday" }
+      },
+      {
+        "id": "uptime",
+        "when": {
+          "alive": true,
+          "flag": "postmortem",
+          "min": { "performance": 60 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "frontend",
+    "color": "#0b7a75",
+    "avatar": {
+      "hair": "beanie",
+      "hairColor": "#5a3825",
+      "top": "tee",
+      "topColor": "#f2b632",
+      "extras": ["glasses"]
+    },
+    "endings": [
+      {
+        "id": "rewrite",
+        "when": { "alive": false, "zero": "mental", "flag": "rewrite" }
+      },
+      {
+        "id": "pixel",
+        "when": {
+          "alive": true,
+          "flag": "pixel",
+          "min": { "reputation": 60 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "pm",
+    "color": "#7a3fb0",
+    "avatar": {
+      "hair": "bob",
+      "hairColor": "#3a2a24",
+      "top": "shirt",
+      "topColor": "#e9edf3",
+      "extras": ["sticky"]
+    },
+    "endings": [
+      {
+        "id": "creep",
+        "when": { "alive": false, "zero": "mental", "flag": "creep" }
+      },
+      {
+        "id": "no",
+        "when": {
+          "alive": true,
+          "flag": "saidno",
+          "min": { "reputation": 52, "performance": 55 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "designer",
+    "color": "#c22f5d",
+    "avatar": {
+      "hair": "beret",
+      "hairColor": "#23222a",
+      "top": "turtleneck",
+      "topColor": "#23222a",
+      "extras": ["earring"]
+    },
+    "endings": [
+      {
+        "id": "v7",
+        "when": { "alive": false, "zero": "mental", "flag": "v7" }
+      },
+      {
+        "id": "system",
+        "when": {
+          "alive": true,
+          "flag": "system",
+          "min": { "performance": 62 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "marketer",
+    "color": "#c4451c",
+    "avatar": {
+      "hair": "bun",
+      "hairColor": "#7b3f22",
+      "top": "jacket",
+      "topColor": "#f4d35e",
+      "extras": ["phone", "earring"]
+    },
+    "endings": [
+      {
+        "id": "backlash",
+        "when": { "alive": false, "zero": "mental", "flag": "backlash" }
+      },
+      {
+        "id": "viral",
+        "when": {
+          "alive": true,
+          "flag": "viral",
+          "min": { "performance": 65 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "sales",
+    "color": "#17684a",
+    "avatar": {
+      "hair": "comb",
+      "hairColor": "#1f1c1c",
+      "top": "suit",
+      "topColor": "#24334d",
+      "extras": ["headset"]
+    },
+    "endings": [
+      {
+        "id": "discount",
+        "when": { "alive": false, "zero": "mental", "flag": "discount" }
+      },
+      {
+        "id": "walk",
+        "when": {
+          "alive": true,
+          "flag": "walk",
+          "min": { "money": 60 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "office",
+    "color": "#4d5b2a",
+    "avatar": {
+      "hair": "part",
+      "hairColor": "#2e2420",
+      "top": "cardigan",
+      "topColor": "#8b9a5b",
+      "extras": ["lanyard", "pencil"]
+    },
+    "endings": [
+      {
+        "id": "pingpong",
+        "when": { "alive": false, "zero": "mental", "flag": "pingpong" }
+      },
+      {
+        "id": "audit",
+        "when": {
+          "alive": true,
+          "flag": "audit",
+          "min": { "performance": 65 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "semiconductor",
+    "color": "#0f6c94",
+    "avatar": {
+      "hair": "hood",
+      "hairColor": "#eef3f7",
+      "top": "cleansuit",
+      "topColor": "#eef3f7",
+      "extras": ["mask", "wafer"]
+    },
+    "endings": [
+      {
+        "id": "skip",
+        "when": { "alive": false, "zero": "mental", "flag": "skip" }
+      },
+      {
+        "id": "yield",
+        "when": {
+          "alive": true,
+          "flag": "yield",
+          "min": { "performance": 68 }
+        }
+      }
+    ]
+  },
+  {
+    "id": "freelancer",
+    "color": "#8a4b12",
+    "avatar": {
+      "hair": "messy",
+      "hairColor": "#4a3226",
+      "top": "pajama",
+      "topColor": "#7fa8d8",
+      "extras": ["sleepmask", "mug"]
+    },
+    "endings": [
+      {
+        "id": "free",
+        "when": { "alive": false, "zero": "mental", "flag": "free" }
+      },
+      {
+        "id": "contract",
+        "when": {
+          "alive": true,
+          "flag": "contract",
+          "min": { "money": 65 }
+        }
+      }
+    ]
+  }
+]

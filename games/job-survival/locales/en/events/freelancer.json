@@ -1,0 +1,174 @@
+{
+  "unpaid": {
+    "title": "The invoice isn't paid",
+    "text": "Day 47. The client has said \"let me check\" four times.",
+    "choices": [
+      {
+        "label": "Call politely every morning",
+        "result": "Paid on day five. \"Oh, it was never submitted for approval.\""
+      },
+      {
+        "label": "Wait a bit longer",
+        "result": "The relationship is intact. Landlords don't accept relationships."
+      }
+    ]
+  },
+  "revision": {
+    "title": "Revision number 11",
+    "text": "The contract says two. \"This isn't a revision, it's a refinement.\"",
+    "choices": [
+      {
+        "label": "Quote an extra fee",
+        "result": "Suddenly no refinement was needed. Remarkable."
+      },
+      {
+        "label": "Just this once",
+        "result": "\"Just this once\" is also on number 11."
+      }
+    ]
+  },
+  "health-ins": {
+    "title": "The health insurance bill",
+    "text": "You earned slightly more last year, so you pay a lot more now. A thin envelope, yet heavy.",
+    "choices": [
+      {
+        "label": "Look into an appeal",
+        "result": "Five forms, 40 minutes on hold. It went down a little. Worth it."
+      },
+      {
+        "label": "Just pay",
+        "result": "You've decided not to get sick. Though to get your money's worth, you'd have to."
+      }
+    ]
+  },
+  "slow-season": {
+    "title": "Slow season",
+    "text": "Your inbox is silent. Even the spam has slowed. The refresh key is wearing out.",
+    "choices": [
+      {
+        "label": "Rebuild your portfolio",
+        "result": "Client work takes three days. Your own took three weeks. But someone wrote in."
+      },
+      {
+        "label": "Lower your rates",
+        "result": "You're busy again. Busy and broke. A new frontier."
+      },
+      {
+        "label": "Take a real break",
+        "result": "Two days of heaven. On day three the ceiling started getting closer."
+      }
+    ]
+  },
+  "price-talk": {
+    "title": "Negotiating the rate",
+    "text": "\"The budget's small, but the next one will be big.\" It's been next for three years.",
+    "choices": [
+      {
+        "label": "State your full rate",
+        "result": "\"Sure, sounds good.\" It was so fast you wish you'd asked for more."
+      },
+      {
+        "label": "Believe in the next one",
+        "result": "The next one came. Its budget was smaller."
+      }
+    ]
+  },
+  "friend-free": {
+    "title": "A favor for a friend",
+    "text": "\"You're good at this, it'll be quick! I'll buy you dinner.\" You calculate dinner's hourly rate.",
+    "choices": [
+      {
+        "label": "Do it",
+        "result": "It took three days. Dinner is \"soon.\""
+      },
+      {
+        "label": "Send a quote",
+        "result": "They laughed. Then they saw it was a real quote. Then they paid."
+      }
+    ]
+  },
+  "all-nighter": {
+    "title": "Three deadlines",
+    "text": "Three clients, all due the same day. You told each one they were your top priority.",
+    "choices": [
+      {
+        "label": "Finish all of it",
+        "result": "Done. It cost you your lower back and all sense of what day it is."
+      },
+      {
+        "label": "Ask one for more time",
+        "result": "\"Oh, we were running late too.\" You should have asked sooner."
+      }
+    ]
+  },
+  "no-contract": {
+    "title": "\"We'll do the contract later\"",
+    "text": "\"Let's just get started, it's urgent.\" The more urgent the job, the slower the paper.",
+    "choices": [
+      {
+        "label": "Contract first",
+        "result": "You started a day late. Three months on, there was nothing to fight about."
+      },
+      {
+        "label": "Just start",
+        "result": "The direction has changed. The second direction was free, apparently."
+      }
+    ]
+  },
+  "loneliness": {
+    "title": "Words spoken today",
+    "text": "8 p.m. The only thing you've said out loud today is \"No bag, thanks.\"",
+    "choices": [
+      {
+        "label": "Join a coworking space",
+        "result": "There are people. They don't talk to you, but they're there. That's enough."
+      },
+      {
+        "label": "Talk to the plant",
+        "result": "It's thriving. It's the only growth in your company."
+      }
+    ]
+  },
+  "tax-may": {
+    "title": "Time to do your taxes",
+    "text": "You open the receipt box. Last year's you threw these in, trusting this year's you.",
+    "choices": [
+      {
+        "label": "Hire an accountant",
+        "result": "They saved you more than the fee. \"Why didn't you come sooner?\""
+      },
+      {
+        "label": "Do it yourself",
+        "result": "It took four days. You dreamed in tax code."
+      }
+    ]
+  },
+  "job-offer": {
+    "title": "A full-time offer",
+    "text": "\"Why don't you just join us?\" asks a client. The benefits package glitters.",
+    "choices": [
+      {
+        "label": "Stay independent",
+        "result": "You chose freedom. That night you freely worked until eleven."
+      },
+      {
+        "label": "Help two days a week",
+        "result": "Two days' pay for two days' work. Messages arrive all seven."
+      }
+    ]
+  },
+  "client-ghost": {
+    "title": "Gone silent",
+    "text": "You sent the draft. It was marked as read. Two weeks passed. You hope they're alive.",
+    "choices": [
+      {
+        "label": "Request a partial payment",
+        "result": "They replied within five minutes. They're alive."
+      },
+      {
+        "label": "Take another job",
+        "result": "They wrote when you were deep in the new one. \"Tomorrow works, right?\""
+      }
+    ]
+  }
+}

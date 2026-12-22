@@ -1,0 +1,149 @@
+[
+  {
+    "id": "friday-deploy",
+    "emoji": "🚀",
+    "choices": [
+      {
+        "effects": { "mental": -15, "reputation": 11, "performance": 7 },
+        "flag": "friday"
+      },
+      {
+        "effects": { "mental": 10, "reputation": -11, "performance": -3 }
+      },
+      {
+        "effects": { "mental": -6, "reputation": 5, "performance": 9 }
+      }
+    ]
+  },
+  {
+    "id": "oncall",
+    "emoji": "📟",
+    "choices": [
+      {
+        "effects": { "mental": -13, "reputation": 6, "performance": 9, "money": 2 }
+      },
+      {
+        "effects": { "mental": 5, "reputation": -10, "performance": -6 }
+      },
+      {
+        "effects": { "mental": 9, "reputation": -4, "performance": -16 },
+        "flag": "friday"
+      }
+    ]
+  },
+  {
+    "id": "postmortem",
+    "emoji": "📝",
+    "choices": [
+      {
+        "effects": { "mental": -9, "reputation": 9, "performance": 10 },
+        "flag": "postmortem"
+      },
+      {
+        "effects": { "mental": 6, "reputation": -12, "performance": -10 }
+      }
+    ]
+  },
+  {
+    "id": "legacy",
+    "emoji": "🏚️",
+    "choices": [
+      {
+        "effects": { "mental": -8, "reputation": 3, "performance": 14 }
+      },
+      {
+        "effects": { "mental": 6, "performance": -11 }
+      },
+      {
+        "effects": { "mental": -17, "reputation": -4, "performance": 17 }
+      }
+    ]
+  },
+  {
+    "id": "cloud-bill",
+    "emoji": "☁️",
+    "choices": [
+      {
+        "effects": { "mental": -10, "reputation": 10, "performance": 7, "money": 5 }
+      },
+      {
+        "effects": { "mental": 3, "reputation": -13 }
+      }
+    ]
+  },
+  {
+    "id": "kube",
+    "emoji": "⚓",
+    "choices": [
+      {
+        "effects": { "mental": -14, "reputation": 6, "performance": 13, "money": 3 }
+      },
+      {
+        "effects": { "mental": 4, "reputation": -11, "performance": 3 }
+      }
+    ]
+  },
+  {
+    "id": "db-prod",
+    "emoji": "💾",
+    "choices": [
+      {
+        "effects": { "mental": -12, "reputation": 6, "performance": 5 },
+        "flag": "postmortem"
+      },
+      {
+        "effects": { "mental": -18, "reputation": -5, "performance": 7 }
+      }
+    ]
+  },
+  {
+    "id": "interview-dev",
+    "emoji": "🧑‍💻",
+    "choices": [
+      {
+        "effects": { "mental": 3, "reputation": 9, "performance": -5 }
+      },
+      {
+        "effects": { "mental": -5, "reputation": -7 }
+      }
+    ]
+  },
+  {
+    "id": "migration",
+    "emoji": "🚚",
+    "choices": [
+      {
+        "effects": { "mental": -11, "reputation": 5, "performance": 14 },
+        "flag": "postmortem"
+      },
+      {
+        "effects": { "mental": -8, "reputation": -8, "performance": 3, "money": 4 },
+        "flag": "friday"
+      }
+    ]
+  },
+  {
+    "id": "headhunter",
+    "emoji": "📨",
+    "choices": [
+      {
+        "effects": { "mental": 3, "reputation": -6, "performance": -5, "money": 10 }
+      },
+      {
+        "effects": { "mental": 2, "reputation": 3, "performance": 2, "money": -4 }
+      }
+    ]
+  },
+  {
+    "id": "security-patch",
+    "emoji": "🔐",
+    "choices": [
+      {
+        "effects": { "mental": -13, "reputation": 8, "performance": 11 }
+      },
+      {
+        "effects": { "mental": 4, "reputation": -4, "performance": -11 }
+      }
+    ]
+  }
+]

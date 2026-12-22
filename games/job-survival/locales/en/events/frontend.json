@@ -1,0 +1,160 @@
+{
+  "safari": {
+    "title": "Only broken in Safari",
+    "text": "Fine in Chrome. Fine in Firefox. The CEO uses Safari.",
+    "choices": [
+      {
+        "label": "Hunt down the cause",
+        "result": "Three hours, one line changed. You don't know why it works."
+      },
+      {
+        "label": "Recommend Chrome",
+        "result": "\"Should we tell our customers that too?\" asked the CEO."
+      }
+    ]
+  },
+  "one-pixel": {
+    "title": "The truth about 1px",
+    "text": "The designer zooms in. To 800%. \"See? It's one pixel off.\"",
+    "choices": [
+      {
+        "label": "Fix it",
+        "result": "Now the one next to it is off. The universe conserves pixels."
+      },
+      {
+        "label": "Explain browser rounding",
+        "result": "Your explanation was accurate. Their face did not change."
+      }
+    ]
+  },
+  "bundle": {
+    "title": "A 4.8 MB bundle",
+    "text": "The first screen takes nine seconds. Three libraries are formatting one date.",
+    "choices": [
+      {
+        "label": "Strip it down, piece by piece",
+        "result": "Now 1.1 MB. You made the graph very large on the slide."
+      },
+      {
+        "label": "Design a nicer loading spinner",
+        "result": "\"The loading looks great!\" They get nine seconds to admire it."
+      }
+    ]
+  },
+  "qa-repro": {
+    "title": "Cannot reproduce",
+    "text": "The ticket says \"sometimes broken.\" The attached video is two seconds long and shaking.",
+    "choices": [
+      {
+        "label": "Walk over to QA",
+        "result": "It worked. Then it didn't. Then it consistently sometimes didn't."
+      },
+      {
+        "label": "Close as \"can't reproduce\"",
+        "result": "Reopened in 20 minutes. The new video is four minutes long."
+      }
+    ]
+  },
+  "rewrite": {
+    "title": "New framework version",
+    "text": "Last year's rewrite is already \"legacy.\" The new version changes everything.",
+    "choices": [
+      {
+        "label": "Rewrite it again",
+        "result": "One more line on your résumé. The screen looks exactly the same."
+      },
+      {
+        "label": "Hold out",
+        "result": "Every answer online works in all versions except yours."
+      },
+      {
+        "label": "Migrate new screens only",
+        "result": "Two versions now coexist. Onboarding takes twice as long."
+      }
+    ]
+  },
+  "app-review": {
+    "title": "Rejected by the app store",
+    "text": "Launch is tomorrow. Reason: \"button in screenshot differs from app.\"",
+    "choices": [
+      {
+        "label": "Fix and resubmit overnight",
+        "result": "Approved in 40 minutes. Nobody knows what the rules are."
+      },
+      {
+        "label": "Ask to delay the launch",
+        "result": "Marketing already bought the ads. They also start tomorrow."
+      }
+    ]
+  },
+  "design-change": {
+    "title": "But I already built it",
+    "text": "The mockup changed. Silently, without a notification.",
+    "choices": [
+      {
+        "label": "Build it again",
+        "result": "By the time you finished, it had been changed back."
+      },
+      {
+        "label": "Produce the dated original",
+        "result": "The screenshot won. You now screenshot everything."
+      }
+    ]
+  },
+  "api-wait": {
+    "title": "When's the API ready?",
+    "text": "\"Almost done,\" says backend. They said that on Tuesday. Last week's Tuesday.",
+    "choices": [
+      {
+        "label": "Build against fake data",
+        "result": "It ran perfectly. In the real API, every field had a different name."
+      },
+      {
+        "label": "Wait",
+        "result": "They say it's done. They say it's deploying today."
+      }
+    ]
+  },
+  "accessibility": {
+    "title": "Accessibility audit",
+    "text": "Every button is a div. Two weeks until the audit. 316 things to fix.",
+    "choices": [
+      {
+        "label": "Fix it properly",
+        "result": "You can check out using only a keyboard. One thank-you email came. You saved it."
+      },
+      {
+        "label": "Just get the score up",
+        "result": "The score is 98. The menu still can't be opened."
+      }
+    ]
+  },
+  "old-phone": {
+    "title": "A seven-year-old phone",
+    "text": "A customer sees a blank screen. They won't update because \"it's scary.\"",
+    "choices": [
+      {
+        "label": "Buy the same phone used",
+        "result": "Fixed. The customer sent you homemade cookies."
+      },
+      {
+        "label": "Explain it's unsupported",
+        "result": "That was the mother of your largest investor."
+      }
+    ]
+  },
+  "npm": {
+    "title": "Installed it, now it's broken",
+    "text": "It worked yesterday. Nobody touched anything. There are 1,204 warnings.",
+    "choices": [
+      {
+        "label": "Delete the folder, reinstall",
+        "result": "It worked. Every time it does, you question your profession."
+      },
+      {
+        "label": "Upgrade every package",
+        "result": "Zero warnings. Also, a blank page. It came back at 9 p.m."
+      }
+    ]
+  }
+}

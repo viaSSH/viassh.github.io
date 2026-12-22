@@ -1,0 +1,143 @@
+[
+  {
+    "id": "safari",
+    "emoji": "🧭",
+    "choices": [
+      {
+        "effects": { "mental": -11, "reputation": 10, "performance": 9 },
+        "flag": "pixel"
+      },
+      {
+        "effects": { "mental": 6, "reputation": -16 }
+      }
+    ]
+  },
+  {
+    "id": "one-pixel",
+    "emoji": "📏",
+    "choices": [
+      {
+        "effects": { "mental": -6, "reputation": 11, "performance": 3 },
+        "flag": "pixel"
+      },
+      {
+        "effects": { "mental": 2, "reputation": -8, "performance": 4 }
+      }
+    ]
+  },
+  {
+    "id": "bundle",
+    "emoji": "📦",
+    "choices": [
+      {
+        "effects": { "mental": -9, "reputation": 4, "performance": 15 }
+      },
+      {
+        "effects": { "mental": 5, "reputation": 5, "performance": -11 }
+      }
+    ]
+  },
+  {
+    "id": "qa-repro",
+    "emoji": "🐛",
+    "choices": [
+      {
+        "effects": { "mental": -4, "reputation": 10, "performance": 6 }
+      },
+      {
+        "effects": { "mental": 7, "reputation": -13, "performance": -5 }
+      }
+    ]
+  },
+  {
+    "id": "rewrite",
+    "emoji": "🔨",
+    "choices": [
+      {
+        "effects": { "mental": -16, "reputation": -4, "performance": 15, "money": 3 },
+        "flag": "rewrite"
+      },
+      {
+        "effects": { "mental": 7, "reputation": 2, "performance": -13 }
+      },
+      {
+        "effects": { "mental": -7, "reputation": 5, "performance": 8 }
+      }
+    ]
+  },
+  {
+    "id": "app-review",
+    "emoji": "🍎",
+    "choices": [
+      {
+        "effects": { "mental": -13, "reputation": 9, "performance": 7 }
+      },
+      {
+        "effects": { "mental": 4, "reputation": -12 }
+      }
+    ]
+  },
+  {
+    "id": "design-change",
+    "emoji": "🎨",
+    "choices": [
+      {
+        "effects": { "mental": -11, "reputation": 9, "performance": 2 }
+      },
+      {
+        "effects": { "mental": 3, "reputation": -10, "performance": 4 }
+      }
+    ]
+  },
+  {
+    "id": "api-wait",
+    "emoji": "🔌",
+    "choices": [
+      {
+        "effects": { "mental": -5, "reputation": 5, "performance": 12 }
+      },
+      {
+        "effects": { "mental": 7, "reputation": -5, "performance": -16 }
+      }
+    ]
+  },
+  {
+    "id": "accessibility",
+    "emoji": "♿",
+    "choices": [
+      {
+        "effects": { "mental": -12, "reputation": 8, "performance": 13 },
+        "flag": "pixel"
+      },
+      {
+        "effects": { "mental": 3, "reputation": -5, "performance": 2 }
+      }
+    ]
+  },
+  {
+    "id": "old-phone",
+    "emoji": "📱",
+    "choices": [
+      {
+        "effects": { "mental": -5, "reputation": 7, "performance": 6, "money": -10 },
+        "flag": "pixel"
+      },
+      {
+        "effects": { "mental": 3, "reputation": -8, "performance": 2 }
+      }
+    ]
+  },
+  {
+    "id": "npm",
+    "emoji": "🕳️",
+    "choices": [
+      {
+        "effects": { "mental": 4, "performance": 3 }
+      },
+      {
+        "effects": { "mental": -14, "reputation": 3, "performance": 14 },
+        "flag": "rewrite"
+      }
+    ]
+  }
+]

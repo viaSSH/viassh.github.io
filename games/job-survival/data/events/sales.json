@@ -1,0 +1,156 @@
+[
+  {
+    "id": "quarter-end",
+    "emoji": "⏰",
+    "months": [3, 6, 9, 12],
+    "choices": [
+      {
+        "effects": { "mental": -9, "reputation": 7, "performance": 8, "money": -11 },
+        "flag": "discount"
+      },
+      {
+        "effects": { "mental": 5, "reputation": -11, "performance": -11 }
+      },
+      {
+        "effects": { "mental": -15, "reputation": 6, "performance": 14, "money": 8 }
+      }
+    ]
+  },
+  {
+    "id": "gapjil",
+    "emoji": "😤",
+    "choices": [
+      {
+        "effects": { "mental": -14, "reputation": 8, "performance": 7, "money": 3 }
+      },
+      {
+        "effects": { "mental": 7, "reputation": -6, "performance": -5 },
+        "flag": "walk"
+      }
+    ]
+  },
+  {
+    "id": "crazy-discount",
+    "emoji": "🏷️",
+    "choices": [
+      {
+        "effects": { "mental": -8, "reputation": 5, "performance": 6, "money": -18 },
+        "flag": "discount"
+      },
+      {
+        "effects": { "mental": -4, "reputation": 3, "performance": 9, "money": 6 },
+        "flag": "walk"
+      },
+      {
+        "effects": { "mental": 5, "reputation": -8, "performance": -6, "money": 4 },
+        "flag": "walk"
+      }
+    ]
+  },
+  {
+    "id": "delivery",
+    "emoji": "🚛",
+    "choices": [
+      {
+        "effects": { "mental": -13, "reputation": -11, "performance": 9, "money": 8 },
+        "flag": "discount"
+      },
+      {
+        "effects": { "mental": -5, "reputation": 8, "performance": 8, "money": 2 },
+        "flag": "walk"
+      }
+    ]
+  },
+  {
+    "id": "golf",
+    "emoji": "⛳",
+    "months": [4, 5, 6, 9, 10],
+    "choices": [
+      {
+        "effects": { "mental": -13, "reputation": 10, "performance": 7, "money": -11 }
+      },
+      {
+        "effects": { "mental": 4, "reputation": 3, "performance": 2, "money": -4 }
+      }
+    ]
+  },
+  {
+    "id": "cancel",
+    "emoji": "💔",
+    "choices": [
+      {
+        "effects": { "mental": -13, "reputation": 5, "performance": 11, "money": 5 }
+      },
+      {
+        "effects": { "mental": -5, "reputation": 8, "performance": -14, "money": -4 },
+        "flag": "walk"
+      }
+    ]
+  },
+  {
+    "id": "crm",
+    "emoji": "🗃️",
+    "choices": [
+      {
+        "effects": { "mental": -11, "reputation": 7, "performance": 7 }
+      },
+      {
+        "effects": { "mental": 6, "reputation": -12, "performance": -5 }
+      }
+    ]
+  },
+  {
+    "id": "rival-bid",
+    "emoji": "📄",
+    "choices": [
+      {
+        "effects": { "mental": -10, "reputation": 6, "performance": 12, "money": 3 },
+        "flag": "walk"
+      },
+      {
+        "effects": { "mental": -5, "reputation": 2, "performance": 7, "money": -15 },
+        "flag": "discount"
+      }
+    ]
+  },
+  {
+    "id": "tech-ask",
+    "emoji": "🧑‍🔧",
+    "choices": [
+      {
+        "effects": { "mental": -8, "reputation": -12, "performance": 11, "money": 7 },
+        "flag": "discount"
+      },
+      {
+        "effects": { "mental": -2, "reputation": 9, "performance": 3 },
+        "flag": "walk"
+      }
+    ]
+  },
+  {
+    "id": "bonus",
+    "emoji": "💰",
+    "months": [1, 2, 3, 7],
+    "choices": [
+      {
+        "effects": { "mental": -7, "reputation": -8, "money": 15 }
+      },
+      {
+        "effects": { "mental": -7, "reputation": 5, "money": 3 }
+      }
+    ]
+  },
+  {
+    "id": "dropped-client",
+    "emoji": "📞",
+    "choices": [
+      {
+        "effects": { "mental": -10, "reputation": 6, "performance": 12 }
+      },
+      {
+        "effects": { "mental": -3, "reputation": 2, "performance": 7, "money": 7 },
+        "flag": "walk"
+      }
+    ]
+  }
+]

@@ -1,0 +1,173 @@
+{
+  "backend-devops": {
+    "name": "Backend / DevOps engineer",
+    "short": "Backend",
+    "tag": "Backend/DevOps",
+    "line": "Your job is making sure nothing happens, so nobody knows what you do.",
+    "tell": "\"Works now. I restarted it.\"",
+    "endings": {
+      "friday": {
+        "title": "Sacrificed to a Friday deploy",
+        "line": "It was only one line. You were on that line too.",
+        "hint": "Patch things loosely and disrespect Fridays…"
+      },
+      "uptime": {
+        "title": "Outlived the outage",
+        "line": "You did not go down before the servers did. 99.9% available human.",
+        "hint": "Never hide an incident, and keep results high…"
+      }
+    }
+  },
+  "frontend": {
+    "name": "Frontend / app developer",
+    "short": "Frontend",
+    "tag": "Frontend/App",
+    "line": "You lose sleep over one pixel and a browser nobody uses.",
+    "tell": "\"Works on my machine.\"",
+    "endings": {
+      "rewrite": {
+        "title": "Rewritten out of existence",
+        "line": "The new version shipped. You were the deprecated one.",
+        "hint": "Rewrite everything, every time…"
+      },
+      "pixel": {
+        "title": "Guardian of the one pixel",
+        "line": "You closed a gap nobody saw. \"Hasn't it always been like this?\" they say.",
+        "hint": "Sweat the small stuff and stay well liked…"
+      }
+    }
+  },
+  "pm": {
+    "name": "Product manager",
+    "short": "PM",
+    "tag": "PM",
+    "line": "You spend all day in meetings. When they end, you start work.",
+    "tell": "\"So when can we ship it?\"",
+    "endings": {
+      "creep": {
+        "title": "Drowned in scope creep",
+        "line": "It started as a button. The final doc was 212 pages.",
+        "hint": "Say yes to everyone…"
+      },
+      "no": {
+        "title": "Master of the polite no",
+        "line": "\"Great idea. Next quarter.\" With one sentence you saved the product and the team.",
+        "hint": "Say no, and keep people on your side…"
+      }
+    }
+  },
+  "designer": {
+    "name": "UI/UX designer",
+    "short": "Designer",
+    "tag": "UI/UX Design",
+    "line": "A translator of the hardest language on Earth: \"make it pop.\"",
+    "tell": "\"It's called final_FINAL_v7.\"",
+    "endings": {
+      "v7": {
+        "title": "final_FINAL_resignation",
+        "line": "The last file name became your last words. Feedback: \"v3 was better.\"",
+        "hint": "Fix everything exactly as asked…"
+      },
+      "system": {
+        "title": "Turned vibes into rules",
+        "line": "41 buttons became four. Peace was found in the whitespace.",
+        "hint": "Set a standard and keep results high…"
+      }
+    }
+  },
+  "marketer": {
+    "name": "Marketer / content creator",
+    "short": "Marketer",
+    "tag": "Marketing/Content",
+    "line": "What you labor over flops. What you toss off goes viral. Every day is an experiment.",
+    "tell": "\"Can you make it go viral?\"",
+    "endings": {
+      "backlash": {
+        "title": "Hit by the full backlash",
+        "line": "You were waiting for it to blow up. It did, in the other direction.",
+        "hint": "Gloss over numbers and public opinion…"
+      },
+      "viral": {
+        "title": "Chosen by the algorithm",
+        "line": "You never learned why it worked. On the slide you wrote \"strategy.\"",
+        "hint": "Have one real hit and keep results high…"
+      }
+    }
+  },
+  "sales": {
+    "name": "Sales / business development",
+    "short": "Sales",
+    "tag": "Sales/BD",
+    "line": "A negotiator who can survive three months on \"let me check on that.\"",
+    "tell": "\"How are we tracking this quarter?\"",
+    "endings": {
+      "discount": {
+        "title": "100% off, one human",
+        "line": "You discounted everything until nothing was left. Including you.",
+        "hint": "Keep cutting prices and making promises…"
+      },
+      "walk": {
+        "title": "Chooses their own clients",
+        "line": "Only those who can stand up get asked to sit back down.",
+        "hint": "Sell with dignity and grow your cash…"
+      }
+    }
+  },
+  "office": {
+    "name": "Operations / HR / finance",
+    "short": "Office",
+    "tag": "Ops/HR/Finance",
+    "line": "If you take one day off, the company stops. Nobody knows this.",
+    "tell": "\"That's not our department.\"",
+    "endings": {
+      "pingpong": {
+        "title": "The ball in office ping-pong",
+        "line": "One side hit you, then the other. In the end you landed in the net.",
+        "hint": "Accept every task that gets passed to you…"
+      },
+      "audit": {
+        "title": "Hunter of the missing cent",
+        "line": "You found it. The company doesn't know. The books do.",
+        "hint": "Follow the rules and keep results high…"
+      }
+    }
+  },
+  "semiconductor": {
+    "name": "Semiconductor engineer",
+    "short": "Chip engineer",
+    "tag": "Semiconductor",
+    "line": "Only your eyes show at work. In normal clothes, coworkers walk right past you.",
+    "tell": "\"Where's that lot right now?\"",
+    "endings": {
+      "skip": {
+        "title": "Released the hold, got held",
+        "line": "The lot went out and the calls came in. Your name is in the root-cause box.",
+        "hint": "Let suspicious things slide…"
+      },
+      "yield": {
+        "title": "Guardian of the SiC yield",
+        "line": "Nerves that didn't melt at 1,700°C. The yield chart will testify.",
+        "hint": "Catch problems by the book and push results up…"
+      }
+    }
+  },
+  "freelancer": {
+    "name": "Freelancer / solo business",
+    "short": "Freelancer",
+    "tag": "Freelance",
+    "line": "You are the CEO, the staff and the intern. You also attend office parties alone.",
+    "tell": "\"Just following up on the invoice.\"",
+    "endings": {
+      "free": {
+        "title": "Patron saint of free revisions",
+        "line": "\"Just this once\" happened thirty times. Only the portfolio got thicker.",
+        "hint": "Keep agreeing to \"just this once\"…"
+      },
+      "contract": {
+        "title": "Half up front, please",
+        "line": "Those who bring the contract first laugh in December.",
+        "hint": "Collect what you're owed, on time…"
+      }
+    }
+  }
+}

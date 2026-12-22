@@ -1,0 +1,160 @@
+{
+  "why-not": {
+    "title": "\"Why can't we do this?\"",
+    "text": "The CEO shows you another app. It has 400 engineers. You have four.",
+    "choices": [
+      {
+        "label": "Redraw what's possible",
+        "result": "Half was doable. The rest became \"phase two.\" There is no phase two."
+      },
+      {
+        "label": "Say you'll try",
+        "result": "Without a word, the lead engineer took his hands off the keyboard."
+      }
+    ]
+  },
+  "req-change": {
+    "title": "Requirements changed",
+    "text": "Three days to launch. \"So, I've been thinking.\" The room gets colder.",
+    "choices": [
+      {
+        "label": "Hold the line",
+        "result": "Shipped on time. The thinking has been moved to next quarter."
+      },
+      {
+        "label": "Squeeze it in",
+        "result": "Three days became three weeks. They thought again in the meantime."
+      }
+    ]
+  },
+  "creep": {
+    "title": "Just one more thing",
+    "text": "It started as a button. The doc is now 48 pages, with a table of contents.",
+    "choices": [
+      {
+        "label": "Include everything",
+        "result": "Everyone was happy. Except the people building it."
+      },
+      {
+        "label": "Cut it in half",
+        "result": "Nobody asked where the features went. Not even whoever requested them."
+      }
+    ]
+  },
+  "stakeholders": {
+    "title": "Seven stakeholders",
+    "text": "Each of them named a top priority. You have seven top priorities.",
+    "choices": [
+      {
+        "label": "Win them over one by one",
+        "result": "Eleven meetings. The conclusion matches the first one, but now it's everyone's."
+      },
+      {
+        "label": "Decide, then announce",
+        "result": "Fast. And all seven finally agreed on something: you."
+      }
+    ]
+  },
+  "delay": {
+    "title": "We're running late",
+    "text": "Engineering needs two more weeks. The date is already public. Who announced it? You did.",
+    "choices": [
+      {
+        "label": "Admit the delay",
+        "result": "You got yelled at. Then nobody asked for two whole weeks."
+      },
+      {
+        "label": "Ask for weekend work",
+        "result": "You bought pizza. Nobody mentioned the pizza."
+      },
+      {
+        "label": "Launch just the core",
+        "result": "You added the word \"beta.\" It's a magic word."
+      }
+    ]
+  },
+  "data-says": {
+    "title": "The data disagrees",
+    "text": "An executive's favorite feature has 0.4% usage. Half of that is the executive.",
+    "choices": [
+      {
+        "label": "Show the number",
+        "result": "Five seconds of silence. \"So we haven't promoted it enough.\""
+      },
+      {
+        "label": "Find a nicer number",
+        "result": "Up 50% month over month. It went from two people to three."
+      }
+    ]
+  },
+  "meeting-day": {
+    "title": "Eight meetings",
+    "text": "There's no white space on your calendar. The last one is titled \"Reducing meetings.\"",
+    "choices": [
+      {
+        "label": "Attend them all",
+        "result": "You started work at 7 p.m. Finally, business hours."
+      },
+      {
+        "label": "Decline half",
+        "result": "In one you skipped, you were made the owner."
+      }
+    ]
+  },
+  "dev-designer": {
+    "title": "Between dev and design",
+    "text": "\"Impossible\" has met \"non-negotiable.\" Both are looking at you.",
+    "choices": [
+      {
+        "label": "Sit them down together",
+        "result": "Solved in ten minutes. They just hadn't tried talking."
+      },
+      {
+        "label": "Tell each what they want to hear",
+        "result": "They had lunch together. You were the topic."
+      }
+    ]
+  },
+  "user-interview": {
+    "title": "User interviews",
+    "text": "\"I love it! I'd definitely use it!\" All five said so. None of them did.",
+    "choices": [
+      {
+        "label": "Watch them actually use it",
+        "result": "They hit Back seven times. You finally found the problem."
+      },
+      {
+        "label": "Report only the nice quotes",
+        "result": "The executive meeting was delightful. Until next quarter."
+      }
+    ]
+  },
+  "release-day": {
+    "title": "Launch day",
+    "text": "It's live. The first review is in: \"The old one was better.\" One star.",
+    "choices": [
+      {
+        "label": "Reply to every review",
+        "result": "One person updated their rating. To two stars."
+      },
+      {
+        "label": "Take the team out for food",
+        "result": "You vowed not to read reviews today. You read them in the restroom."
+      }
+    ]
+  },
+  "roadmap": {
+    "title": "Next year's roadmap",
+    "text": "Due tomorrow. This year's roadmap ended in March. Not finished. Abandoned.",
+    "choices": [
+      {
+        "label": "Write only what's doable",
+        "result": "\"Not very ambitious.\" That's because all three lines will happen."
+      },
+      {
+        "label": "Say \"AI\" three times",
+        "result": "Applause. You're also curious what you'll be building."
+      }
+    ]
+  }
+}

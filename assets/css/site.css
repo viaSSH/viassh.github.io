@@ -12,7 +12,7 @@ a:hover{color:var(--ink)}
 .top{background:var(--night)}
 .top .in{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:8px}
 .top a{color:#fff;text-decoration:none;line-height:44px;white-space:nowrap}
-.brand,.hero h1,.play,.playcard b{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400}
+.brand,.hero h1,.job h2,.play,.playcard b{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400}
 .brand{font-size:21px}
 .top nav{display:flex}.top nav a{padding:0 9px;font-size:16px;border-bottom:3px solid transparent;line-height:41px}
 .top nav a:hover{color:var(--sun)}.top nav [aria-current],.top nav .here{border-color:var(--sun)}
@@ -28,6 +28,13 @@ a:hover{color:var(--ink)}
 .play{background:var(--sun);color:var(--ink);text-decoration:none;font-size:22px;line-height:56px;padding:0 32px;border-radius:28px;box-shadow:0 5px 0 #b98516;margin-bottom:6px}
 .play:hover{background:#ffdc66}.play:active{transform:translateY(4px);box-shadow:0 1px 0 #b98516}
 h2{line-height:1.35}
+.job{background:#1f5fbf;color:#fff;border-radius:24px;margin-top:28px;padding:26px 24px 0;overflow:hidden}
+.job .say{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.job h2{flex:1 0 100%;margin:0;font-size:clamp(29px,5vw,40px);line-height:1.2;text-wrap:balance}
+.job p{flex:1 0 100%;margin:0 0 4px;font-size:18px;line-height:1.55}
+.job .play{box-shadow:0 5px 0 #123f85}.job .play:active{box-shadow:0 1px 0 #123f85}
+.job .en{color:#fff;line-height:44px}
+.job img{display:block;width:100%;max-width:900px;margin:20px auto 0}
 .home{max-width:1080px;margin:0 auto;padding:32px 20px 64px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:44px 48px;align-items:start}
 .home h2,.after h2,.page h2{margin:0 0 10px;font-size:22px;font-weight:600}
 .line{display:flex;justify-content:space-between;align-items:baseline}

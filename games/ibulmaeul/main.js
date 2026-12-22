@@ -456,7 +456,7 @@
     play() { close(); play(); }, draw(d, b, e) { if (e && held) { held = false; return; } const i = C.draw(+d.c); if (i >= 0) { game(); drawFx(i, b); } },
     guest(d) { hand(+d.seat, C.run.board[sel] ? sel : -1); if (C.run && !C.run.over) game(); },
     pause(d) { modal(`<h2>${d === 'back' ? '하던 판이 남아 있어요' : '잠깐 쉬는 중'}</h2>${btn('close', '계속하기', '', 'big')}${sound()}${C.save.admin ? btn('win', '성공으로 끝내기', '', 'sub admin') : ''}${btn('quit', C.run?.began && Meta.s.streak ? '그만두기 (연승이 끊겨요)' : '이 판 그만두기')}`, 'pause'); },
-    menu() { knocks = 0; modal(`<h2 data-act="secret">설정</h2>${sound()}${C.save.admin ? `<div class="adminbox"><b>관리자 모드</b>${btn('win', `${C.save.stage}판 성공으로 끝내기`, '', 'sub admin')}${fillable() ? btn('fill', fillable().text, '', 'sub admin') : ''}${btn('adminOff', '관리자 모드 끄기')}</div>` : ''}<div class="pair">${btn('how', '하는 법')}${btn('ask', '처음부터')}</div>${btn('close', '닫기', '', 'big')}`, 'menu'); },
+    menu() { knocks = 0; modal(`<h2 data-act="secret">설정</h2>${sound()}${C.save.admin ? `<div class="adminbox"><b>관리자 모드</b>${btn('win', `${C.save.stage}판 성공으로 끝내기`, '', 'sub admin')}${fillable() ? btn('fill', fillable().text, '', 'sub admin') : ''}${btn('adminOff', '관리자 모드 끄기')}</div>` : ''}<div class="pair">${btn('how', '하는 법')}${btn('ask', '처음부터')}</div>${window.GAME_LANG ? btn('lang', GAME_LANG.label) : ''}${btn('close', '닫기', '', 'big')}`, 'menu'); },
     mute() { const o = open; C.save.mute = !C.save.mute; C.store(); acts[o](); S('coin'); },
     undo() { if (!bin || !C.run) return unbin(); const at = C.run.board[bin.i] ? C.run.board.indexOf(0) : bin.i; if (at < 0) return tip('빈칸이 없어요'); C.run.board[at] = bin.v; unbin(); S('tap'); game(at); },
     quiet() { const o = open; C.save.quiet = !C.save.quiet; C.store(); acts[o](); },
@@ -476,6 +476,7 @@
       C.store(); close(); village(); if (!was) return welcome(f.k);
       S('rare'); flash(.6); burst($('app').clientWidth / 2, $('app').clientHeight * .42, 36, 220);
     },
+    lang() { C.store(); C.hold(); location.href = GAME_LANG.url; },
     ask() { modal(`<h2>모두 지울까요?</h2><p>모은 조각과 동상이 사라져요</p>${btn('menu', '그대로 두기', '', 'big')}${btn('wipe', '지우고 다시 하기')}`); },
     wipe() { C.reset(); Meta.ready(); close(); village(); },
     quit() { if (C.run?.began) Meta.lost(); const n = C.run?.bill?.final; C.quit(); close(); village(); if (n) say(`금단추 +${n}`, $('app').clientWidth / 2, $('app').clientHeight * .4); },

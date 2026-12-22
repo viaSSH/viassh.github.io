@@ -10,7 +10,7 @@
 
   // ---- 진동: 지원하는 기기에서만 울림 ----
   const canBuzz = 'vibrate' in navigator;
-  const buzz = p => { if (canBuzz && !C.save.still) try { navigator.vibrate(p); } catch { } };
+  const buzz = p => { if (canBuzz && !C.save.still && navigator.userActivation?.hasBeenActive !== false) try { navigator.vibrate(p); } catch { } };
 
   // ---- 마을 ----
   const ui = { $, calm, buzz, react: Life.react };

@@ -5,7 +5,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const S = Sound.play;
   const canBuzz = 'vibrate' in navigator;
-  const buzz = p => { if (canBuzz && !C.save.still) try { navigator.vibrate(p); } catch { } };
+  const buzz = p => { if (canBuzz && !C.save.still && navigator.userActivation?.hasBeenActive !== false) try { navigator.vibrate(p); } catch { } };
   const ui = { $, calm, buzz, react: Life.react };
   function village() {
     $('village').hidden = false; $('game').hidden = true; Ring.redraw(); Sound.music('lobby');

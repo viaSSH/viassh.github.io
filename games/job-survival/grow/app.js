@@ -367,12 +367,16 @@
     keys = null;
     const left = 5 - g.rank, base = jobOf(g.job.id);
     track("game_pause", { job_id: g.job.custom ? "custom" : g.job.id, rank: g.rank, day: g.day });
-    show("up", true, el("p", { style: "font-weight:700;margin-top:18px" }, "여기까지 키웠어요"), el("p.big", { style: "font-size:clamp(32px,10vw,46px)" }, `${g.job.name} · ${rankName(g.job, g.rank)}`), face(g.job, "good"), rankLine(g, g.rank),
+    const img = el("img.jobcard", { alt: `${g.job.name}, ${rankName(g.job, g.rank)}. 전설까지 ${left}번`, width: 800, height: 1000 });
+    show("up", true, el("p", { style: "font-weight:700;margin:14px 0 4px;font-size:18px" }, "여기까지 키웠어요"), img, rankLine(g, g.rank),
       el("div.receipt", null, el("p", { style: "font-weight:700;font-size:18px" }, `전설까지 승진 ${left}번 남았어요`), el("p", { style: "color:var(--dim)" }, `${g.total ? `지금까지 ${won(g.total)}을 벌었어요. ` : ""}${g.date ? "오늘의 도전은 나가면 처음부터 다시 해요." : g.drawn.length ? "나가면 오늘 아침부터 이어져요." : "언제든 이어서 할 수 있어요."}`)),
       el("div.btns", null, btn(".main", "계속하기", () => play(g)),
-        !g.date && btn("", "친구에게 이어 달라고 하기", e => share(`${base.emoji} ${base.name}, ‘${rankName(base, g.rank)}’까지 키웠어요. 전설까지 ${left}번 남았는데 이어서 키워 줄래요?`, { j: base.id, k: pack(g) }, e.currentTarget, "pause")),
+        !g.date && btn("", "친구에게 이어 달라고 하기", e => share(`${base.emoji} ${base.name}, ‘${rankName(base, g.rank)}’까지 키웠어요. 전설까지 ${left}번 남았는데 이어서 키워 줄래요?`, { j: base.id, k: pack(g) }, e.currentTarget, "pause", img.src)),
+        btn("", "카드 이미지 저장", e => saveImage(img, g, e.currentTarget, "pause")),
         btn("", g.date ? "나가기" : "저장하고 나가기", intro)));
     live.textContent = "잠깐 멈췄어요";
+    const [sn] = g.log.length ? Engine.style(g) : ["이제 막 출근"];
+    draw(g, { win: false, r: g.rank, title: `전설까지 ${left}번!`, sn, sd: g.job.tell, going: true }).then(u => { img.src = u; }).catch(() => img.replaceWith(face(g.job, "good")));
   }
   function bagView(g) {
     const list = g.pile.slice().sort((a, b) => (b.s || 0) - (a.s || 0) || a.n.localeCompare(b.n));
@@ -437,32 +441,50 @@
       el("p", { style: "text-align:center;font-weight:700;margin-top:12px;font-size:17px" }, win ? "이 직업의 전설이 됐어요!" : `승진까지 ${won(goal - g.saved)}이 모자랐어요`),
       el("div", { style: "margin:8px 0 12px" }, rankLine(g, r)), el("p.note", { style: "text-align:center" }, win ? `다음엔 목표가 ${(g.hard + 1) * 15}% 높은 ‘전설 ${g.hard + 2}회차’에 도전할 수 있어요.` : fresh ? "이 직업의 최고 기록이에요. 명함첩에 넣었어요." : `이 직업의 최고 기록은 ${rankName(g.job, save.jobs[g.job.id].rank)}이에요.`),
       el("div.btns", null, !win && !g.date && btn(".main", `${rankName(g.job, r)}부터 다시 도전`, () => { Engine.retry(g); track("game_retry", { job_id: g.job.custom ? "custom" : g.job.id, rank: g.rank }); store(g); play(g); }), btn(win || g.date ? ".main" : "", win && !g.date ? `전설 ${g.hard + 2}회차 도전` : "처음부터 다시", () => begin(g.job, "retry", g.date ? { seed: g.seed, date: g.date } : { hard: win ? g.hard + 1 : g.hard })),
-        btn("", "친구에게 자랑하기", e => share(text, g.date ? { d: g.date, s: save.daily[g.date].total } : { j: g.job.id, r }, e.currentTarget, "end")),
+        btn("", "친구에게 자랑하기", e => share(text, g.date ? { d: g.date, s: save.daily[g.date].total } : { j: g.job.id, r }, e.currentTarget, "end", img.src)),
+        btn("", "카드 이미지 저장", e => saveImage(img, g, e.currentTarget, "end")),
         el("div.two", null, btn("", "다른 직업", () => chooser("직업 고르기", j => begin(j, "pick"))), btn("", "처음으로", intro)),
-        el("p.note", { style: "text-align:center" }, "그림을 길게 누르면 저장할 수 있어요.")));
+      ));
     live.textContent = title;
     draw(g, { win, r, title, sn, sd }).then(u => { img.src = u; }).catch(() => img.replaceWith(el("div.receipt", null, el("p.big", null, title), el("p", null, `모두 ${won(g.total)} · ${sn}`))));
   }
   const dailyText = (date, j, m) => `오늘의 직업 ${date}\n${j.emoji} ${j.name} · ${rankName(j, m.rank)} · ${won(m.total)}\n${m.log || ""}`;
-  async function share(text, q, b, where) {
+  /* data URL을 파일로. 직접 적은 직업 이름은 파일 이름에 넣지 않는다 */
+  const toFile = src => { const b = atob(src.split(",")[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new File([u], "my-job-card.png", { type: "image/png" }); };
+  const flash = (b, t) => { const o = b.dataset.o || (b.dataset.o = b.textContent); b.textContent = t; setTimeout(() => { b.textContent = o; }, 2400); };
+  async function saveImage(img, g, b, where) {
+    if (!/^data:image/.test(img.src)) return flash(b, "카드를 그리는 중이에요");
+    track("card_save", { location: where, job_id: g.job.custom ? "custom" : g.job.id });
+    const file = toFile(img.src), ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (ios && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) {} return; } // 아이폰은 공유 창에서 '이미지 저장'
+    const a = el("a", { href: URL.createObjectURL(file), download: file.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    flash(b, "저장했어요");
+  }
+  async function share(text, q, b, where, src) {
     const url = SITE + "?" + new URLSearchParams(q); let ok = false;
     track("share_click", { location: where });
-    if (LIVE && navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    if (LIVE && navigator.share) { try { const files = src && /^data:image/.test(src) ? [toFile(src)] : null; await navigator.share(files && navigator.canShare && navigator.canShare({ files }) ? { files, text: text + "\n" + url } : { text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
     try { await navigator.clipboard.writeText(text + "\n" + url); ok = true; } catch (e) { const a = el("textarea", { value: text + "\n" + url, style: "position:fixed;opacity:0" }); document.body.append(a); a.select(); try { ok = document.execCommand("copy"); } catch (_) {} a.remove(); }
     const o = b.dataset.o || (b.dataset.o = b.textContent); b.textContent = ok ? "복사했어요. 붙여넣어 보내세요" : "복사하지 못했어요"; setTimeout(() => { b.textContent = o; }, 2200);
   }
-  async function draw(g, { win, r, title, sn, sd }) {
+  async function draw(g, { win, r, title, sn, sd, going }) {
     const B = '"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif', H = '"Black Han Sans",' + B, cv = el("canvas", { width: 800, height: 1000 }), c = cv.getContext("2d"), col = catOf(g.job).color;
     try { await Promise.race([document.fonts.load('60px "Black Han Sans"', title + sn + g.job.name), new Promise(x => setTimeout(x, 2000))]); } catch (e) {}
-    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(faceOf(g.job, win ? "good" : "tired", win).replace('width="120" height="120"', 'width="480" height="480"')); });
+    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(faceOf(g.job, win || going ? "good" : "tired", win).replace('width="120" height="120"', 'width="480" height="480"')); });
     const box = (x, y, w, h, q, f) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, q) : c.rect(x, y, w, h); c.fillStyle = f; c.fill(); };
     const fit = (s, y, size, w, font, fill, lines = 1, x = 400) => { let l; for (; ; size -= 2) { c.font = `${font === H ? 400 : 600} ${size}px ${font}`; l = [""]; for (const p of s.split(" ")) { const n = (l[l.length - 1] + " " + p).trim(); if (c.measureText(n).width > w && l[l.length - 1]) l.push(p); else l[l.length - 1] = n; } if (size < 22 || (l.length <= lines && l.every(t => c.measureText(t).width <= w))) break; } c.fillStyle = fill; l.forEach((t, i) => c.fillText(t, x, y + i * size * 1.2)); return y + (l.length - 1) * size * 1.2; };
-    c.fillStyle = win ? "#ffd12e" : col; c.fillRect(0, 0, 800, 1000); box(50, 60, 700, 860, 36, "#fff"); box(340, 84, 120, 22, 11, win ? "#ffd12e" : col);
-    c.save(); c.beginPath(); c.rect(50, 130, 700, 330); c.clip(); c.fillStyle = win ? "#fff0b3" : "#f3eee0"; c.fillRect(50, 130, 700, 330); c.drawImage(im, 230, 125, 340, 340); c.restore();
-    c.textAlign = "center"; c.font = "84px sans-serif"; c.fillText(g.job.emoji, 640, 240);
-    fit(`${g.job.name} · ${rankName(g.job, r)}`, 515, 32, 620, B, "#5b5b63"); const y = fit(title, 582, 58, 640, H, "#1a1a1e", 2);
-    c.fillStyle = "#e4e1d6"; c.fillRect(100, y + 34, 600, 3);
-    fit(`번 돈 ${won(g.total)}`, y + 96, 46, 620, H, "#00854a"); fit(`일하는 방식: ${sn}`, y + 150, 34, 620, B, "#1a1a1e"); fit(sd, y + 192, 25, 620, B, "#5b5b63", 2);
+    /* 뒷배경은 그 직업의 일터 */
+    const bg = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="875" viewBox="0 0 360 300">${Scenes.art(g.job, win || going ? 0 : 1, 0)}</svg>`); });
+    c.fillStyle = win ? "#ffd12e" : col; c.fillRect(0, 0, 800, 1000); box(50, 60, 700, 870, 36, "#fff");
+    c.save(); c.beginPath(); c.roundRect ? c.roundRect(50, 60, 700, 420, [36, 36, 0, 0]) : c.rect(50, 60, 700, 420); c.clip(); c.fillStyle = win ? "#fff0b3" : "#f3eee0"; c.fillRect(50, 60, 700, 420); if (bg) c.drawImage(bg, -20, -128, 840, 700); c.globalAlpha = .22; c.fillStyle = "#fff"; c.fillRect(50, 60, 700, 420); c.globalAlpha = 1; c.drawImage(im, 200, 82, 400, 400); c.restore();
+    c.fillStyle = "#1a1a1e"; c.fillRect(50, 478, 700, 5); box(340, 80, 120, 22, 11, win ? "#ffd12e" : col);
+    c.textAlign = "center";
+    fit(`${g.job.name} · ${rankName(g.job, r)}`, 532, 32, 640, B, "#5b5b63"); const y = fit(title, 598, 58, 640, H, "#1a1a1e", 2);
+    c.fillStyle = "#e4e1d6"; c.fillRect(100, y + 26, 600, 3);
+    fit(`번 돈 ${won(g.total + (going && g.state === "day" ? g.today : 0))}`, y + 78, 40, 620, H, "#00854a"); fit(`일하는 방식: ${sn}`, y + 122, 28, 620, B, "#1a1a1e"); fit(sd, y + 158, 24, 620, B, "#5b5b63", 1);
+    /* 전설까지의 길 */
+    for (let i = 0; i < 6; i++) { const x = 130 + i * 108; if (i < 5) { c.fillStyle = i < r ? col : "#e4e1d6"; c.fillRect(x, 866, 108, 8); } }
+    for (let i = 0; i < 6; i++) { const x = 130 + i * 108; c.beginPath(); c.arc(x, 870, i === r ? 24 : 15, 0, 7); c.fillStyle = i === 5 && win ? "#ffd12e" : i <= r ? col : "#fff"; c.fill(); c.lineWidth = 4; c.strokeStyle = i <= r ? "#1a1a1e" : "#cfcab8"; c.stroke(); if (i === 5) { c.font = "26px sans-serif"; c.fillStyle = "#1a1a1e"; c.fillText("🏁", x, 880); } }
     c.font = `600 26px ${B}`; c.fillStyle = win ? "#1a1a1e" : "#fff"; c.fillText("viassh.github.io/games/job-survival", 400, 968);
     return cv.toDataURL("image/png");
   }

@@ -89,7 +89,7 @@ html[data-theme=dark] .act button{background:#fff6d6;color:#1a1a1e}
 .duty{background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:15.5px;text-align:left}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}.conf i{position:absolute;top:-24px;width:10px;height:16px;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
 
-.end img{display:block;width:100%;max-width:340px;height:auto;aspect-ratio:4/5;margin:6px auto 0;border-radius:18px;background:var(--soft)}
+.end img,.jobcard{display:block;width:100%;max-width:340px;height:auto;aspect-ratio:4/5;margin:6px auto 0;border-radius:18px;background:var(--soft)}
 dialog{width:min(480px,100%);max-width:100%;max-height:86svh;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);padding:0 16px 24px;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:rgba(20,16,4,.6)}
 @media(min-width:600px){dialog{margin:auto;border-radius:20px}}
 .dh{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:12px 0}.dh h2{font-size:25px}.dh button{border:0;background:none;min-height:44px;font-weight:700}
@@ -182,3 +182,4 @@ html[data-theme=dark] .jobs .new svg{filter:brightness(0) invert(1) opacity(.25)
 .task.from-warn::before{background:repeating-linear-gradient(45deg,#c95a00 0 7px,#e27512 7px 14px);color:#fff}.task.from-edge::before{background:repeating-linear-gradient(45deg,#a3160c 0 7px,#cf2519 7px 14px);color:#fff}
 @media(prefers-reduced-motion:reduce){.task,.stage .scene.enter g{animation:none!important}}
 .pickjob{display:grid;grid-template-columns:64px 1fr;column-gap:12px;align-items:end;text-align:left;background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:6px 14px 0;overflow:hidden}.pickjob span{grid-row:1/3}.pickjob svg{display:block;width:64px;height:64px}.pickjob b{font:400 20px/1.25 var(--head)}.pickjob small{align-self:start;font-size:14px;line-height:1.35;padding-bottom:8px;color:var(--dim)}
+.up .jobcard{max-width:min(290px,36svh);margin:4px auto 0}

@@ -177,6 +177,7 @@ if (typeof document !== "undefined") (function () {
   }
   async function toggleLang() {
     const l = lang === "ko" ? "en" : "ko";
+    if (l === "ko") { try { localStorage.setItem("job-survival:lang", l); } catch (e) {} location.href = BASE; return; } // 한국어 주소는 새 게임(grow/)
     try { await useLang(l); } catch (e) { return; }
     try { localStorage.setItem("job-survival:lang", l); } catch (e) {}
     track("language_change", { to: l });

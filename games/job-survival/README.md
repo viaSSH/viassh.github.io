@@ -1,4 +1,10 @@
-# 내 직업 맞히고 1년 버티기 (JobGuess Survival)
+# 직업 게임
+
+- `index.html`과 `grow/`: 한국어 "내 직업 맞히고 전설까지 키우기". 설명은 `grow/README.md`
+- `en/`과 이 폴더의 `app.js`, `styles.css`, `data/`, `locales/`: 영어 "Guess My Job, Survive a Year". 아래 설명은 이쪽 이야기
+- 예전 한국어 게임으로 되돌리려면 `index.html`을 새 게임을 넣기 전 버전으로 되돌리면 됩니다. 예전 게임이 쓰는 파일은 지우지 않았습니다.
+
+## 내 직업 맞히고 1년 버티기 (JobGuess Survival)
 
 빌드 없는 정적 게임입니다. 규칙은 `data/`, 사람이 읽는 글은 전부 `locales/{ko,en}/`에 있습니다.
 

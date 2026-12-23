@@ -29,7 +29,8 @@
 
   /* ── 기록: 이 브라우저에만 남는다 ── */
   const KEY = "job-grow:v1";
-  const save = (() => { let s; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} s = s && typeof s === "object" ? s : {}; return { jobs: s.jobs || {}, daily: s.daily || {}, run: s.run || null, seen: !!s.seen }; })();
+  const save = (() => { let s; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} s = s && typeof s === "object" ? s : {}; return { jobs: s.jobs || {}, daily: s.daily || {}, run: s.run || null, seen: !!s.seen, sound: s.sound === true }; })();
+  Sound.init(save.sound);
   { // 예전에 하나였던 '반도체 엔지니어' 기록은 공정기술로 옮긴다
     const J = save.jobs; if (J.semicon) { J.chipprocess = J.chipprocess || J.semicon; delete J.semicon; }
     if (save.run && save.run.id === "semicon") Object.assign(save.run, { id: "chipprocess", name: "반도체 공정기술 엔지니어" });
@@ -265,7 +266,9 @@
     let lock = 0, busy = false, timers = [];
     const later = (f, ms) => timers.push(setTimeout(f, calmMode() ? 0 : ms));
     const exit = el("button.exit-x", { type: "button", "aria-label": "그만하기", onclick: () => { if (busy) return; settle(); if (g.state !== "day") return dayEnd(g); pause(g); } }, "그만하기");
-    const stage = el("div.stage", { style: `--top:${Scenes.table(g.job)[0]};--side:${Scenes.table(g.job)[1]}` }, sc, el("div.table", null, now, pile));
+    const snd = el("button.snd", { type: "button", onclick: () => { Sound.set(!Sound.on); save.sound = Sound.on; persist(); label(); track("sound_toggle", { on: Sound.on }); } }), label = () => { snd.textContent = Sound.on ? "🔊 소리 켜짐" : "🔇 소리"; snd.setAttribute("aria-pressed", Sound.on); snd.setAttribute("aria-label", "효과음과 진동"); };
+    label();
+    const stage = el("div.stage", { style: `--top:${Scenes.table(g.job)[0]};--side:${Scenes.table(g.job)[1]}` }, sc, el("div.table", null, now, pile, snd));
     show("play", true, el("div.head", null, goal, exit), el("div.gauges", null, cashBox, heatBox), stage, act);
     const setCash = v => { cash.textContent = v; };
     const setHeat = v => { [...cells.children].forEach((c, i) => c.classList.toggle("on", i < v)); heatBox.setAttribute("aria-label", `스트레스 ${L}칸 중 ${Math.min(v, L)}칸`); heatBox.classList.toggle("hot", v >= L - 2); };
@@ -299,7 +302,7 @@
       act.querySelectorAll("button").forEach(b => { b.disabled = true; });
       const top = pile.querySelector(".backs i:last-child"); if (top) top.style.visibility = "hidden";
       now.replaceChildren(el("div.back" + (r >= .3 ? ".tense.edge" : r > 0 ? ".tense.warn" : ""), null, el("b", null, "?")));
-      if (r > 0) heatBox.classList.add("beat");
+      if (r > 0) { heatBox.classList.add("beat"); Sound.play("tense", wait); } else Sound.play("flip");
       setTimeout(() => { if (now.isConnected) reveal(); }, wait);
     };
     /* 카드를 깐 직후에만 1초쯤 배경이 반응한다. 고민하는 동안은 멈춰 있다 */
@@ -325,7 +328,7 @@
       sc.querySelector(".hint")?.remove();
       const hint = coach(g); if (hint) sc.append(el("div.twist.hint", null, hint));
       if (!calmMode() && (burnt || kind === "heal" && diff || close)) { const f = el("div.flash." + (burnt ? "burn" : kind === "heal" ? "heal" : "phew"), { "aria-hidden": "true" }); document.body.append(f); setTimeout(() => f.remove(), 700); }
-      try { if (navigator.vibrate) navigator.vibrate(burnt ? [80, 40, 160] : kind === "heal" ? 20 : d.s >= 3 ? 60 : 0); } catch (e) {}
+      Sound.play(burnt ? "burn" : kind === "heal" ? "heal" : close ? "phew" : kind === "load" && d.s >= 3 ? "hard" : "work");
       if (over) { act.replaceChildren(el("button.solo.wait", { type: "button", disabled: true }, "…")); pile.replaceChildren(); } else { drawPile(); buttons(); }
       if (d.v) later(() => fly(money, cashBox, `+${d.v}`, "plus", 0), 230);
       later(() => { pop(cashBox); goal.replaceChildren(goalBar(g, g.today)); roll(was.today, g.today, 240, setCash); }, 580);
@@ -341,7 +344,7 @@
       }, over ? 1000 : 650);
       live.textContent = `${shout} ${d.n}. ${d.v}만원. ${heat.textContent}. 오늘 ${g.today}만원, 스트레스 ${g.stress}/${L}`;
     };
-    const leave = () => { if (g.state !== "day" || busy || !g.drawn.length || Date.now() - lock < 250) return; settle(); Engine.close(g); dayEnd(g); };
+    const leave = () => { if (g.state !== "day" || busy || !g.drawn.length || Date.now() - lock < 250) return; settle(); Engine.close(g); if (g.state === "pick") Sound.play("home"); dayEnd(g); };
     keys = k => { if (document.querySelector("dialog[open]")) return; if (k === "ArrowLeft") leave(); else if (g.state === "day") work(); else if (Date.now() - lock > 1500) dayEnd(g); };
     if (!g.drawn.length) { sc.classList.add("enter"); setTimeout(() => sc.classList.remove("enter"), 950); }
     settle(); buttons(); now.replaceChildren(...(g.drawn.length ? [] : [el("div.start", null, tip(), rankLine(g, g.rank))]));
@@ -414,7 +417,7 @@
   }
   function levelUp(g) {
     const from = rankName(g.job, g.rank), to = rankName(g.job, g.rank + 1), early = Engine.DAYS - g.day, duty = DUTIES[g.rank];
-    confetti();
+    confetti(); Sound.play("up");
     const line = rankLine(g, g.rank + 1), rest = 4 - g.rank;
     const step2 = () => show("day", true, el("h3", { style: "font-size:27px;margin-top:18px" }, "승진 선물로 특기를 하나 고르세요"), el("p.note", { style: "margin-bottom:12px" }, "끝까지 계속 효과가 있어요."),
       Engine.perks(g).map(id => { const p = PERKS[id]; return el("button.pickcard.perk", { type: "button", onclick: () => { Engine.promote(g, id); Engine.tomorrow(g); store(g); play(g); } }, el("span.em", { "aria-hidden": "true" }, p.e), el("b", null, p.n), el("span"), el("small", null, p.d)); }),
@@ -433,7 +436,7 @@
     if (g.date) { if (!save.daily[g.date]) save.daily[g.date] = { rank: r, total: g.total, log: g.log.map(l => l.burnt ? "🟥" : l.clear ? "🟪" : "🟩").join("") }; } else if (win) save.run = null; else { const k = { ...g }; Engine.retry(k); store(k); }
     persist();
     track("game_end", { job_id: g.job.custom ? "custom" : g.job.id, rank: r, survived: win, score: g.total, burnouts: g.burn, mode: g.date ? "daily" : "free" });
-    if (win) confetti();
+    if (win) { confetti(); Sound.play("legend"); }
     const [sn, sd] = Engine.style(g), goal = Engine.goal(g), title = win ? g.job.legend : `${rankName(g.job, r)}에서 멈춘 ${g.job.name}`;
     const img = el("img", { alt: `${g.job.name}, ${title}. 모두 ${won(g.total)}. 일하는 방식은 ${sn}`, width: 800, height: 1000 });
     const text = g.date ? dailyText(g.date, g.job, save.daily[g.date]) : `${g.job.name} 키우기: ${win ? `전설 달성! ‘${g.job.legend}’` : `${rankName(g.job, r)}까지 갔어요`}\n모두 ${won(g.total)} · ${sn}`;
@@ -474,7 +477,7 @@
     const box = (x, y, w, h, q, f) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, q) : c.rect(x, y, w, h); c.fillStyle = f; c.fill(); };
     const fit = (s, y, size, w, font, fill, lines = 1, x = 400) => { let l; for (; ; size -= 2) { c.font = `${font === H ? 400 : 600} ${size}px ${font}`; l = [""]; for (const p of s.split(" ")) { const n = (l[l.length - 1] + " " + p).trim(); if (c.measureText(n).width > w && l[l.length - 1]) l.push(p); else l[l.length - 1] = n; } if (size < 22 || (l.length <= lines && l.every(t => c.measureText(t).width <= w))) break; } c.fillStyle = fill; l.forEach((t, i) => c.fillText(t, x, y + i * size * 1.2)); return y + (l.length - 1) * size * 1.2; };
     /* 뒷배경은 그 직업의 일터 */
-    const bg = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="875" viewBox="0 0 360 300">${Scenes.art(g.job, win || going ? 0 : 1, 0)}</svg>`); });
+    const bg = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="875" viewBox="0 0 360 300" font-family="Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif">${Scenes.art(g.job, win || going ? 0 : 1, 0)}</svg>`); });
     c.fillStyle = win ? "#ffd12e" : col; c.fillRect(0, 0, 800, 1000); box(50, 60, 700, 870, 36, "#fff");
     c.save(); c.beginPath(); c.roundRect ? c.roundRect(50, 60, 700, 420, [36, 36, 0, 0]) : c.rect(50, 60, 700, 420); c.clip(); c.fillStyle = win ? "#fff0b3" : "#f3eee0"; c.fillRect(50, 60, 700, 420); if (bg) c.drawImage(bg, -20, -128, 840, 700); c.globalAlpha = .22; c.fillStyle = "#fff"; c.fillRect(50, 60, 700, 420); c.globalAlpha = 1; c.drawImage(im, 200, 82, 400, 400); c.restore();
     c.fillStyle = "#1a1a1e"; c.fillRect(50, 478, 700, 5); box(340, 80, 120, 22, 11, win ? "#ffd12e" : col);

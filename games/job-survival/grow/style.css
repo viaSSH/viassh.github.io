@@ -183,3 +183,4 @@ html[data-theme=dark] .jobs .new svg{filter:brightness(0) invert(1) opacity(.25)
 @media(prefers-reduced-motion:reduce){.task,.stage .scene.enter g{animation:none!important}}
 .pickjob{display:grid;grid-template-columns:64px 1fr;column-gap:12px;align-items:end;text-align:left;background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:6px 14px 0;overflow:hidden}.pickjob span{grid-row:1/3}.pickjob svg{display:block;width:64px;height:64px}.pickjob b{font:400 20px/1.25 var(--head)}.pickjob small{align-self:start;font-size:14px;line-height:1.35;padding-bottom:8px;color:var(--dim)}
 .up .jobcard{max-width:min(290px,36svh);margin:4px auto 0}
+.snd{position:absolute;right:10px;bottom:8px;border:2px solid var(--line);border-radius:9px;background:rgba(255,255,255,.75);color:#1a1a1e;font-size:13px;font-weight:700;padding:0 8px;height:32px;line-height:1}.snd::after{content:"";position:absolute;inset:-7px}

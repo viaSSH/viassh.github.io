@@ -1,4 +1,4 @@
-/* 얼굴: 직업마다 정한 머리, 옷, 소품을 조립한다. mood: good | ok | tired | dead */
+/* 얼굴: 직업마다 정한 머리, 옷, 소품을 조립한다. mood: good | ok | tired | edge | dead */
 "use strict";
 function avatar(a, mood = "ok") {
   a = a || {};
@@ -42,9 +42,10 @@ function avatar(a, mood = "ok") {
     good: `<path d="M44 58q5-7 10 0M66 58q5-7 10 0" fill="none" ${o}/>`,
     ok: `<circle cx="49" cy="57" r="3.4" fill="${K}"/><circle cx="71" cy="57" r="3.4" fill="${K}"/>`,
     tired: `<circle cx="49" cy="58" r="3.4" fill="${K}"/><circle cx="71" cy="58" r="3.4" fill="${K}"/><path d="M43 54h12M65 54h12" ${o}/><path d="M44 66q5 3 10 0M66 66q5 3 10 0" fill="none" stroke="#a9745a" stroke-width="2.4" stroke-linecap="round"/>`,
+    edge: `<ellipse cx="60" cy="67" rx="23" ry="7" fill="#e5372b" opacity=".35"/><circle cx="49" cy="58" r="6.5" fill="#fff" ${o}/><circle cx="71" cy="58" r="6.5" fill="#fff" ${o}/><circle cx="49" cy="58" r="2" fill="${K}"/><circle cx="71" cy="58" r="2" fill="${K}"/><path d="M41 47l12 3M79 47l-12 3" ${o}/><path d="M90 34q-7 11 0 13 7-2 0-13zM29 42q-6 9 0 11 6-2 0-11z" fill="#5cb0ff" ${o}/>`,
     dead: `<path d="M45 53l8 8m0-8l-8 8M67 53l8 8m0-8l-8 8" ${o}/>`
   }[mood];
-  const mouth = { good: `<path d="M51 70q9 11 18 0z" fill="#fff" ${o}/>`, ok: `<path d="M54 73h12" ${o}/>`, tired: `<path d="M52 75q4-5 8-1t8-1" fill="none" ${o}/>`, dead: `<ellipse cx="60" cy="74" rx="5" ry="6" fill="${K}"/>` }[mood];
+  const mouth = { good: `<path d="M51 70q9 11 18 0z" fill="#fff" ${o}/>`, ok: `<path d="M54 73h12" ${o}/>`, tired: `<path d="M52 75q4-5 8-1t8-1" fill="none" ${o}/>`, edge: `<path d="M50 72h20v7H50zM55 72v7M60 72v7M65 72v7" fill="#fff" stroke="${K}" stroke-width="2"/>`, dead: `<ellipse cx="60" cy="74" rx="5" ry="6" fill="${K}"/>` }[mood];
   const has = {
     cap: `<path d="M33 40c0-18 11-26 27-26s27 8 27 26z" fill="${tc}" ${o}/><path d="M30 40q30-10 60 0 3 7-4 7-26-8-52 0-7 0-4-7z" fill="${K}" ${o}/><circle cx="60" cy="27" r="5" fill="#f2c230" ${o}/>`,
     helmet: `<path d="M31 42c0-20 12-29 29-29s29 9 29 29z" fill="#ffd23f" ${o}/><path d="M53 14h14v24H53z" fill="#fff3a0" ${o}/><rect x="27" y="38" width="66" height="8" rx="4" fill="#ffd23f" ${o}/>`,

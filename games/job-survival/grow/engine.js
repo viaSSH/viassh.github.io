@@ -4,14 +4,14 @@
 const CARDS = {
   coffee:   { e: "☕", n: "커피 한 잔", v: 2, s: -2, d: "스트레스 2칸 회복" },
   halfday:  { e: "🌴", n: "반차", v: 0, s: -4, d: "스트레스 4칸 회복" },
-  mate:     { e: "🧑‍🤝‍🧑", n: "든든한 동료", v: 4, d: "오늘 먼저 나온 동료 1명마다 +5", per: 5 },
+  mate:     { e: "🧑‍🤝‍🧑", n: "든든한 동료", v: 4, s: -1, d: "1칸 회복. 오늘 먼저 나온 동료 1명마다 +5", per: 5 },
   passion:  { e: "🔥", n: "불타는 열정", v: 2, d: "지금 스트레스 1칸마다 +2", per: 2 },
   deadline: { e: "⏰", n: "마감의 힘", v: 1, d: "오늘 뽑은 카드 1장마다 +2", per: 2 },
-  praise:   { e: "👏", n: "뜻밖의 칭찬", v: 2, d: "다음 카드 수입이 3배" },
+  praise:   { e: "👏", n: "뜻밖의 칭찬", v: 2, s: -1, d: "1칸 회복. 다음 카드 수입이 3배" },
   backup:   { e: "🛟", n: "믿는 구석", v: 3, d: "다음 스트레스를 한 번 막음" },
   focus:    { e: "🎯", n: "초집중", v: 3, d: "스트레스가 절반 넘으면 +10", per: 10 },
   grow:     { e: "🌱", n: "쌓이는 실력", v: 4, d: "나올 때마다 수입이 2씩 커짐", per: 2 },
-  calm:     { e: "🎧", n: "평온한 오후", v: 4, d: "바로 앞 카드에 스트레스가 없었으면 +7", per: 7 },
+  calm:     { e: "🎧", n: "평온한 오후", v: 4, s: -1, d: "1칸 회복. 바로 앞 카드에 스트레스가 없었으면 +7", per: 7 },
   bonus:    { e: "🎁", n: "깜짝 보너스", v: 0, d: "오늘 번 돈의 30%를 더 받음", from: 1 },
   tidy:     { e: "🧹", n: "업무 정리", v: 2, d: "오늘 업무에서 가장 힘든 일을 치움", from: 1 },
   solid:    { e: "💼", n: "확실한 일감", v: 9, d: "조건 없이 두둑함" }
@@ -25,8 +25,8 @@ const PERKS = {
   iron:   { e: "🧠", n: "강철 멘탈", d: "스트레스 칸이 1칸 늘어요", many: true },
   early:  { e: "🌅", n: "아침형 인간", d: "하루의 첫 카드 수입이 3배" },
   edge:   { e: "🎢", n: "아슬아슬 퇴근", d: "스트레스가 1칸만 남았을 때 퇴근하면 30% 더 받아요" },
-  insure: { e: "🩹", n: "회복 탄력성", d: "번아웃이 와도 번 돈의 70%를 지켜요" },
-  peek:   { e: "👀", n: "눈치 백단", d: "다음 카드가 뭔지 미리 보여요" },
+  insure: { e: "🩹", n: "회복 탄력성", d: "번아웃이 와도 번 돈의 60%를 지켜요" },
+  tumble: { e: "🪀", n: "오뚝이", d: "하루 한 번, 번아웃이 와도 절반 확률로 버텨요" },
   fans:   { e: "📇", n: "넓은 인맥", d: "새 카드를 고를 때 4장이 나와요" },
   raise:  { e: "💵", n: "연봉 협상", d: "퇴근할 때마다 12만원을 더 받아요" },
   steady: { e: "🧘", n: "꾸준함", d: "스트레스 1칸짜리 일은 돈을 2배로 받아요" }
@@ -39,7 +39,7 @@ const DAYS = {
   friday: { e: "🍻", n: "금요일", d: "번아웃 없이 퇴근하면 25% 더" }
 };
 const Engine = {
-  GOALS: [46, 92, 170, 290, 460], DAYS: 3, LIMIT: 8,
+  GOALS: [58, 118, 220, 370, 590], DAYS: 3, LIMIT: 8,
   rng(text) {
     let a = 2166136261;
     for (const c of text) a = Math.imul(a ^ c.codePointAt(0), 16777619);
@@ -52,7 +52,8 @@ const Engine = {
     const bag = [
       ...job.easy.map(n => ({ id: "easy", e: job.emoji, n, v: 5, s: 1 })),
       ...job.hard.map(n => ({ id: "hard", e: "💢", n, v: 8, s: 2 })),
-      { id: "boom", e: "🚨", n: job.boom, v: 6, s: 4 }, Engine.card(cat.start), Engine.card("coffee")
+      { id: "boom", e: "🚨", n: job.boom, v: 6, s: 4 }, Engine.card(cat.start), Engine.card("coffee"),
+      { id: "walk", e: "🌤️", n: "창밖 보며 멍때리기", v: 1, s: -2, d: "스트레스 2칸 회복" }
     ];
     const g = { job, seed, hard, bag, perks: [], rank: 0, day: 1, n: 0, saved: 0, total: 0, best: 0, burn: 0, left: [], state: "day", log: [] };
     Engine.open(g);
@@ -65,7 +66,7 @@ const Engine = {
     g.n++;
     const r = Engine.rng(g.seed + "|day" + g.n);
     g.twist = g.rank > 0 && g.day === 2 ? Object.keys(DAYS)[Math.floor(r() * 5)] : null;
-    Object.assign(g, { pile: Engine.shuffle(g.bag, r), drawn: [], stress: g.twist === "monday" ? 2 : 0, today: 0, times: 1, shield: 0, state: "day" });
+    Object.assign(g, { pile: Engine.shuffle(g.bag, r), drawn: [], stress: g.twist === "monday" ? 2 : 0, today: 0, times: 1, shield: 0, tumbled: false, state: "day" });
     if (g.n === 1) { // 첫날 첫 두 장은 쉬운 일로 시작해 규칙을 익힌다
       const easy = g.pile.filter(c => c.id === "easy").slice(0, 2);
       g.pile = [...easy, ...g.pile.filter(c => !easy.includes(c))];
@@ -78,7 +79,7 @@ const Engine = {
     return g.pile.filter(c => c.s >= room).length / g.pile.length;
   },
   draw(g) {
-    const c = g.pile.shift(), prev = g.drawn[g.drawn.length - 1];
+    const chance = Engine.risk(g), c = g.pile.shift(), prev = g.drawn[g.drawn.length - 1];
     let v = c.v, s = c.s || 0, why = "";
     if (c.id === "mate") v += c.per * g.drawn.filter(d => d.c.id === "mate").length;
     if (c.id === "passion") v += c.per * g.stress;
@@ -102,7 +103,12 @@ const Engine = {
     }
     g.stress = Math.max(0, g.stress + s);
     g.today += v;
-    const d = { c, v, s, why };
+    let held = false;
+    if (g.stress >= Engine.limit(g) && Engine.has(g, "tumble") && !g.tumbled) { // 오뚝이: 반반의 확률로 한 칸 남기고 버틴다
+      g.tumbled = true;
+      if (Engine.rng(g.seed + "|luck" + g.n)() < .5) { held = true; g.stress = Engine.limit(g) - 1; why = "오뚝이처럼 버텼어요!"; }
+    }
+    const d = { c, v, s, why, chance, held };
     g.drawn.push(d);
     if (g.stress >= Engine.limit(g)) Engine.close(g, true);
     else if (!g.pile.length) Engine.close(g, false, true);
@@ -111,9 +117,9 @@ const Engine = {
   /* 하루 끝. burnt: 번아웃, clear: 업무함을 다 비움 */
   close(g, burnt = false, clear = false) {
     let pay = g.today, note = "";
-    if (burnt) { pay = Math.round(pay * (Engine.has(g, "insure") ? .7 : .3)); g.burn++; }
+    if (burnt) { pay = Math.round(pay * (Engine.has(g, "insure") ? .6 : .1)); g.burn++; }
     else {
-      if (clear) { pay = Math.round(pay * 1.5); note = "업무를 다 끝냈어요! 50% 더"; }
+      if (clear) { pay = Math.round(pay * 1.25); note = "업무를 다 끝냈어요! 25% 더"; }
       if (g.twist === "friday") pay = Math.round(pay * 1.25);
       if (Engine.has(g, "edge") && Engine.limit(g) - g.stress === 1) { pay = Math.round(pay * 1.3); note = note || "아슬아슬 퇴근! 30% 더"; }
       if (Engine.has(g, "raise")) pay += 12;

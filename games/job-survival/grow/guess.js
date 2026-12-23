@@ -5,7 +5,7 @@ const Guess = {
   P: { y: .93, m: .5, l: .18, n: .03 },
   /* 직업 하나가 이 질문에 그렇다고 할 정도(0~1) */
   table(jobs, questions) {
-    return questions.map(q => jobs.map(j => q.y.includes(j.id) ? this.P.y : q.m.includes(j.id) ? this.P.m : q.l.includes(j.id) ? this.P.l : this.P.n));
+    return questions.map(q => { const P = this.P; return jobs.map(j => q.y.includes(j.id) ? P.y : q.m.includes(j.id) ? P.m : q.l.includes(j.id) ? P.l : P.n); });
   },
   /* 답(yes, half, no)이 나올 확률. 셋을 더하면 1 */
   like(p, a) {
@@ -37,6 +37,7 @@ const Guess = {
   top: post => post.map((p, i) => ({ p, i })).sort((a, b) => b.p - a.p),
   /* 묶음(반도체 등) 전체의 확률이 충분히 높으면 그 묶음의 이름 */
   group(post, jobs, groups) { return Object.keys(groups).find(k => post.reduce((a, p, i) => a + (groups[k].ids.includes(jobs[i].id) ? p : 0), 0) > .9) || null; },
-  ready(post, n, max) { const t = this.top(post); return n >= max || (n >= 6 && t[0].p > .92); }
+  /* 충분히 확실하면 맞히고, 질문을 다 썼어도 1등이 애매하면 네 개까지 더 묻는다 */
+  ready(post, n, max) { const p = this.top(post)[0].p; return (n >= 6 && p > .92) || n >= max + 4 || (n >= max && p > .6); }
 };
 if (typeof module !== "undefined") module.exports = { Guess };

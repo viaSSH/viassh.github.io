@@ -117,6 +117,7 @@
     if (n >= s.floor && Guess.ready(s.post, n, s.limit)) return verdict(s);
     const q = s.q != null ? s.q : Guess.next(s.post, TABLE, s.log.map(l => l.q)); s.q = null;
     if (q < 0) return verdict(s);
+    if (!s.hunch && n > 3 && Math.max(...s.post) > .5) { s.hunch = true; say = "잠깐, 감이 왔어요. 확인만 할게요."; }
     const max = Math.max(...s.post), alive = s.post.map(p => p > max * .04), item = QUESTIONS[q];
     let done = false;
     const go = a => { if (done) return; done = true; s.log.push({ q, a }); s.post = Guess.update(s.post, TABLE[q], a); ask(s, a === "yes" ? item.say : a === "half" ? pick1(HALF) : a === "no" ? pick1(NOPE) : "괜찮아요. 다른 걸 물어볼게요."); };
@@ -131,8 +132,20 @@
     s.alive = alive;
     live.textContent = item.q;
   }
+  /* 틀렸을 때만, 어떤 답이 오답으로 이어졌는지 남긴다: 질문 번호(36진수 두 자리) + 답 한 글자. 직접 적은 글은 넣지 않는다 */
+  const trail = s => ({ q_version: QUESTIONS.length, answers: s.log.map(l => l.q.toString(36).padStart(2, "0") + l.a[0]).join("").slice(0, 99) });
+  /* 1등이 애매하면 억지로 찍지 않고 셋을 내민다 */
+  function shortlist(s, three) {
+    const hit = j => { track("guess_result", { job_id: j.id, correct: true, shortlist: true, tries: s.wrong.length + 1, questions: s.log.length }); begin(j, "quiz"); };
+    show("give", false, el("div.say", { style: "margin-top:14px" }, el("span", { html: interviewer() }), el("p", null, "거의 다 왔는데… 이 셋 중에 있어요. 제 촉을 걸게요.")),
+      el("h2", { style: "font-size:32px;margin:16px 0 4px" }, "혹시 이 중에 있나요?"),
+      el("div.btns", null, three.map(j => el("button.pickjob", { type: "button", onclick: () => hit(j) }, el("span", { html: faceOf(j, "good") }), el("b", null, j.name), el("small", null, j.tell))),
+        btn("", "셋 다 아니에요", () => { s.wrong.push(...three.map(j => j.id)); replay(s); giveUp(s); }), btn(".plain", "이전 질문으로", () => { s.q = s.log.pop().q; replay(s); s.alive = null; ask(s, "다시 답해 주세요."); })));
+    live.textContent = "이 중에 있나요? " + three.map(j => j.name).join(", ");
+  }
   function verdict(s) {
-    const t = Guess.top(s.post), j = JOBS[t[0].i], sure = Math.min(99, Math.round(t[0].p * 100)), tries = s.wrong.length;
+    const best = Guess.top(s.post); if (best[0].p < .55) return shortlist(s, best.slice(0, 3).map(x => JOBS[x.i]));
+    const t = best, j = JOBS[t[0].i], sure = Math.min(99, Math.round(t[0].p * 100)), tries = s.wrong.length;
     show("verdict", false,
       el("div.badge", { job: catOf(j).color }, el("div.slot"), el("div.face", { html: faceOf(j, "good") + `<b>${j.emoji}</b>` }),
         el("p", null, tries ? "그렇다면 혹시…" : "당신은…"), el("h2", null, j.name), el("p.tell", null, j.tell),
@@ -142,7 +155,7 @@
         groupOf(j) && btn("", GROUPS[groupOf(j)].but, () => pickFrom(s, JOBS.filter(x => x !== j && groupOf(x) === groupOf(j)), j)),
         btn("", "아니에요", () => {
           s.wrong.push(j.id); replay(s);
-          if (tries >= 2) return giveUp(s);
+          if (s.wrong.length >= 3) return giveUp(s);
           s.limit = s.log.length + 4; s.floor = s.log.length + 2; s.alive = null;
           ask(s, tries ? "이런, 자존심이 상하네요. 마지막 기회를 주세요." : "아, 아깝다! 몇 개만 더 물어볼게요.");
         }),
@@ -151,13 +164,13 @@
   }
   /* 큰 갈래는 맞고 세부 직무만 틀렸을 때 */
   function pickFrom(s, list, guessed) {
-    const got = j => { track("guess_result", { job_id: j.custom ? "custom" : j.id, correct: false, group_correct: true, tries: s.wrong.length + 1, questions: s.log.length, guessed: guessed.id }); begin(j, "quiz"); };
+    const got = j => { track("guess_result", { job_id: j.custom ? "custom" : j.id, correct: false, group_correct: true, tries: s.wrong.length + 1, questions: s.log.length, guessed: guessed.id, ...trail(s) }); begin(j, "quiz"); };
     show("give", false, el("h2", { style: "font-size:32px;margin:14px 0 4px" }, "정확히 어떤 일을 하세요?"),
       el("div.btns", null, list.map(j => btn("", `${j.emoji} ${j.name.replace(GROUPS[groupOf(guessed)].cut || "", "")}`, () => got(j))), btn(".plain", "여기에 없어요. 직접 적기", () => chooser("직업 찾기", got, guessed))));
   }
   function giveUp(s) {
     const base = JOBS[Guess.top(s.post)[0].i], near = Guess.top(s.post).slice(0, 5).map(x => JOBS[x.i]);
-    const got = j => { track("guess_result", { job_id: j.custom ? "custom" : j.id, correct: false, tries: 3, questions: s.log.length, guessed: s.wrong.join(",") }); begin(j, "quiz"); };
+    const got = j => { track("guess_result", { job_id: j.custom ? "custom" : j.id, correct: false, tries: 3, questions: s.log.length, guessed: s.wrong.join(",").slice(0, 99), ...trail(s) }); begin(j, "quiz"); };
     show("give", false, el("div.say", { style: "margin-top:14px" }, el("span", { html: faceOf({ id: "xx", look: { hair: "comb", top: "suit", topColor: "#24334d", extras: ["glasses"] } }, "tired") }), el("p", null, "제가 졌어요. 정답을 알려 주시겠어요?")),
       el("h2", { style: "font-size:32px;margin:16px 0 4px" }, "무슨 일을 하세요?"),
       el("div.btns", null, near.map(j => btn("", `${j.emoji} ${j.name}`, () => got(j))), btn(".main", "다른 직업 찾기 · 직접 적기", () => chooser("직업 찾기", got, base))));

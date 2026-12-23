@@ -30,7 +30,11 @@ header:
 </div>
 <div class="home">
   <section>
-    <h2>많이 찾는 글</h2>
+    <h2>개발 도구</h2>
+    <ul class="picks">
+      <li><a href="/tools/jenkins-upgrade-checker/"><b>레거시 젠킨스 업그레이드 진단기</b><span>최신 LTS까지 올리는 순서와 위험한 플러그인 확인하기</span></a></li>
+    </ul>
+    <h2 style="margin-top:36px">많이 찾는 글</h2>
     <ul class="picks">
       {% for pick in site.data.picks %}<li><a href="{{ pick.url }}"><b>{{ pick.name }}</b><span>{{ pick.text }}</span></a></li>
       {% endfor %}

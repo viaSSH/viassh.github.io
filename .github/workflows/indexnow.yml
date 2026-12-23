@@ -1,0 +1,149 @@
+name: IndexNow ping
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '_posts/**'
+      - 'games/**'
+      - 'tools/**'
+      - '_pages/**'
+      - '_data/**'
+      - 'index.html'
+      - 'about*'
+      - 'llms.txt'
+      - 'sitemap.xml'
+      - 'robots.txt'
+      - '_config.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: indexnow-ping
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SITE_URL: https://viassh.github.io
+      SITE_HOST: viassh.github.io
+      INDEXNOW_KEY: 14c5237da8ad170c518f50086fe12c19
+      INDEXNOW_ENDPOINT: https://api.indexnow.org/indexnow
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+
+    steps:
+      - name: Wait for GitHub Pages deployment
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          echo "Waiting for GitHub Pages build of commit ${GITHUB_SHA} ..."
+          deadline=$((SECONDS + 600))
+          api_seen=0
+          deployed=0
+          while [ $SECONDS -lt $deadline ]; do
+            state=$(gh api "repos/${GITHUB_REPOSITORY}/pages/builds/latest" --jq '.commit + " " + .status' 2>/dev/null || true)
+            if [ -n "${state}" ]; then
+              api_seen=1
+              echo "latest pages build: ${state}"
+              if [ "${state}" = "${GITHUB_SHA} built" ]; then
+                deployed=1
+                break
+              fi
+              if [ "${state}" = "${GITHUB_SHA} errored" ]; then
+                echo "::error::GitHub Pages build errored for ${GITHUB_SHA}"
+                exit 1
+              fi
+            else
+              echo "pages builds API not available yet"
+            fi
+            # If the API is unreachable for a while, fall back to a fixed wait.
+            if [ "${api_seen}" -eq 0 ] && [ $SECONDS -ge 120 ]; then
+              echo "Pages API unavailable; falling back to a 90s wait."
+              sleep 90
+              break
+            fi
+            sleep 10
+          done
+          if [ "${deployed}" -eq 1 ]; then
+            echo "Pages build is live for ${GITHUB_SHA}."
+          else
+            echo "::warning::Pages deployment not confirmed by API; continuing after wait, key check will verify."
+          fi
+
+      - name: Verify IndexNow key file is live
+        run: |
+          set -euo pipefail
+          url="${SITE_URL}/${INDEXNOW_KEY}.txt"
+          for attempt in $(seq 1 30); do
+            body=$(curl -fsS "${url}?nocache=${GITHUB_RUN_ID}-${attempt}" 2>/dev/null || true)
+            if [ "${body}" = "${INDEXNOW_KEY}" ]; then
+              echo "Key file OK: ${url} (attempt ${attempt})"
+              exit 0
+            fi
+            echo "Key file not live yet (attempt ${attempt}): body='${body}'"
+            sleep 10
+          done
+          echo "::error::Key file not served correctly at ${url}"
+          exit 1
+
+      - name: Send sitemap URLs to IndexNow
+        run: |
+          set -euo pipefail
+          curl -fsS "${SITE_URL}/sitemap.xml?ts=$(date +%s)" -o sitemap.xml
+          python3 - <<'PY' > payload.json
+          import json, os, urllib.parse, xml.etree.ElementTree as ET
+          host = os.environ["SITE_HOST"]
+          key = os.environ["INDEXNOW_KEY"]
+          root = ET.parse("sitemap.xml").getroot()
+          locs = root.findall(".//{*}loc") or root.findall(".//loc")
+          urls, seen = [], set()
+          for loc in locs:
+              u = (loc.text or "").strip()
+              if not u:
+                  continue
+              p = urllib.parse.urlparse(u)
+              if p.scheme not in ("http", "https") or p.netloc != host:
+                  continue
+              if u in seen:
+                  continue
+              seen.add(u)
+              urls.append(u)
+          urls = urls[:10000]
+          payload = {
+              "host": host,
+              "key": key,
+              "keyLocation": f"https://{host}/{key}.txt",
+              "urlList": urls,
+          }
+          print(json.dumps(payload, ensure_ascii=False))
+          PY
+          count=$(python3 -c "import json;print(len(json.load(open('payload.json'))['urlList']))")
+          echo "Sitemap URLs to submit: ${count}"
+          python3 -c "import json;[print(' -',u) for u in json.load(open('payload.json'))['urlList']]"
+          if [ "${count}" -eq 0 ]; then
+            echo "::error::No URLs found in sitemap"
+            exit 1
+          fi
+          code=$(curl -sS -o response.txt -w "%{http_code}" -X POST "${INDEXNOW_ENDPOINT}" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            --data-binary @payload.json || true)
+          echo "IndexNow HTTP status: ${code}"
+          echo "IndexNow response body:"
+          cat response.txt
+          echo
+          case "${code}" in
+            200|202)
+              echo "IndexNow ping accepted (HTTP ${code})."
+              ;;
+            *)
+              echo "::error::IndexNow ping failed with HTTP ${code}"
+              exit 1
+              ;;
+          esac

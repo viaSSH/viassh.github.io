@@ -5,7 +5,7 @@
   const app = document.getElementById("app"), live = document.getElementById("live");
   const track = (n, p) => { try { if (typeof gtag === "function") gtag("event", n, { language_ui: "ko", version: "grow", ...p }); } catch (e) {} };
   const TABLE = Guess.table(JOBS, QUESTIONS), jobOf = id => JOBS.find(j => j.id === id);
-  const catOf = j => CATS[j.cat], won = n => n.toLocaleString("ko-KR") + "만원", rankName = (j, r) => r > 4 ? "전설" : catOf(j).ranks[r];
+  const catOf = j => CATS[j.cat], won = n => n.toLocaleString("ko-KR") + "만원", rankName = (j, r) => r > 4 ? "전설" : ranksOf(j)[r];
   const pick1 = a => a[Math.floor(Math.random() * a.length)];
 
   function el(sel, props, ...kids) {
@@ -80,14 +80,19 @@
     return j ? el("p.friend", null, r >= 1 && r <= 5 ? `친구는 ${j.name}, ‘${rankName(j, r)}’까지 컸어요. 당신은요?` : `친구의 직업은 ${j.name}! 당신은요?`) : null;
   }
   function intro() {
+    keys = null;
+    const relay = query.get("k") && jobOf(query.get("j")) && unpack(jobOf(query.get("j")), query.get("k"));
+    if (relay) { query.delete("k"); return show("up", false, el("p", { style: "font-weight:700;margin-top:18px" }, "친구가 여기까지 키웠어요"), el("p.big", { style: "font-size:clamp(32px,10vw,46px)" }, `${relay.job.name} · ${rankName(relay.job, relay.rank)}`), face(relay.job, "good"), rankLine(relay, relay.rank),
+      el("div.receipt", null, el("p", { style: "font-weight:700;font-size:18px" }, `전설까지 승진 ${5 - relay.rank}번 남았어요`), el("p", { style: "color:var(--dim)" }, "친구가 못다 한 전설, 대신 이뤄 주실래요?")),
+      el("div.btns", null, btn(".main", "내가 이어서 키우기", () => begin(relay.job, "relay", { from: relay })), btn("", "내 직업부터 맞혀 보기", quiz), btn(".plain", "처음 화면으로", intro))); }
     const mine = save.daily[today()], some = ["cook", "nurse", "backend", "police", "teacher", "farmer", "designer", "builder", "barista", "doctor", "fire", "youtuber", "chipprocess", "hair", "homemaker", "delivery", "marketer", "vet"].map(jobOf);
     show("intro", false, friend(),
       el("h1", null, "당신의 직업,", el("br"), "맞혀 볼게요"),
       el("p.lead", null, `몇 가지만 답하면 직업 ${JOBS.length}개 중에서 찾아내요. 맞히면 그 직업을 신입부터 전설까지 키워 보세요.`),
       el("div.crowd", { "aria-hidden": "true" }, some.map((j, i) => el("span", { html: faceOf(j, ["ok", "good", "tired"][i % 3]) }))),
       el("div.btns", null,
-        btn(".main", "내 직업 맞혀 봐", () => quiz()),
-        save.run && btn("", `이어서 키우기: ${save.run.name}`, resume),
+        save.run && jobOf(save.run.id) && el("button.carry", { type: "button", onclick: resume }, el("span", { html: faceOf(jobOf(save.run.id), "good") }), el("b", null, "이어서 키우기"), el("small", null, `${save.run.name} · ${rankName(jobOf(save.run.id), save.run.rank)}, 전설까지 ${5 - save.run.rank}번`)),
+        btn(save.run ? "" : ".main", "내 직업 맞혀 봐", () => quiz()),
         el("div.two", null, btn("", mine ? `오늘 ${won(mine.total)}` : "오늘의 직업", daily), btn("", `명함첩 ${met()}/${JOBS.length}`, cards))));
   }
 
@@ -161,7 +166,7 @@
   /* ── 키우기 ── */
   function begin(job, source, opt = {}) {
     const start = () => {
-      const g = Engine.run(job, catOf(job), opt); g.date = opt.date || null; g.source = source;
+      const g = opt.from || Engine.run(job, catOf(job), opt); g.date = opt.date || null; g.source = source;
       track("game_start", { job_id: job.id, source, mode: g.date ? "daily" : "free", hard: g.hard });
       store(g); play(g);
     };
@@ -171,7 +176,7 @@
         el("li", null, el("span.pic", { "aria-hidden": "true" }, "💵"), el("div", null, el("b", null, "일하면 돈이 쌓여요"), "뒤집힌 카드를 한 장씩 까면 업무가 나와요.")),
         el("li", null, el("span.pic", { "aria-hidden": "true" }, "🤯"), el("div", null, el("b", null, "회복이냐, 번아웃이냐"), "커피가 나오면 스트레스가 내려가요. 힘든 일이 나오면 올라가고, 칸이 다 차면 번아웃! 그날 번 돈의 10%만 남아요.")),
         el("li", null, el("span", { html: EXIT.replace('fill="#fff"', 'fill="#d9f2e5"') }), el("div", null, el("b", null, "멈추는 건 내 선택"), "퇴근하면 오늘 번 돈을 전부 지켜요.")),
-        el("li", null, el("span.pic", { "aria-hidden": "true" }, "🏁"), el("div", null, el("b", null, "다섯 번 승진하면 끝!"), "3일마다 목표 금액을 채우면 승진, 못 채우면 거기서 끝나요. 한 판은 5분쯤이에요."))),
+        el("li", null, el("span.pic", { "aria-hidden": "true" }, "🏁"), el("div", null, el("b", null, "다섯 번 승진하면 끝!"), "3일 안에 목표 금액을 모으면 승진해요. 못 모으면 그 직급에서 다시 도전해요. 7분쯤이면 전설까지 갈 수 있어요."))),
       el("div.btns", null, btn(".main", `${job.name}${ro(job.name)} 첫 출근`, () => { save.seen = true; persist(); start(); })));
   }
   const ro = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 && c % 28 !== 8 ? "으로" : "로"; };
@@ -192,43 +197,38 @@
   }
 
   const CLOCK = ["오전 9시", "오전 10시", "오전 11시", "오후 1시", "오후 2시", "오후 3시", "오후 4시", "오후 5시", "저녁 6시", "저녁 7시", "저녁 8시", "밤 9시", "밤 10시", "밤 11시", "자정", "새벽 1시", "새벽 2시", "새벽 3시"];
-  /* 일터 그림: 일할수록 창밖이 어두워지고, 승진할수록 자리가 좋아진다 */
+  /* 일터: 배경은 분야마다 다르고, 위험해질수록 난리가 난다. 일할수록 어두워지고, 승진할수록 자리가 좋아진다 */
   function scene(g) {
-    const n = g.drawn.length, t = Math.min(1, n / 11), c = catOf(g.job).color, L = Engine.limit(g), burnt = g.stress >= L;
-    const mood = burnt ? "dead" : Engine.risk(g) >= .3 ? "edge" : g.stress / L > .6 || Engine.risk(g) > 0 ? "tired" : g.today > 25 ? "good" : "ok", r = g.rank, K = 'stroke="#1a1a1e" stroke-width="2.5" stroke-linejoin="round"';
-    const sky = t < .45 ? 0 : t < .75 ? 1 : 2, tall = [[14, 40], [40, 62], [62, 34], [88, 52], [112, 70]];
-    const win = `<g><rect x="16" y="22" width="${112 + r * 12}" height="92" fill="${["#8fd3f5", "#ff9d5c", "#1c2350"][sky]}" ${K}/>${sky < 2 ? `<circle cx="${100 + r * 8}" cy="${40 + t * 70}" r="13" fill="${sky ? "#ffe08a" : "#fff3b0"}"/>` : `<circle cx="104" cy="44" r="10" fill="#fff3b0"/><circle cx="99" cy="41" r="9" fill="#1c2350"/>`}` +
-      `<svg x="17" y="23" width="${110 + r * 12}" height="90">${[...tall, [136, 48], [158, 64]].map(([x, h]) => `<rect x="${x - 10}" y="${90 - h * .8}" width="20" height="80" fill="${["#5fa6cc", "#b5563c", "#0f1433"][sky]}"/>${sky ? [0, 1, 2].map(k => `<rect x="${x - 5 + (k % 2) * 7}" y="${98 - h * .8 + k * 12}" width="4" height="5" fill="#ffe08a"/>`).join("") : ""}`).join("")}</svg><path d="M${72 + r * 6} 22v92" ${K}/></g>`;
+    const n = g.drawn.length, t = n / 11, sky = t < .45 ? 0 : t < .75 ? 1 : 2, risk = Engine.risk(g), burnt = g.state !== "day" && g.last && g.last.burnt, r = g.rank;
+    const lv = burnt ? 3 : risk >= .3 ? 2 : risk > 0 || g.stress / Engine.limit(g) > .6 ? 1 : 0, mood = ["ok", "tired", "edge", "dead"][lv], K = 'stroke="#1a1a1e" stroke-width="2.5" stroke-linejoin="round"';
+    const [top, side] = Scenes.table(g.job), label = `${g.job.name} · ${rankName(g.job, r)}`, size = Math.min(14, 188 / label.length * 1.12);
     const own = [
-      r >= 1 ? `<g transform="translate(306 118)"><path d="M0 0c-18-8-16-26-8-34 4 10 8 14 8 34zM2 0C6-22 16-34 26-34 28-16 18-4 2 0zM0-2c-4-20 0-36 6-44 8 12 6 30-2 44z" fill="#3f9b57" ${K}/><path d="M-13 0h28l-4 26H-9z" fill="#c9653a" ${K}/></g>` : "",
-      r >= 2 ? `<path d="M262 150v-24l-18-16" fill="none" stroke="#1a1a1e" stroke-width="4"/><path d="M254 100l-22 14 13 13z" fill="#ffd12e" ${K}/>` : "",
-      r >= 3 ? `<path d="M246 62h96" ${K} stroke-width="5"/><g fill="#ffc928" ${K}><path d="M262 36h18v10q-9 12-18 0zM268 52h6v8h-6z"/><path d="M296 32h18v12q-9 12-18 0zM302 52h6v8h-6z"/></g>` : `<g transform="rotate(-3 296 50)"><rect x="270" y="24" width="50" height="50" fill="#fff" ${K}/><text x="295" y="60" font-size="30" text-anchor="middle">${g.job.emoji}</text></g>`,
-      r >= 3 ? `<rect x="316" y="18" width="30" height="30" fill="#fff" ${K}/><text x="331" y="40" font-size="19" text-anchor="middle">${g.job.emoji}</text>` : "",
-      r >= 4 ? `<path d="M132 74h96v82h-96z" fill="#7a1f1f" ${K}/><path d="M146 88v50M214 88v50" stroke="#ffc928" stroke-width="3"/>` : ""
+      r >= 1 ? `<g transform="translate(332 256) scale(.8)"><path d="M0 0c-18-8-16-26-8-34 4 10 8 14 8 34zM2 0C6-22 16-34 26-34 28-16 18-4 2 0zM0-2c-4-20 0-36 6-44 8 12 6 30-2 44z" fill="#3f9b57" ${K}/><path d="M-13 0h28l-4 26H-9z" fill="#c9653a" ${K}/></g>` : "",
+      r >= 2 ? `<path d="M246 262v-16h18v16zM264 249h6v8h-6" fill="#fff" ${K}/>` : "",
+      r >= 3 ? `<g fill="#ffc928" ${K}><path d="M18 238h20v11q-10 13-20 0zM25 256h6v8h-6z"/><path d="M48 230h22v13q-11 14-22 0zM56 250h6v14h-6z"/></g>` : ""
     ];
-    return `<svg viewBox="0 0 360 180" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${CLOCK[Math.min(17, n)]}, 일하는 중">
-      <rect width="360" height="180" fill="${sky === 2 ? "#5b5570" : sky ? "#f3cfa8" : "#f6ead0"}"/><rect y="146" width="360" height="40" fill="${c}" opacity=".5"/>${win}${own.join("")}
-      <svg x="122" y="44" width="116" height="116" viewBox="0 0 120 120">${faceOf(g.job, mood).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>
-      <path d="M84 150h192l10 14H74z" fill="${["#c99a62", "#c99a62", "#a8703c", "#7d4a26", "#4a2616"][r]}" ${K}/><path d="M80 164h200v20H80z" fill="${["#b3844d", "#b3844d", "#8f5c2f", "#673b1d", "#381b0f"][r]}" ${K}/>
-      <rect x="138" y="162" width="84" height="16" rx="3" fill="${r > 3 ? "#ffc928" : "#fff"}" ${K}/><text x="180" y="174.5" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1a1a1e">${rankName(g.job, r)}</text>
-      ${g.drawn.slice(-7).map((d, k) => `<rect x="${92 + (k % 2)}" y="${144 - k * 5}" width="30" height="6" fill="#fff" stroke="#1a1a1e" stroke-width="1.6"/>`).join("")}
-      <g transform="translate(18 124)"><rect width="78" height="22" rx="5" fill="#1a1a1e"/><text x="39" y="16" font-size="14" font-weight="700" text-anchor="middle" fill="#ffd12e">${CLOCK[Math.min(17, n)]}</text></g></svg>`;
+    return `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${CLOCK[Math.min(17, n)]}, ${label}, ${["평온한 일터", "슬슬 바쁜 일터", "난리 난 일터", "번아웃"][lv]}">
+      <g class="l-back">${Scenes.art(g.job, lv, sky)}</g>${sky ? `<rect width="360" height="300" fill="#1c1540" opacity="${sky === 2 ? .26 : .07}"/>` : ""}
+      ${r >= 4 ? `<path d="M112 262V120q68-46 136 0v142z" fill="#7a1f1f" ${K}/><path d="M124 256V130M236 256V130" stroke="#ffc928" stroke-width="4"/>` : ""}
+      <g class="l-mid"><svg x="100" y="108" width="160" height="160" viewBox="0 0 120 120">${faceOf(g.job, mood).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g><g class="l-front">${own.join("")}
+      <path d="M-10 262h380v40H-10z" fill="${top}" ${K}/><rect x="-10" y="286" width="380" height="20" fill="${side}" opacity=".35"/>
+      <rect x="82" y="266" width="196" height="25" rx="4" fill="${r > 3 ? "#ffc928" : "#fff"}" ${K}/><text x="180" y="${278.5 + size * .36}" font-size="${size}" font-weight="700" text-anchor="middle" fill="#1a1a1e">${label.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</text></g></svg>`;
   }
   /* 지금 어디쯤인지: 승진 단계와 끝(전설) */
-  const rankLine = (g, at) => el("div.rankline", { role: "img", "aria-label": `승진 단계 ${at + 1}/6, 전설이 되면 끝` }, [...catOf(g.job).ranks, "🏁 전설"].map((n, i) => el("span" + (i < at ? ".on" : i === at ? ".on.me" : ""), null, n)));
+  const rankLine = (g, at) => el("div.rankline", { role: "img", "aria-label": `승진 단계 ${at + 1}/6, 지금 ${rankName(g.job, at)}${at < 5 ? `, 다음 ${rankName(g.job, at + 1)}` : ""}. 전설이 되면 끝` }, [0, 1, 2, 3, 4, 5].map(i => el("span" + (i < at ? ".on" : i === at ? ".on.me" : i === at + 1 || i === 5 ? ".next" : ""), null, i === at || i === at + 1 || i === 5 ? (i === 5 ? "🏁 전설" : rankName(g.job, i)) : i < at ? "✓" : "?")));
   /* 이번 승진 목표: 남은 날과 모은 돈 */
   function goalBar(g, extra) {
     if (g.state !== "day") extra = 0; // 하루가 끝나면 오늘 수입은 이미 모은 돈에 들어 있다
     const goal = Engine.goal(g), left = Math.max(0, goal - g.saved - extra), a = Math.min(goal, g.saved), next = g.rank === 4 ? "전설" : rankName(g.job, g.rank + 1), playing = g.state === "day";
-    const days = el("span.days", { role: "img", "aria-label": `3일 중 ${g.day}일째` }, [1, 2, 3].map(d => el("i" + (d < g.day || (d === g.day && !playing) ? ".done" : d === g.day ? ".me" : ""), null, d < 3 ? `${d}일` : "마감")));
-    return el("div.goal", null, el("div", null, el("strong", null, left ? `${next}까지 ${won(left)}` : `목표 달성! ${playing ? "퇴근하면 승진" : "승진"}`), days),
+    const rest = Engine.DAYS - g.day + (playing ? 1 : 0), days = el("span.days" + (rest < 2 ? ".last" : ""), null, rest < 1 ? "마감" : rest === 1 ? (playing ? "오늘 마감!" : "하루 남음") : `${rest}일 남음`), head = left ? `${next}까지 ${won(left)}` : `목표 달성!${playing ? " 퇴근하면 승진" : " 승진"}`;
+    return el("div.goal", null, el("div", null, el("strong" + (head.length > 11 ? ".long" : ""), null, head), days),
       el("div.track", { role: "img", "aria-label": `목표 ${goal}만원 중 ${g.saved + extra}만원` }, el("i", { style: `width:${a / goal * 100}%` }), el("i", { style: `width:${Math.min(100 - a / goal * 100, extra / goal * 100)}%` })));
   }
   function coach(g) {
     const n = g.drawn.length, r = Engine.risk(g);
-    if (!n && g.day === 1 && g.n > 1) return `${rankName(g.job, g.rank)} 첫날! 3일 안에 ${won(Engine.goal(g))}을 모으면 승진, 못 모으면 여기서 끝이에요.`;
+    if (!n && g.day === 1 && g.n > 1) return `${rankName(g.job, g.rank)} 첫날! 3일 안에 ${won(Engine.goal(g))}을 모으면 승진이에요.`;
     if (!n && g.day === 3) return `마지막 날이에요. 오늘 ${won(Math.max(1, Engine.goal(g) - g.saved))}을 벌어야 승진해요.`;
-    if (g.n > 1) return n ? null : "오늘은 얼마나 벌고 퇴근할까요?";
+    if (g.n > 1) return n ? null : `${CLOCK[0]}, 출근했어요. 오늘은 얼마나 벌까요?`;
     // 규칙 안내는 첫날에 한 번씩만
     if (!n) return "뒤집힌 카드를 한 장 까 볼까요?";
     if (r > 0 && !g.warned) { g.warned = true; return "카드가 붉어질수록 번아웃이 가까워요. 오면 오늘 번 돈을 거의 잃어요."; }
@@ -246,15 +246,16 @@
   }
   function play(g) {
     const L = Engine.limit(g), sc = el("div.scene", { html: scene(g) }), tw = g.twist && DAYS[g.twist], goal = el("div"), now = el("div.now"), pile = el("button.pile", { type: "button", onclick: () => bagView(g) }), act = el("div.act");
-    const cash = el("b", null, "0"), cashBox = el("div.gauge.cash", null, el("span", null, "오늘 번 돈"), el("p", null, cash, "만원"));
-    const cells = el("div.cells", null, Array.from({ length: L }, () => el("i"))), level = el("b"), heatBox = el("div.gauge.heat", null, el("span", null, "스트레스 ", level), cells);
+    const cash = el("b", null, "0"), cashBox = el("div.gauge.cash", null, el("span", null, "오늘"), el("p", null, cash, "만원"));
+    const cells = el("div.cells", null, Array.from({ length: L }, () => el("i"))), heatBox = el("div.gauge.heat", { role: "img" }, el("span", null, "스트레스"), cells);
     if (tw) sc.append(el("div.twist", null, `${tw.e} 오늘은 ${tw.n}: ${tw.d}`));
-    let sure = false, lock = 0, busy = false, timers = [];
+    let lock = 0, busy = false, timers = [];
     const later = (f, ms) => timers.push(setTimeout(f, calmMode() ? 0 : ms));
-    show("play", true, el("div.top", null, el("span", null, `${g.job.emoji} ${g.job.name}`), el("button", { type: "button", onclick: e => { if (sure) return intro(); sure = true; const b = e.currentTarget; b.textContent = "정말 나갈까요?"; setTimeout(() => { sure = false; b.textContent = "나가기"; }, 2500); } }, "나가기")),
-      rankLine(g, g.rank), goal, sc, el("div.gauges", null, cashBox, heatBox), now, pile, act);
+    const exit = el("button.exit-x", { type: "button", "aria-label": "그만하기", onclick: () => { if (busy) return; settle(); if (g.state !== "day") return dayEnd(g); pause(g); } }, "그만하기");
+    const stage = el("div.stage", { style: `--top:${Scenes.table(g.job)[0]};--side:${Scenes.table(g.job)[1]}` }, sc, el("div.table", null, now, pile));
+    show("play", true, el("div.head", null, goal, exit), el("div.gauges", null, cashBox, heatBox), stage, act);
     const setCash = v => { cash.textContent = v; };
-    const setHeat = v => { [...cells.children].forEach((c, i) => c.classList.toggle("on", i < v)); level.textContent = `${Math.min(v, L)}/${L}`; heatBox.classList.toggle("hot", v >= L - 2); };
+    const setHeat = v => { [...cells.children].forEach((c, i) => c.classList.toggle("on", i < v)); heatBox.setAttribute("aria-label", `스트레스 ${L}칸 중 ${Math.min(v, L)}칸`); heatBox.classList.toggle("hot", v >= L - 2); };
     const pop = (n, cls) => { n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop"); };
     /* 숫자는 하나씩 올라가고 스트레스는 한 칸씩 찬다 */
     const roll = (from, to, ms, set) => { const steps = Math.min(12, Math.abs(to - from)) || 1; for (let i = 1; i <= steps; i++) later(() => set(Math.round(from + (to - from) * i / steps)), ms * i / steps); };
@@ -277,7 +278,7 @@
       act.replaceChildren(...[!first && el("button.go", { type: "button", onclick: leave, html: EXIT + "퇴근하기" }), el("button.work" + (first ? ".solo" : ""), { type: "button", onclick: work }, first ? "첫 카드 까기" : "한 장 더")].filter(Boolean));
     };
     const settle = () => { timers.forEach(clearTimeout); timers = []; document.querySelectorAll(".fly").forEach(n => n.remove()); goal.replaceChildren(goalBar(g, g.today)); setCash(g.today); setHeat(g.stress); drawPile(); };
-    const tip = under => { const t = coach(g); return t ? el("p.coach" + (under ? ".under" : ""), null, t) : null; };
+    const tip = () => { const t = coach(g); return t ? el("p.coach", null, t) : null; };
     const work = () => {
       if (g.state !== "day" || busy || Date.now() - lock < 250) return;
       settle(); busy = true;
@@ -288,15 +289,28 @@
       if (r > 0) heatBox.classList.add("beat");
       setTimeout(() => { if (now.isConnected) reveal(); }, wait);
     };
+    /* 카드를 깐 직후에만 1초쯤 배경이 반응한다. 고민하는 동안은 멈춰 있다 */
+    const react = k => {
+      if (calmMode()) return;
+      sc.querySelector(".react-fx")?.remove();
+      const e = Scenes.react(g.job)[k], n = k === "burn" ? 7 : k === "heal" ? 3 : 1;
+      const fx = el("div.react-fx." + k, { "aria-hidden": "true" }, Array.from({ length: n }, (_, i) => el("i", { style: `--x:${k === "burn" ? 6 + i * 14 : k === "heal" ? [24, 50, 76][i] : 0}%;--d:${k === "burn" ? (i * 5 % 7) * .06 : i * .09}s` }, e)));
+      sc.append(fx); sc.classList.remove("cam-work", "cam-heal", "cam-burn"); void sc.offsetWidth; sc.classList.add("live", "cam-" + k);
+      setTimeout(() => { fx.remove(); if (!sc.querySelector(".react-fx")) sc.classList.remove("live", "cam-" + k); }, 1150);
+    };
     const reveal = () => {
       busy = false; lock = Date.now(); heatBox.classList.remove("beat");
-      const was = { today: g.today, stress: g.stress }, d = Engine.draw(g), over = g.state !== "day", burnt = over && g.last.burnt;
+      const r0 = Engine.risk(g), was = { today: g.today, stress: g.stress }, d = Engine.draw(g), over = g.state !== "day", burnt = over && g.last.burnt;
+      const type = { easy: "easy", hard: "hard", boom: "boom", coffee: "heal", walk: "heal", halfday: "heal" }[d.c.id], line = type ? Lines.pick(g, type) : { n: d.c.n };
+      d.e = line.e || d.c.e; d.n = line.n;
       const diff = Math.min(L, g.stress) - was.stress, close = d.chance > 0 && !burnt;
       const kind = burnt ? "burn" : d.c.s < 0 ? "heal" : d.s > 0 ? "load" : "free";
       const shout = burnt ? "번아웃! 오늘은 여기까지" : d.held ? "버텼다!" : kind === "heal" ? (close ? "살았다! 회복" : diff ? "회복!" : "여유 만점") : close ? "휴, 넘겼다" : kind === "load" ? (d.s >= 3 ? "큰일 났다" : "업무") : "꿀 카드!";
       const money = el("span.fx." + (d.v ? "plus" : "same"), null, d.v ? `+${d.v}만원` : "수입 없음");
       const heat = el("span.fx." + (diff > 0 ? "minus" : diff < 0 ? "cool" : "same"), null, diff > 0 ? `스트레스 +${d.s}` : diff < 0 ? `스트레스 −${-diff}` : "스트레스 그대로");
-      now.replaceChildren(...[el("div.task." + kind, null, el("span.em", { "aria-hidden": "true" }, d.c.e), el("em", null, shout), el("b", null, d.c.n), el("div.fxs", null, money, heat), d.why && el("small", null, d.why)), tip(true)].filter(Boolean));
+      now.replaceChildren(...[el("div.task." + kind + (r0 >= .3 ? ".from-edge" : r0 > 0 ? ".from-warn" : ""), null, el("span.em", { "aria-hidden": "true" }, d.e), el("em", null, shout), el("b", null, d.n), el("div.fxs", null, money, heat), d.why && el("small", null, d.why))]);
+      sc.querySelector(".hint")?.remove();
+      const hint = coach(g); if (hint) sc.append(el("div.twist.hint", null, hint));
       if (!calmMode() && (burnt || kind === "heal" && diff || close)) { const f = el("div.flash." + (burnt ? "burn" : kind === "heal" ? "heal" : "phew"), { "aria-hidden": "true" }); document.body.append(f); setTimeout(() => f.remove(), 700); }
       try { if (navigator.vibrate) navigator.vibrate(burnt ? [80, 40, 160] : kind === "heal" ? 20 : d.s >= 3 ? 60 : 0); } catch (e) {}
       if (over) { act.replaceChildren(el("button.solo.wait", { type: "button", disabled: true }, "…")); pile.replaceChildren(); } else { drawPile(); buttons(); }
@@ -306,23 +320,51 @@
       if (diff) { later(() => fly(heat, heatBox, diff > 0 ? `+${d.s}` : `−${-diff}`, diff > 0 ? "minus" : "cool", 0), gauge); later(() => { pop(heatBox); roll(was.stress, Math.min(L, g.stress), 240, setHeat); }, gauge + 350); }
       later(() => {
         sc.querySelector("svg").outerHTML = scene(g);
+        react(burnt ? "burn" : kind === "load" ? "work" : "heal");
         if (!over) return;
         settle();
         if (burnt) { sc.classList.add("shake"); sc.append(el("div.boom", null, "번아웃!")); }
         buttons();
       }, over ? 1000 : 650);
-      live.textContent = `${shout} ${d.c.n}. ${d.v}만원. ${heat.textContent}. 오늘 ${g.today}만원, 스트레스 ${g.stress}/${L}`;
+      live.textContent = `${shout} ${d.n}. ${d.v}만원. ${heat.textContent}. 오늘 ${g.today}만원, 스트레스 ${g.stress}/${L}`;
     };
     const leave = () => { if (g.state !== "day" || busy || !g.drawn.length || Date.now() - lock < 250) return; settle(); Engine.close(g); dayEnd(g); };
     keys = k => { if (document.querySelector("dialog[open]")) return; if (k === "ArrowLeft") leave(); else if (g.state === "day") work(); else if (Date.now() - lock > 1500) dayEnd(g); };
-    settle(); buttons(); now.replaceChildren(tip() || "");
+    if (!g.drawn.length) { sc.classList.add("enter"); setTimeout(() => sc.classList.remove("enter"), 950); }
+    settle(); buttons(); now.replaceChildren(...(g.drawn.length ? [] : [el("div.start", null, tip(), rankLine(g, g.rank))]));
   }
   let keys = null;
   document.addEventListener("keydown", e => { if (!keys || e.repeat || !app.querySelector(".play")) return; if (e.key === " " && document.activeElement.tagName === "BUTTON") return; if ([" ", "ArrowRight", "ArrowLeft"].includes(e.key)) { e.preventDefault(); keys(e.key); } });
+  /* ── 그만하기: 지금까지 키운 상태를 보여 주고, 이어 할 길을 남긴다 ── */
+  const PERK_IDS = Object.keys(PERKS), CARD_IDS = Object.keys(CARDS);
+  /* 이어 하기 링크에 담는 것: 직급, 날짜, 돈, 회차, 특기, 고른 카드. 직접 적은 이름은 담지 않는다 */
+  const pack = g => [g.rank, g.day, g.saved, g.total, g.hard, g.perks.map(p => PERK_IDS.indexOf(p)).join("-"), g.bag.slice(BASE_BAG).filter(c => CARDS[c.id]).map(c => CARD_IDS.indexOf(c.id) * 5 + c.lv).join("-")].join("_");
+  const BASE_BAG = 9;
+  function unpack(job, text) {
+    const p = String(text || "").split("_"); if (p.length !== 7 || !p.slice(0, 5).every(x => /^\d{1,6}$/.test(x)) || !p.slice(5).every(x => /^(\d{1,2}(-\d{1,2})*)?$/.test(x))) return null;
+    const [rank, day, saved, total, hard] = p.map(Number), list = x => x ? x.split("-").map(Number) : [], perks = list(p[5]), cards = list(p[6]);
+    if (rank > 4 || day < 1 || day > 3 || hard > 50 || perks.length !== rank || cards.length > 24 || perks.some(x => !PERK_IDS[x]) || cards.some(x => !CARD_IDS[Math.floor(x / 5)])) return null;
+    const g = Engine.run(job, catOf(job), { hard });
+    if (saved >= Math.round(Engine.GOALS[rank] * (1 + hard * .15))) return null;
+    Object.assign(g, { rank, day, saved, total, perks: perks.map(x => PERK_IDS[x]), n: rank * 3 + day - 1, date: null, source: "relay" });
+    g.bag.push(...DUTIES.slice(0, rank).map(d => ({ id: "duty", ...d })), ...cards.map(x => Engine.card(CARD_IDS[Math.floor(x / 5)], x % 5)));
+    Engine.open(g); return g;
+  }
+  function pause(g) {
+    keys = null;
+    const left = 5 - g.rank, base = jobOf(g.job.id);
+    track("game_pause", { job_id: g.job.custom ? "custom" : g.job.id, rank: g.rank, day: g.day });
+    show("up", true, el("p", { style: "font-weight:700;margin-top:18px" }, "여기까지 키웠어요"), el("p.big", { style: "font-size:clamp(32px,10vw,46px)" }, `${g.job.name} · ${rankName(g.job, g.rank)}`), face(g.job, "good"), rankLine(g, g.rank),
+      el("div.receipt", null, el("p", { style: "font-weight:700;font-size:18px" }, `전설까지 승진 ${left}번 남았어요`), el("p", { style: "color:var(--dim)" }, `${g.total ? `지금까지 ${won(g.total)}을 벌었어요. ` : ""}${g.date ? "오늘의 도전은 나가면 처음부터 다시 해요." : g.drawn.length ? "나가면 오늘 아침부터 이어져요." : "언제든 이어서 할 수 있어요."}`)),
+      el("div.btns", null, btn(".main", "계속하기", () => play(g)),
+        !g.date && btn("", "친구에게 이어 달라고 하기", e => share(`${base.emoji} ${base.name}, ‘${rankName(base, g.rank)}’까지 키웠어요. 전설까지 ${left}번 남았는데 이어서 키워 줄래요?`, { j: base.id, k: pack(g) }, e.currentTarget, "pause")),
+        btn("", g.date ? "나가기" : "저장하고 나가기", intro)));
+    live.textContent = "잠깐 멈췄어요";
+  }
   function bagView(g) {
     const list = g.pile.slice().sort((a, b) => (b.s || 0) - (a.s || 0) || a.n.localeCompare(b.n));
     modal(`남은 카드 ${list.length}장`, el("p.note", { style: "margin-bottom:10px" }, "무엇이 먼저 나올지는 비밀이에요. 내일이면 전부 다시 채워져요."), el("ul.list", null, list.map(c => el("li", null, el("span.em", null, c.e), c.n, c.s > 0 ? el("span.s", null, `스트레스 ${c.s}`) : el("span", null, `+${c.v}`), c.d && el("small", null, c.d)))),
-      g.drawn.length > 0 && el("h2", { style: "font-size:21px;margin:18px 0 8px" }, "오늘 깐 카드"), g.drawn.length > 0 && el("ul.list", null, g.drawn.map(x => el("li", null, el("span.em", null, x.c.e), x.c.n, el("span", null, `+${x.v}`)))),
+      g.drawn.length > 0 && el("h2", { style: "font-size:21px;margin:18px 0 8px" }, "오늘 깐 카드"), g.drawn.length > 0 && el("ul.list", null, g.drawn.map(x => el("li", null, el("span.em", null, x.e || x.c.e), x.n || x.c.n, el("span", null, `+${x.v}`)))),
       g.perks.length > 0 && el("h2", { style: "font-size:21px;margin:18px 0 8px" }, "내 특기"), g.perks.length > 0 && el("ul.list", null, g.perks.map(p => el("li", null, el("span.em", null, PERKS[p].e), PERKS[p].n, el("span"), el("small", null, PERKS[p].d)))));
   }
 
@@ -371,7 +413,7 @@
   function finish(g) {
     const win = g.state === "win", r = win ? 5 : g.rank, old = save.jobs[g.job.id] || { rank: -1, total: 0, plays: 0, hard: 0 }, fresh = !save.jobs[g.job.id] || r > old.rank;
     save.jobs[g.job.id] = { rank: Math.max(r, old.rank), total: Math.max(g.total, old.total), plays: old.plays + 1, hard: Math.max(old.hard || 0, win ? g.hard + 1 : 0) };
-    if (g.date) { if (!save.daily[g.date]) save.daily[g.date] = { rank: r, total: g.total, log: g.log.map(l => l.burnt ? "🟥" : l.clear ? "🟪" : "🟩").join("") }; } else save.run = null;
+    if (g.date) { if (!save.daily[g.date]) save.daily[g.date] = { rank: r, total: g.total, log: g.log.map(l => l.burnt ? "🟥" : l.clear ? "🟪" : "🟩").join("") }; } else if (win) save.run = null; else { const k = { ...g }; Engine.retry(k); store(k); }
     persist();
     track("game_end", { job_id: g.job.custom ? "custom" : g.job.id, rank: r, survived: win, score: g.total, burnouts: g.burn, mode: g.date ? "daily" : "free" });
     if (win) confetti();
@@ -379,9 +421,9 @@
     const img = el("img", { alt: `${g.job.name}, ${title}. 모두 ${won(g.total)}. 일하는 방식은 ${sn}`, width: 800, height: 1000 });
     const text = g.date ? dailyText(g.date, g.job, save.daily[g.date]) : `${g.job.name} 키우기: ${win ? `전설 달성! ‘${g.job.legend}’` : `${rankName(g.job, r)}까지 갔어요`}\n모두 ${won(g.total)} · ${sn}`;
     show("end", false, img,
-      el("p", { style: "text-align:center;font-weight:700;margin-top:12px;font-size:17px" }, win ? "이 직업의 전설이 됐어요!" : `3일 안에 목표를 못 채워서 끝났어요. ${won(goal - g.saved)}이 모자랐어요`),
+      el("p", { style: "text-align:center;font-weight:700;margin-top:12px;font-size:17px" }, win ? "이 직업의 전설이 됐어요!" : `승진까지 ${won(goal - g.saved)}이 모자랐어요`),
       el("div", { style: "margin:8px 0 12px" }, rankLine(g, r)), el("p.note", { style: "text-align:center" }, win ? `다음엔 목표가 ${(g.hard + 1) * 15}% 높은 ‘전설 ${g.hard + 2}회차’에 도전할 수 있어요.` : fresh ? "이 직업의 최고 기록이에요. 명함첩에 넣었어요." : `이 직업의 최고 기록은 ${rankName(g.job, save.jobs[g.job.id].rank)}이에요.`),
-      el("div.btns", null, btn(".main", win && !g.date ? `전설 ${g.hard + 2}회차 도전` : "이 직업으로 다시", () => begin(g.job, "retry", g.date ? { seed: g.seed, date: g.date } : { hard: win ? g.hard + 1 : g.hard })),
+      el("div.btns", null, !win && !g.date && btn(".main", `${rankName(g.job, r)}부터 다시 도전`, () => { Engine.retry(g); track("game_retry", { job_id: g.job.custom ? "custom" : g.job.id, rank: g.rank }); store(g); play(g); }), btn(win || g.date ? ".main" : "", win && !g.date ? `전설 ${g.hard + 2}회차 도전` : "처음부터 다시", () => begin(g.job, "retry", g.date ? { seed: g.seed, date: g.date } : { hard: win ? g.hard + 1 : g.hard })),
         btn("", "친구에게 자랑하기", e => share(text, g.date ? { d: g.date, s: save.daily[g.date].total } : { j: g.job.id, r }, e.currentTarget, "end")),
         el("div.two", null, btn("", "다른 직업", () => chooser("직업 고르기", j => begin(j, "pick"))), btn("", "처음으로", intro)),
         el("p.note", { style: "text-align:center" }, "그림을 길게 누르면 저장할 수 있어요.")));

@@ -39,7 +39,7 @@ const DAYS = {
   friday: { e: "🍻", n: "금요일", d: "번아웃 없이 퇴근하면 25% 더" }
 };
 const Engine = {
-  GOALS: [58, 118, 220, 370, 590], DAYS: 3, LIMIT: 8,
+  GOALS: [45, 85, 140, 215, 310], DAYS: 3, LIMIT: 8,
   rng(text) {
     let a = 2166136261;
     for (const c of text) a = Math.imul(a ^ c.codePointAt(0), 16777619);
@@ -50,10 +50,10 @@ const Engine = {
   /* 새 판. seed가 같으면 업무 순서와 고를 카드가 같다 */
   run(job, cat, { seed = String(Math.random()), hard = 0 } = {}) {
     const bag = [
-      ...job.easy.map(n => ({ id: "easy", e: job.emoji, n, v: 5, s: 1 })),
-      ...job.hard.map(n => ({ id: "hard", e: "💢", n, v: 8, s: 2 })),
-      { id: "boom", e: "🚨", n: job.boom, v: 6, s: 4 }, Engine.card(cat.start), Engine.card("coffee"),
-      { id: "walk", e: "🌤️", n: "창밖 보며 멍때리기", v: 1, s: -2, d: "스트레스 2칸 회복" }
+      ...[1, 2, 3].map(() => ({ id: "easy", e: job.emoji, n: "가벼운 업무", v: 5, s: 1 })),
+      ...[1, 2].map(() => ({ id: "hard", e: "💢", n: "힘든 업무", v: 8, s: 2 })),
+      { id: "boom", e: "🚨", n: "대형 사고", v: 6, s: 4 }, Engine.card(cat.start), Engine.card("coffee"),
+      { id: "walk", e: "🌤️", n: "숨 돌리기", v: 1, s: -2, d: "스트레스 2칸 회복" }
     ];
     const g = { job, seed, hard, bag, perks: [], rank: 0, day: 1, n: 0, saved: 0, total: 0, best: 0, burn: 0, left: [], state: "day", log: [] };
     Engine.open(g);
@@ -139,6 +139,8 @@ const Engine = {
   pick(g, card) { if (card) g.bag.push(card); g.picks--; },
   perks(g) { return Engine.shuffle(Object.keys(PERKS).filter(k => PERKS[k].many || !g.perks.includes(k)), Engine.rng(g.seed + "|perk" + g.rank)).slice(0, 3); },
   promote(g, perk) { g.perks.push(perk); g.bag.push({ id: "duty", ...DUTIES[g.rank] }); g.rank++; g.day = 0; g.saved = 0; },
+  /* 목표를 못 채웠을 때: 모은 카드와 특기는 그대로 두고 같은 직급의 첫날로 */
+  retry(g) { g.retries = (g.retries || 0) + 1; g.saved = 0; g.day = 1; Engine.open(g); },
   tomorrow(g) { g.day++; Engine.open(g); },
   style(g) { // 일하는 방식
     const safe = g.log.filter(l => !l.burnt), use = safe.reduce((a, l) => a + l.use, 0) / (safe.length || 1);

@@ -133,18 +133,18 @@ onlineseller|온라인 쇼핑몰 운영자|🛒|biz|2|messy,tee,#e59a4f,phone|�
 
 /* 분야: 색, 다섯 단계 직급, 처음부터 갖고 시작하는 특기 카드 */
 const CATS = {
-  it:      { color: "#2458c5", ranks: ["주니어", "미들", "시니어", "테크 리드", "CTO"], start: "grow" },
-  office:  { color: "#7a3fb0", ranks: ["신입", "대리", "과장", "팀장", "임원"], start: "mate" },
-  art:     { color: "#c22f5d", ranks: ["지망생", "신인", "유망주", "스타", "거장"], start: "passion" },
-  medical: { color: "#0b7a75", ranks: ["새내기", "2년 차", "숙련자", "베테랑", "권위자"], start: "backup" },
-  edu:     { color: "#a4561a", ranks: ["새내기", "2년 차", "숙련자", "인기인", "대가"], start: "praise" },
-  public:  { color: "#2f4f7f", ranks: ["새내기", "실무자", "책임자", "간부", "수장"], start: "calm" },
-  service: { color: "#b0381f", ranks: ["수습", "정직원", "매니저", "점장", "대표"], start: "mate" },
-  food:    { color: "#b0381f", ranks: ["수습", "막내", "에이스", "매니저", "대표"], start: "deadline" },
-  field:   { color: "#8a5a00", ranks: ["견습", "숙련공", "반장", "소장", "명장"], start: "calm" },
-  nature:  { color: "#3c6e2f", ranks: ["견습", "숙련자", "전문가", "고수", "명인"], start: "grow" },
-  chip:    { color: "#0f6c94", ranks: ["신입", "선임", "책임", "수석", "펠로우"], start: "focus" },
-  biz:     { color: "#4a4a7a", ranks: ["초보", "중수", "고수", "달인", "대가"], start: "focus" }
+  it:      { color: "#2458c5", start: "grow" },
+  office:  { color: "#7a3fb0", start: "mate" },
+  art:     { color: "#c22f5d", start: "passion" },
+  medical: { color: "#0b7a75", start: "backup" },
+  edu:     { color: "#a4561a", start: "praise" },
+  public:  { color: "#2f4f7f", start: "calm" },
+  service: { color: "#b0381f", start: "mate" },
+  food:    { color: "#b0381f", start: "deadline" },
+  field:   { color: "#8a5a00", start: "calm" },
+  nature:  { color: "#3c6e2f", start: "grow" },
+  chip:    { color: "#0f6c94", start: "focus" },
+  biz:     { color: "#4a4a7a", start: "focus" }
 };
 /* 세부 직무로 나눈 묶음. 큰 갈래를 알아챈 뒤 세부 직무까지 이어서 묻는다 */
 const GROUPS = {

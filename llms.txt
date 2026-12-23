@@ -12,6 +12,7 @@
 
 ## Tools
 
+- [레거시 젠킨스 업그레이드 진단기](https://viassh.github.io/tools/jenkins-upgrade-checker/): Jenkins upgrade path checker (Korean). Enter a Jenkins version, Java version and plugin list to get the LTS stops, the Java needed at each stop, and plugins with security warnings or deprecations. Includes real error logs from upgrading 2.249.1 without updating plugins.
 - [Free online tools](https://viassh.github.io/tools/): password generator, word counter, Pomodoro timer, typing speed test and image compressor. Everything runs locally in the browser.
 
 ## Technical articles

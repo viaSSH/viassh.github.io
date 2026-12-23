@@ -136,11 +136,11 @@
   const trail = s => ({ q_version: QUESTIONS.length, answers: s.log.map(l => l.q.toString(36).padStart(2, "0") + l.a[0]).join("").slice(0, 99) });
   /* 1등이 애매하면 억지로 찍지 않고 셋을 내민다 */
   function shortlist(s, three) {
-    const names = three.map(j => j.id).join(","), hit = j => { track("guess_result", { job_id: j.id, correct: true, shortlist: true, tries: s.wrong.length + 1, questions: s.log.length }); begin(j, "quiz"); };
+    const hit = j => { track("guess_result", { job_id: j.id, correct: true, shortlist: true, tries: s.wrong.length + 1, questions: s.log.length }); begin(j, "quiz"); };
     show("give", false, el("div.say", { style: "margin-top:14px" }, el("span", { html: interviewer() }), el("p", null, "거의 다 왔는데… 이 셋 중에 있어요. 제 촉을 걸게요.")),
       el("h2", { style: "font-size:32px;margin:16px 0 4px" }, "혹시 이 중에 있나요?"),
       el("div.btns", null, three.map(j => el("button.pickjob", { type: "button", onclick: () => hit(j) }, el("span", { html: faceOf(j, "good") }), el("b", null, j.name), el("small", null, j.tell))),
-        btn("", "셋 다 아니에요", () => { s.wrong.push(...three.map(j => j.id)); s.short = names; giveUp(s); }), btn(".plain", "이전 질문으로", () => { s.q = s.log.pop().q; replay(s); s.alive = null; ask(s, "다시 답해 주세요."); })));
+        btn("", "셋 다 아니에요", () => { s.wrong.push(...three.map(j => j.id)); replay(s); giveUp(s); }), btn(".plain", "이전 질문으로", () => { s.q = s.log.pop().q; replay(s); s.alive = null; ask(s, "다시 답해 주세요."); })));
     live.textContent = "이 중에 있나요? " + three.map(j => j.name).join(", ");
   }
   function verdict(s) {

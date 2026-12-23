@@ -66,5 +66,5 @@ function avatar(a, mood = "ok") {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">${back}${body}<path d="M51 78h18v13q-9 7-18 0z" fill="${skin}" ${o}/>${top}<rect x="35" y="26" width="50" height="58" rx="24" fill="${skin}" ${o}/>${x.includes("mask") ? "" : mouth}${eyes}${front}${x.map(k => has[k] || "").join("")}</svg>`;
 }
 const HAIRS = ["#2b2b33", "#4a3226", "#1f1c1c", "#7b3f22", "#3a2a24", "#5a3825"];
-const faceOf = (job, mood, crown) => avatar({ ...job.look, hairColor: job.look.hair === "hood" && job.look.top === "cleansuit" ? "#eef3f7" : HAIRS[(job.id.length * 7 + job.id.charCodeAt(1)) % 6],
+const faceOf = (job, mood, crown) => avatar({ ...job.look, hairColor: job.look.hair === "hood" && job.look.top === "cleansuit" ? job.look.topColor : HAIRS[(job.id.length * 7 + job.id.charCodeAt(1)) % 6],
   extras: crown ? [...job.look.extras.filter(x => !["cap", "helmet", "chefhat"].includes(x)), "crown"] : job.look.extras }, mood);

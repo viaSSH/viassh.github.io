@@ -13,7 +13,7 @@ const CARDS = {
   grow:     { e: "🌱", n: "쌓이는 실력", v: 4, d: "나올 때마다 수입이 2씩 커짐", per: 2 },
   calm:     { e: "🎧", n: "평온한 오후", v: 4, d: "바로 앞 카드에 스트레스가 없었으면 +7", per: 7 },
   bonus:    { e: "🎁", n: "깜짝 보너스", v: 0, d: "오늘 번 돈의 30%를 더 받음", from: 1 },
-  tidy:     { e: "🧹", n: "업무 정리", v: 2, d: "오늘 업무함에서 가장 힘든 일을 치움", from: 1 },
+  tidy:     { e: "🧹", n: "업무 정리", v: 2, d: "오늘 업무에서 가장 힘든 일을 치움", from: 1 },
   solid:    { e: "💼", n: "확실한 일감", v: 9, d: "조건 없이 두둑함" }
 };
 /* 승진할 때마다 업무함에 하나씩 늘어나는 '책임' */
@@ -113,7 +113,7 @@ const Engine = {
     let pay = g.today, note = "";
     if (burnt) { pay = Math.round(pay * (Engine.has(g, "insure") ? .7 : .3)); g.burn++; }
     else {
-      if (clear) { pay = Math.round(pay * 1.5); note = "업무함을 다 비웠어요! 50% 더"; }
+      if (clear) { pay = Math.round(pay * 1.5); note = "업무를 다 끝냈어요! 50% 더"; }
       if (g.twist === "friday") pay = Math.round(pay * 1.25);
       if (Engine.has(g, "edge") && Engine.limit(g) - g.stress === 1) { pay = Math.round(pay * 1.3); note = note || "아슬아슬 퇴근! 30% 더"; }
       if (Engine.has(g, "raise")) pay += 12;
@@ -136,7 +136,7 @@ const Engine = {
   tomorrow(g) { g.day++; Engine.open(g); },
   style(g) { // 일하는 방식
     const safe = g.log.filter(l => !l.burnt), use = safe.reduce((a, l) => a + l.use, 0) / (safe.length || 1);
-    if (g.log.some(l => l.clear)) return ["업무함 비우기 장인", "할 일을 0으로 만들어야 잠이 오는 사람"];
+    if (g.log.some(l => l.clear)) return ["남김없이 끝내는 사람", "할 일을 0으로 만들어야 잠이 오는 사람"];
     if (g.burn >= Math.max(3, g.log.length * .4)) return ["불꽃형 인간", "\"하나만 더\"를 못 참고 활활 타오르는 사람"];
     if (!g.burn && use < .6) return ["칼퇴의 정석", "박수 칠 때, 아니 박수 치기 전에 떠나는 사람"];
     if (use > .74) return ["벼랑 끝 곡예사", "한 칸 남기고 멈추는 데 도가 튼 사람"];

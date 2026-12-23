@@ -35,6 +35,8 @@ const Guess = {
     return near.length ? near[Math.floor(rnd() * near.length)].i : -1;
   },
   top: post => post.map((p, i) => ({ p, i })).sort((a, b) => b.p - a.p),
+  /* 묶음(반도체 등) 전체의 확률이 충분히 높으면 그 묶음의 이름 */
+  group(post, jobs, groups) { return Object.keys(groups).find(k => post.reduce((a, p, i) => a + (groups[k].ids.includes(jobs[i].id) ? p : 0), 0) > .9) || null; },
   ready(post, n, max) { const t = this.top(post); return n >= max || (n >= 6 && t[0].p > .92); }
 };
 if (typeof module !== "undefined") module.exports = { Guess };

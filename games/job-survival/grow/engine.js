@@ -39,7 +39,7 @@ const DAYS = {
   friday: { e: "🍻", n: "금요일", d: "번아웃 없이 퇴근하면 25% 더" }
 };
 const Engine = {
-  GOALS: [45, 85, 140, 215, 310], DAYS: 3, LIMIT: 8,
+  GOALS: [45, 85, 140, 215, 310], DAYS: 3, LIMIT: 8, GOLD: .05,
   rng(text) {
     let a = 2166136261;
     for (const c of text) a = Math.imul(a ^ c.codePointAt(0), 16777619);
@@ -94,6 +94,9 @@ const Engine = {
     if (Engine.has(g, "early") && !g.drawn.length) v *= 3;
     if (g.times > 1) { v *= g.times; g.times = 1; why = "칭찬받고 3배!"; }
     if (g.twist === "monday") v = Math.round(v * 1.4);
+    /* 황금 카드: 원래 있던 회복 카드가 아주 가끔 바뀐다. 고른 카드에는 나오지 않는다. seed가 같으면 같은 자리에 나온다 */
+    const gold = c.s < 0 && !c.mine && Engine.rng(`${g.seed}|gold${g.n}.${g.drawn.length}`)() < Engine.GOLD;
+    if (gold) { s = -Math.max(g.stress, -s); v += Math.round(8 * (1 + g.rank * .45)); }
     if (s > 0 && g.shield) { s = 0; g.shield--; why = "믿는 구석이 막아 줬어요"; }
     if (c.id === "praise") g.times = 3;
     if (c.id === "backup") g.shield++;
@@ -109,7 +112,7 @@ const Engine = {
       g.tumbled = true;
       if (Engine.rng(g.seed + "|luck" + g.n)() < .5) { held = true; g.stress = Engine.limit(g) - 1; why = "오뚝이처럼 버텼어요!"; }
     }
-    const d = { c, v, s, why, chance, held };
+    const d = { c, v, s, why, chance, held, gold };
     g.drawn.push(d);
     if (g.stress >= Engine.limit(g)) Engine.close(g, true);
     else if (!g.pile.length) Engine.close(g, false, true);
@@ -126,9 +129,9 @@ const Engine = {
       if (Engine.has(g, "raise")) pay += 12;
     }
     g.saved += pay; g.total += pay; g.best = Math.max(g.best, pay);
-    g.log.push({ rank: g.rank, pay, burnt, clear, use: g.stress / Engine.limit(g) });
     g.last = { pay, burnt, clear, note, today: g.today };
     const up = g.saved >= Engine.goal(g);
+    g.log.push({ rank: g.rank, day: g.day, up, pay, burnt, clear, use: g.stress / Engine.limit(g), room: Engine.limit(g) - g.stress });
     g.state = up ? (g.rank === 4 ? "win" : "up") : g.day >= Engine.DAYS ? "lose" : "pick";
     g.picks = up ? 1 + Engine.DAYS - g.day : 1;
   },
@@ -137,7 +140,7 @@ const Engine = {
     return Engine.shuffle(Object.keys(CARDS).filter(k => !(CARDS[k].from > g.rank)), r).slice(0, Engine.has(g, "fans") ? 4 : 3).map(k => Engine.card(k, lv));
   },
   /* 카드 고르기. null이면 받지 않는다. mine은 깔 때 "내가 고른 카드"를 알리는 표시 */
-  pick(g, card) { if (card) g.bag.push({ ...card, mine: true }); g.picks--; },
+  pick(g, card) { if (card) { g.bag.push({ ...card, mine: true }); g.gifts = (g.gifts || 0) + 1; } g.picks--; },
   perks(g) { return Engine.shuffle(Object.keys(PERKS).filter(k => PERKS[k].many || !g.perks.includes(k)), Engine.rng(g.seed + "|perk" + g.rank)).slice(0, 3); },
   promote(g, perk) { g.perks.push(perk); g.bag.push({ id: "duty", ...DUTIES[g.rank] }); g.rank++; g.day = 0; g.saved = 0; },
   /* 목표를 못 채웠을 때: 모은 카드와 특기는 그대로 두고 같은 직급의 첫날로 */

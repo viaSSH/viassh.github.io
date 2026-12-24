@@ -29,7 +29,7 @@
 
   /* ── 기록: 이 브라우저에만 남는다 ── */
   const KEY = "job-grow:v1";
-  const save = (() => { let s; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} s = s && typeof s === "object" ? s : {}; return { jobs: s.jobs || {}, daily: s.daily || {}, run: s.run || null, seen: !!s.seen, sound: s.sound === true, buzz: s.buzz !== false, cheers: Array.isArray(s.cheers) ? s.cheers : [] }; })();
+  const save = (() => { let s; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} s = s && typeof s === "object" ? s : {}; return { jobs: s.jobs || {}, daily: s.daily || {}, run: s.run || null, seen: !!s.seen, sound: s.sound === true, buzz: s.buzz !== false, cheers: Array.isArray(s.cheers) ? s.cheers : [], gold: s.gold || {}, titles: s.titles || {}, eggs: s.eggs || {} }; })();
   Sound.init(save.sound, save.buzz);
   { // 예전에 하나였던 '반도체 엔지니어' 기록은 공정기술로 옮긴다
     const J = save.jobs; if (J.semicon) { J.chipprocess = J.chipprocess || J.semicon; delete J.semicon; }
@@ -67,10 +67,36 @@
     const d = modal(title, base && el("p.note", { style: "margin-bottom:8px" }, "목록에 없으면 이름을 적어 주세요."), box, own, grid);
     draw();
   }
-  function cards() {
-    modal(`명함첩 ${met()} / ${JOBS.length}`, el("p.note", { style: "margin-bottom:10px" }, "키워 본 직업의 명함이 모여요. 눌러서 바로 키울 수 있어요."),
-      el("div.jobs", null, JOBS.map(j => { const r = save.jobs[j.id];
-        return el("button" + (r ? "" : ".new"), { type: "button", onclick: e => { e.currentTarget.closest("dialog").close(); begin(j, "cards"); } }, el("span", { html: faceOf(j, "ok", r && r.rank > 4) }), j.name, el("small", null, r ? `${rankName(j, r.rank)} · ${won(r.total)}` : "아직 안 만남")); })));
+/* 직업 도감: 키운 직업, 만난 황금 카드, 얻은 칭호 */
+  const EGG_N = Object.keys(EGGS).length * 2, have = o => Object.keys(o).length;
+  function book(at = "jobs") {
+    const box = el("div"), tabs = el("div.tabs", { role: "group", "aria-label": "도감 종류" });
+    const jobs = () => [el("p.note", null, "키워 본 직업이 모여요. 눌러서 바로 키울 수 있어요."), el("div.jobs", null, [...JOBS].sort((a, b) => !!save.jobs[b.id] - !!save.jobs[a.id]).map(j => {
+      const r = save.jobs[j.id];
+      return el("button" + (r ? "" : ".new"), { type: "button", onclick: () => { d.close(); begin(j, "cards"); } }, el("span", { html: faceOf(j, "ok", r && r.rank > 4) }), j.name, el("small", null, r ? `${rankName(j, r.rank)} · ${won(r.total)}` : "아직 안 만남"), save.gold[j.id] && el("i.star", { title: "황금 카드를 만남" }, "🌟"));
+    }))];
+    const gold = () => {
+      const got = JOBS.filter(j => save.gold[j.id]), wait = JOBS.filter(j => save.jobs[j.id] && !save.gold[j.id]);
+      return [el("p.note", null, "직업마다 한 장뿐이에요. 키우는 중에 아주 가끔, 회복 카드 대신 나와요."),
+        ...got.map(j => el("div.goldcard", null, el("span.em", null, j.emoji), el("small", null, j.name), el("b", null, GOLD[j.id].gold))),
+        ...wait.map(j => el("div.goldcard.lock", null, el("span.em", null, "❔"), el("small", null, j.name), el("b", null, "아직 못 만났어요"))),
+        !got.length && !wait.length && el("p.empty", null, "직업을 하나 키우고 나면 여기에 자리가 생겨요.")].filter(Boolean);
+    };
+    const titles = () => [el("p.note", null, `하루가 끝날 때마다 확인해요. 일터에 숨은 것은 ${have(save.eggs)}/${EGG_N}개 찾았어요.`),
+      el("ul.list", null, [...TITLES].sort((a, b) => !!save.titles[b.id] - !!save.titles[a.id]).map(t => el("li" + (save.titles[t.id] ? ".got" : ".lock"), null, el("span.em", null, save.titles[t.id] ? t.e : "🔒"), t.n, el("span"), el("small", null, t.d))))];
+    const draw = () => {
+      tabs.replaceChildren(...[["jobs", `직업 ${met()}/${JOBS.length}`, jobs], ["gold", `황금 카드 ${have(save.gold)}`, gold], ["titles", `칭호 ${have(save.titles)}/${TITLES.length}`, titles]].map(([k, name, f]) => {
+        if (k === at) box.replaceChildren(...f());
+        return el("button", { type: "button", "aria-pressed": k === at, onclick: () => { at = k; draw(); d.scrollTop = 0; } }, name);
+      }));
+    };
+    const d = modal("직업 도감", tabs, box); draw();
+    track("book_open", { tab: at });
+  }
+  /* 새로 얻은 칭호를 적어 둔다. 알리는 것은 결과 화면에서만 */
+  function award(g) {
+    for (const t of TITLES) if (!save.titles[t.id] && t.test(g, save)) { save.titles[t.id] = today(); (g.fresh = g.fresh || []).push(t.id); track("title_earned", { title_id: t.id }); }
+    persist();
   }
 
   /* ── 첫 화면 ── */
@@ -94,7 +120,7 @@
       el("div.btns", null,
         save.run && jobOf(save.run.id) && el("button.carry", { type: "button", onclick: resume }, el("span", { html: faceOf(jobOf(save.run.id), "good") }), el("b", null, "이어서 키우기"), el("small", null, `${save.run.name} · ${rankName(jobOf(save.run.id), save.run.rank)}, 전설까지 ${5 - save.run.rank}번`)),
         btn(save.run ? "" : ".main", "내 직업 맞혀 봐", () => quiz()),
-        el("div.two", null, btn("", mine ? `오늘 ${won(mine.total)}` : "오늘의 직업", daily), btn("", `명함첩 ${met()}/${JOBS.length}`, cards))));
+        el("div.two", null, btn("", mine ? `오늘 ${won(mine.total)}` : "오늘의 직업", daily), btn("", `직업 도감 ${met()}/${JOBS.length}`, () => book()))));
   }
 
   /* ── 직업 추측 ── */
@@ -302,7 +328,7 @@
     const tip = () => { const t = coach(g); return t ? el("p.coach", null, t) : null; };
     const work = () => {
       if (g.state !== "day" || busy || Date.now() - lock < 250) return;
-      settle(); busy = true;
+      settle(); busy = true; sc.querySelector(".bubble")?.remove();
       const r = Engine.risk(g), wait = calmMode() ? 0 : r > 0 ? 850 + r * 500 : 330;
       act.querySelectorAll("button").forEach(b => { b.disabled = true; });
       const top = pile.querySelector(".backs i:last-child"); if (top) top.style.visibility = "hidden";
@@ -323,18 +349,22 @@
     const reveal = () => {
       busy = false; lock = Date.now(); heatBox.classList.remove("beat");
       const r0 = Engine.risk(g), was = { today: g.today, stress: g.stress }, d = Engine.draw(g), over = g.state !== "day", burnt = over && g.last.burnt;
-      const type = { easy: "easy", hard: "hard", boom: "boom", coffee: "heal", walk: "heal", halfday: "heal" }[d.c.id], line = type && !d.c.mine ? Lines.pick(g, type) : { n: d.c.n };
+      const type = { easy: "easy", hard: "hard", boom: "boom", coffee: "heal", walk: "heal", halfday: "heal" }[d.c.id], line = d.gold ? { e: g.job.emoji, n: goldOf(g.job).gold } : type && !d.c.mine ? Lines.pick(g, type) : { n: d.c.n };
+      const first = d.gold && !g.job.custom && !save.gold[g.job.id];
+      if (first) { save.gold[g.job.id] = today(); persist(); }
+      if (d.gold) { d.why = first ? "도감에 넣었어요!" : ""; track("gold_card", { job_id: g.job.custom ? "custom" : g.job.id, first }); }
       d.e = line.e || d.c.e; d.n = line.n;
       const diff = Math.min(L, g.stress) - was.stress, close = d.chance > 0 && !burnt;
       const kind = burnt ? "burn" : d.c.s < 0 ? "heal" : d.s > 0 ? "load" : "free";
-      const shout = burnt ? "번아웃! 오늘은 여기까지" : d.held ? "버텼다!" : kind === "heal" ? (close ? "살았다! 회복" : diff ? "회복!" : "여유 만점") : close ? "휴, 넘겼다" : kind === "load" ? (d.s >= 3 ? "큰일 났다" : "업무") : "꿀 카드!";
+      const shout = d.gold ? "스트레스가 싹!" : burnt ? "번아웃! 오늘은 여기까지" : d.held ? "버텼다!" : kind === "heal" ? (close ? "살았다! 회복" : diff ? "회복!" : "여유 만점") : close ? "휴, 넘겼다" : kind === "load" ? (d.s >= 3 ? "큰일 났다" : "업무") : "꿀 카드!";
       const money = el("span.fx." + (d.v ? "plus" : "same"), null, d.v ? `+${d.v}만원` : "수입 없음");
       const heat = el("span.fx." + (diff > 0 ? "minus" : diff < 0 ? "cool" : "same"), null, diff > 0 ? `스트레스 +${d.s}` : diff < 0 ? `스트레스 −${-diff}` : "스트레스 그대로");
-      now.replaceChildren(...[el("div.task." + kind + (d.c.mine ? ".mine" : "") + (r0 >= .3 ? ".from-edge" : r0 > 0 ? ".from-warn" : ""), null, d.c.mine && el("span.tag", null, "내가 고른 카드"), el("span.em", { "aria-hidden": "true" }, d.e), el("em", null, shout), el("b", null, d.n), el("div.fxs", null, money, heat), d.why && el("small", null, d.why))]);
+      now.replaceChildren(...[el("div.task." + kind + (d.gold ? ".gold" : d.c.mine ? ".mine" : "") + (r0 >= .3 ? ".from-edge" : r0 > 0 ? ".from-warn" : ""), null, d.gold ? el("span.tag", null, "황금 카드") : d.c.mine && el("span.tag", null, "내가 고른 카드"), el("span.em", { "aria-hidden": "true" }, d.e), el("em", null, shout), el("b", null, d.n), el("div.fxs", null, money, heat), d.why && el("small", null, d.why))]);
       sc.querySelector(".hint")?.remove();
       const hint = coach(g); if (hint) sc.append(el("div.twist.hint", null, hint));
       if (!calmMode() && (burnt || kind === "heal" && diff || close)) { const f = el("div.flash." + (burnt ? "burn" : kind === "heal" ? "heal" : "phew"), { "aria-hidden": "true" }); document.body.append(f); setTimeout(() => f.remove(), 700); }
-      const feel = burnt ? "burn" : kind === "heal" ? "heal" : close ? "phew" : kind === "load" && d.s >= 3 ? "hard" : "work";
+      if (d.gold) confetti();
+      const feel = d.gold ? "up" : burnt ? "burn" : kind === "heal" ? "heal" : close ? "phew" : kind === "load" && d.s >= 3 ? "hard" : "work";
       Sound.play(feel); Sound.buzz(feel);
       if (over) { act.replaceChildren(el("button.solo.wait", { type: "button", disabled: true }, "…")); pile.replaceChildren(); } else { drawPile(); buttons(); }
       if (d.v) later(() => fly(money, cashBox, `+${d.v}`, "plus", 0), 230);
@@ -352,6 +382,40 @@
       live.textContent = `${shout} ${d.n}. ${d.v}만원. ${heat.textContent}. 오늘 ${g.today}만원, 스트레스 ${g.stress}/${L}`;
     };
     const leave = () => { if (g.state !== "day" || busy || !g.drawn.length || Date.now() - lock < 250) return; settle(); Engine.close(g); if (g.state === "pick") Sound.play("home"); dayEnd(g); };
+    /* 고민하는 동안 캐릭터나 소품을 톡 누르면 반응한다. 규칙에는 아무 영향이 없다 */
+    const pokes = { L: 0, R: 0 }; let poked = 0, bubble = 0;
+    const speak = (text, side, extra) => {
+      sc.querySelector(".bubble")?.remove(); clearTimeout(bubble);
+      const b = el("p.bubble." + side, { "aria-hidden": "true" }, text, extra && el("small", null, extra));
+      sc.append(b); bubble = setTimeout(() => b.remove(), extra ? 3600 : 2200);
+    };
+    const poke = e => {
+      if (g.state !== "day" || busy || Date.now() - poked < 350) return;
+      const svg = sc.querySelector("svg"), m = svg && svg.getScreenCTM(); if (!m) return;
+      const x = (e.clientX - m.e) / m.a, y = (e.clientY - m.f) / m.d; if (y > 262) return;
+      poked = Date.now();
+      if (Math.abs(x - 180) < 56 && y > 104) {
+        const lv = Engine.risk(g) >= .3 ? 2 : Engine.risk(g) > 0 ? 1 : 0;
+        speak(pick1(Math.random() < .5 ? goldOf(g.job).say : MUTTER[lv]), "C"); Sound.play("flip"); Sound.buzz("work");
+        if (!calmMode()) sc.querySelector(".l-mid").animate([{ transform: "none" }, { transform: "translateY(-14px) rotate(-3deg)" }, { transform: "translateY(2px)" }, { transform: "none" }], { duration: 420, composite: "add" });
+        return;
+      }
+      const side = x < 118 ? "L" : x > 242 ? "R" : null; if (!side) return;
+      Sound.play("flip"); Sound.buzz("work");
+      if (!calmMode()) {
+        const box = sc.getBoundingClientRect(), mid = box.left + box.width / 2; let i = 0;
+        for (const n of sc.querySelector(".l-back").children) {
+          const b = n.getBoundingClientRect(); if (!b.width || b.width > box.width * .36 || (b.left + b.width / 2 < mid) !== (side === "L")) continue;
+          n.style.transformBox = "fill-box"; n.style.transformOrigin = "50% 100%";
+          n.animate([{ transform: "none" }, { transform: "translateY(-7px) rotate(-5deg)" }, { transform: "rotate(5deg)" }, { transform: "translateY(-4px) rotate(-3deg)" }, { transform: "none" }], { duration: 620, delay: (i++ % 8) * 35, composite: "add" });
+        }
+      }
+      if (++pokes[side] % 3) return; // 세 번째에 숨은 것이 나온다
+      const place = Scenes.keyOf(g.job), [icon, text] = EGGS[place][side === "L" ? 0 : 1], fresh = !save.eggs[place + side];
+      if (fresh) { save.eggs[place + side] = 1; persist(); track("egg_found", { place: place + side }); }
+      speak(`${icon} ${text}`, side, fresh ? `숨은 것 발견! ${have(save.eggs)}/${EGG_N}` : "또 만났네요");
+    };
+    sc.addEventListener("click", poke);
     keys = k => { if (document.querySelector("dialog[open]")) return; if (k === "ArrowLeft") leave(); else if (g.state === "day") work(); else if (Date.now() - lock > 1500) dayEnd(g); };
     if (!g.drawn.length) { sc.classList.add("enter"); setTimeout(() => sc.classList.remove("enter"), 950); }
     settle(); buttons(); now.replaceChildren(...(g.drawn.length ? [] : [el("div.start", null, tip(), rankLine(g, g.rank))]));
@@ -403,6 +467,7 @@
     el("span.fxs", null, c.v > 0 && el("span.fx.plus", null, `+${c.v}만원`), c.s < 0 && el("span.fx.cool", null, `스트레스 −${-c.s}`)), c.d && el("small", null, c.d));
   function dayEnd(g) {
     keys = null;
+    if (g.state !== "win" && g.state !== "lose") award(g);
     if (g.state === "win" || g.state === "lose") return finish(g);
     if (g.state === "up") return levelUp(g);
     const l = g.last;
@@ -459,6 +524,8 @@
   function finish(g) {
     const win = g.state === "win", r = win ? 5 : g.rank, old = save.jobs[g.job.id] || { rank: -1, total: 0, plays: 0, hard: 0 }, fresh = !save.jobs[g.job.id] || r > old.rank;
     save.jobs[g.job.id] = { rank: Math.max(r, old.rank), total: Math.max(g.total, old.total), plays: old.plays + 1, hard: Math.max(old.hard || 0, win ? g.hard + 1 : 0) };
+    award(g);
+    const earned = TITLES.filter(t => (g.fresh || []).includes(t.id)); g.fresh = [];
     if (g.date) { if (!save.daily[g.date]) save.daily[g.date] = { rank: r, total: g.total, log: g.log.map(l => l.burnt ? "🟥" : l.clear ? "🟪" : "🟩").join("") }; } else if (win) save.run = null; else { const k = { ...g }; Engine.retry(k); store(k); }
     persist();
     track("game_end", { job_id: g.job.custom ? "custom" : g.job.id, rank: r, survived: win, score: g.total, burnouts: g.burn, mode: g.date ? "daily" : "free" });
@@ -468,7 +535,8 @@
     const text = g.date ? dailyText(g.date, g.job, save.daily[g.date]) : `${g.job.name} 키우기: ${win ? `전설 달성! ‘${g.job.legend}’` : `${rankName(g.job, r)}까지 갔어요`}\n모두 ${won(g.total)} · ${sn}`;
     show("end", false, img,
       el("p", { style: "text-align:center;font-weight:700;margin-top:12px;font-size:17px" }, win ? "이 직업의 전설이 됐어요!" : `승진까지 ${won(goal - g.saved)}이 모자랐어요`),
-      el("div", { style: "margin:8px 0 12px" }, rankLine(g, r)), el("p.note", { style: "text-align:center" }, win ? `다음엔 목표가 ${(g.hard + 1) * 15}% 높은 ‘전설 ${g.hard + 2}회차’에 도전할 수 있어요.` : fresh ? "이 직업의 최고 기록이에요. 명함첩에 넣었어요." : `이 직업의 최고 기록은 ${rankName(g.job, save.jobs[g.job.id].rank)}이에요.`),
+      earned.length > 0 && el("div.earned", null, earned.map(t => el("button", { type: "button", onclick: () => book("titles") }, el("small", null, "새 칭호"), `${t.e} ${t.n}`))),
+      el("div", { style: "margin:8px 0 12px" }, rankLine(g, r)), el("p.note", { style: "text-align:center" }, win ? `다음엔 목표가 ${(g.hard + 1) * 15}% 높은 ‘전설 ${g.hard + 2}회차’에 도전할 수 있어요.` : fresh ? "이 직업의 최고 기록이에요. 도감에 넣었어요." : `이 직업의 최고 기록은 ${rankName(g.job, save.jobs[g.job.id].rank)}이에요.`),
       el("div.btns", null, !win && !g.date && btn(".main", `${rankName(g.job, r)}부터 다시 도전`, () => { Engine.retry(g); track("game_retry", { job_id: g.job.custom ? "custom" : g.job.id, rank: g.rank }); store(g); play(g); }), btn(win || g.date ? ".main" : "", win && !g.date ? `전설 ${g.hard + 2}회차 도전` : "처음부터 다시", () => begin(g.job, "retry", g.date ? { seed: g.seed, date: g.date } : { hard: win ? g.hard + 1 : g.hard })),
         btn("", "친구에게 자랑하기", e => share(text, g.date ? { d: g.date, s: save.daily[g.date].total } : { j: g.job.id, r }, e.currentTarget, "end", img.src)),
         btn("", "카드 이미지 저장", e => saveImage(img, g, e.currentTarget, "end")),

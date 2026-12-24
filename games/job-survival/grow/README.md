@@ -20,3 +20,13 @@ GA4 `guess_result` 이벤트가 추측 결과를 보냅니다. 직접 적은 직
 GA4 관리 > 맞춤 정의에서 `job_id`, `correct`, `guessed`, `answers`, `q_version`을 이벤트 범위 측정기준으로 등록해야 보고서에 나옵니다. 등록하기 전의 값은 나중에 볼 수 없습니다.
 
 탐색 보고서를 CSV(열 순서: job_id, guessed, answers, 이벤트 수)로 내보낸 뒤 `node grow/misses.js 파일.csv`를 실행하면 자주 헷갈리는 짝과, 표와 다르게 답한 질문이 나옵니다.
+
+## 영어판
+
+`en/index.html`은 같은 파일을 읽은 뒤 `app.js` 바로 앞에서 `grow/en/*.js`를 읽어 글만 영어로 바꿉니다. 규칙, 숫자, 그림, 질문의 답 표는 한 벌뿐입니다.
+
+- `grow/en/`: jobs, lines(카드 농담, `TREND`는 영어권 유행어), cheers, gold, ranks, questions, engine(카드와 특기 이름), scenes(배경 속 글자). 번역이 아니라 영어로 새로 쓴 농담입니다.
+- 화면 문구는 `app.js`에 `_("한국어", "영어")`로 나란히 있습니다.
+- 돈은 같은 숫자를 `5만원` / `$50`로 보여 줍니다. 저장 기록과 링크의 숫자는 같습니다.
+- 직업이나 질문을 추가하면 `grow/en/`에도 같은 id로 넣어야 합니다. 안 넣으면 영어 페이지에 한국어가 나옵니다.
+- 배포할 때 `index.html`과 `en/index.html`의 `?v=`를 함께 올립니다.

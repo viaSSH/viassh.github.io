@@ -1,8 +1,7 @@
 # 직업 게임
 
-- `index.html`과 `grow/`: 한국어 "내 직업 맞히고 전설까지 키우기". 설명은 `grow/README.md`
-- `en/`과 이 폴더의 `app.js`, `styles.css`, `data/`, `locales/`: 영어 "Guess My Job, Survive a Year". 아래 설명은 이쪽 이야기
-- 예전 한국어 게임으로 되돌리려면 `index.html`을 새 게임을 넣기 전 버전으로 되돌리면 됩니다. 예전 게임이 쓰는 파일은 지우지 않았습니다.
+- `index.html`(한국어)과 `en/index.html`(영어): "내 직업 맞히고 전설까지 키우기" / "Guess My Job & Raise It to Legend". 두 페이지가 `grow/`를 같이 씁니다. 설명은 `grow/README.md`
+- 이 폴더의 `app.js`, `styles.css`, `data/`, `locales/`: 예전 게임 "1년 버티기". 지금은 어느 페이지도 쓰지 않습니다. 되돌릴 때를 위해 남겨 두었습니다. 아래 설명은 이 예전 게임 이야기입니다.
 
 ## 내 직업 맞히고 1년 버티기 (JobGuess Survival)
 

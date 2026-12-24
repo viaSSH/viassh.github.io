@@ -1,5 +1,6 @@
 /* 일터 그림: 분야마다 배경이 다르고, 위험해질수록(lv 0 평온, 1 주의, 2 직전, 3 번아웃) 분야답게 난리가 난다.
    화면이 낮으면 위쪽이 잘리므로 중요한 것은 y 95 아래, 인물 양옆(x 0~105, 255~360)에 그린다. */
+const WORDS = {}; // 그림 속 글자. 영어 페이지에서는 en/scenes.js가 채운다
 const Scenes = (() => {
   const K = 'stroke="#1a1a1e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
   const R = (x, y, w, h, f, rx = 0, a = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${K} ${a}/>`;
@@ -7,7 +8,7 @@ const Scenes = (() => {
   const C = (x, y, r, f, a = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${K} ${a}/>`;
   const P = (d, f = "none", a = "") => `<path d="${d}" fill="${f}" ${K} ${a}/>`;
   const L = (d, c, w = 3, a = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${a}/>`;
-  const T = (x, y, s, t, f = "#1a1a1e", a = 'text-anchor="middle"') => `<text x="${x}" y="${y}" font-size="${s}" font-weight="700" fill="${f}" ${a}>${t}</text>`;
+  const T = (x, y, s, t, f = "#1a1a1e", a = 'text-anchor="middle"') => `<text x="${x}" y="${y}" font-size="${s}" font-weight="700" fill="${f}" ${a}>${WORDS[t] || t}</text>`;
   const G = (cls, s) => `<g class="${cls}">${s}</g>`;
   const N = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
   const by = (lv, ...v) => v[Math.min(lv, 2)];
@@ -84,4 +85,4 @@ const Scenes = (() => {
   const keyOf = j => ALIAS[j.id] || (A[j.cat] ? j.cat : "office");
   return { keyOf, react: j => { const [work, heal, burn] = FX[keyOf(j)]; return { work, heal, burn }; }, table: j => TABLE[keyOf(j)], art: (j, lv, s) => A[keyOf(j)](lv, s), keys: Object.keys(A) };
 })();
-if (typeof module !== "undefined") module.exports = { Scenes };
+if (typeof module !== "undefined") module.exports = { Scenes, WORDS };

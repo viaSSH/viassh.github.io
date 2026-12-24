@@ -2,19 +2,19 @@
    하루: 업무함에서 카드를 한 장씩 뽑아 돈을 벌고, 스트레스가 다 차기 전에 퇴근한다. */
 "use strict";
 const CARDS = {
-  coffee:   { e: "☕", n: "커피 한 잔", v: 2, s: -2, d: "스트레스 2칸 회복" },
-  halfday:  { e: "🌴", n: "반차", v: 0, s: -4, d: "스트레스 4칸 회복" },
-  mate:     { e: "🧑‍🤝‍🧑", n: "든든한 동료", v: 4, s: -1, d: "1칸 회복. 오늘 먼저 나온 동료 1명마다 +5", per: 5 },
-  passion:  { e: "🔥", n: "불타는 열정", v: 2, d: "지금 스트레스 1칸마다 +2", per: 2 },
-  deadline: { e: "⏰", n: "마감의 힘", v: 1, d: "오늘 뽑은 카드 1장마다 +2", per: 2 },
-  praise:   { e: "👏", n: "뜻밖의 칭찬", v: 2, s: -1, d: "1칸 회복. 다음 카드 수입이 3배" },
-  backup:   { e: "🛟", n: "믿는 구석", v: 3, d: "다음 스트레스를 한 번 막음" },
-  focus:    { e: "🎯", n: "초집중", v: 3, d: "스트레스가 절반 넘으면 +10", per: 10 },
-  grow:     { e: "🌱", n: "쌓이는 실력", v: 4, d: "나올 때마다 수입이 2씩 커짐", per: 2 },
-  calm:     { e: "🎧", n: "평온한 오후", v: 4, s: -1, d: "1칸 회복. 바로 앞 카드에 스트레스가 없었으면 +7", per: 7 },
+  coffee:   { e: "☕", n: "커피 한 잔", v: 2, s: -2 },
+  halfday:  { e: "🌴", n: "반차", v: 0, s: -4 },
+  mate:     { e: "🧑‍🤝‍🧑", n: "든든한 동료", v: 4, s: -1, d: "오늘 먼저 나온 동료 1명마다 +5만원", per: 5 },
+  passion:  { e: "🔥", n: "불타는 열정", v: 2, d: "지금 스트레스 1칸마다 +2만원", per: 2 },
+  deadline: { e: "⏰", n: "마감의 힘", v: 1, d: "오늘 깐 카드 1장마다 +2만원", per: 2 },
+  praise:   { e: "👏", n: "뜻밖의 칭찬", v: 2, s: -1, d: "다음 카드에서 버는 돈이 3배" },
+  backup:   { e: "🛟", n: "믿는 구석", v: 3, d: "다음 스트레스를 한 번 막아 줌" },
+  focus:    { e: "🎯", n: "초집중", v: 3, d: "스트레스가 절반 이상이면 +10만원", per: 10 },
+  grow:     { e: "🌱", n: "쌓이는 실력", v: 4, d: "나올 때마다 이 카드 돈이 2만원씩 커짐", per: 2 },
+  calm:     { e: "🎧", n: "평온한 오후", v: 4, s: -1, d: "바로 앞 카드가 스트레스를 안 줬으면 +7만원", per: 7 },
   bonus:    { e: "🎁", n: "깜짝 보너스", v: 0, d: "오늘 번 돈의 30%를 더 받음", from: 1 },
-  tidy:     { e: "🧹", n: "업무 정리", v: 2, d: "오늘 업무에서 가장 힘든 일을 치움", from: 1 },
-  solid:    { e: "💼", n: "확실한 일감", v: 9, d: "조건 없이 두둑함" }
+  tidy:     { e: "🧹", n: "업무 정리", v: 2, d: "남은 카드 중 가장 힘든 업무 1장을 치움", from: 1 },
+  solid:    { e: "💼", n: "확실한 일감", v: 9 }
 };
 /* 승진할 때마다 업무함에 하나씩 늘어나는 '책임' */
 const DUTIES = [
@@ -46,14 +46,15 @@ const Engine = {
     return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   },
   shuffle(a, rnd) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
-  card(id, rank = 0) { const c = CARDS[id], k = 1 + rank * .45; return { id, e: c.e, n: c.n, d: c.d, v: Math.round(c.v * k), s: c.s || 0, per: c.per ? Math.round(c.per * k) : 0, lv: rank }; },
+  card(id, rank = 0) { const c = CARDS[id], k = 1 + rank * .45; const per = c.per ? Math.round(c.per * k) : 0;
+    return { id, e: c.e, n: c.n, d: per ? c.d.replace(/([+]|돈이 )\d+/, (_, a) => a + per) : c.d, v: Math.round(c.v * k), s: c.s || 0, per, lv: rank }; },
   /* 새 판. seed가 같으면 업무 순서와 고를 카드가 같다 */
   run(job, cat, { seed = String(Math.random()), hard = 0 } = {}) {
     const bag = [
       ...[1, 2, 3].map(() => ({ id: "easy", e: job.emoji, n: "가벼운 업무", v: 5, s: 1 })),
       ...[1, 2].map(() => ({ id: "hard", e: "💢", n: "힘든 업무", v: 8, s: 2 })),
       { id: "boom", e: "🚨", n: "대형 사고", v: 6, s: 4 }, Engine.card(cat.start), Engine.card("coffee"),
-      { id: "walk", e: "🌤️", n: "숨 돌리기", v: 1, s: -2, d: "스트레스 2칸 회복" }
+      { id: "walk", e: "🌤️", n: "숨 돌리기", v: 1, s: -2 }
     ];
     const g = { job, seed, hard, bag, perks: [], rank: 0, day: 1, n: 0, saved: 0, total: 0, best: 0, burn: 0, left: [], state: "day", log: [] };
     Engine.open(g);
@@ -135,8 +136,8 @@ const Engine = {
     const r = Engine.rng(g.seed + "|pick" + g.n + "." + g.picks), lv = Math.min(4, g.rank + (g.state === "up" ? 1 : 0));
     return Engine.shuffle(Object.keys(CARDS).filter(k => !(CARDS[k].from > g.rank)), r).slice(0, Engine.has(g, "fans") ? 4 : 3).map(k => Engine.card(k, lv));
   },
-  /* 카드 고르기. null이면 업무함에서 쉬운 일 하나를 뺀다 */
-  pick(g, card) { if (card) g.bag.push(card); g.picks--; },
+  /* 카드 고르기. null이면 받지 않는다. mine은 깔 때 "내가 고른 카드"를 알리는 표시 */
+  pick(g, card) { if (card) g.bag.push({ ...card, mine: true }); g.picks--; },
   perks(g) { return Engine.shuffle(Object.keys(PERKS).filter(k => PERKS[k].many || !g.perks.includes(k)), Engine.rng(g.seed + "|perk" + g.rank)).slice(0, 3); },
   promote(g, perk) { g.perks.push(perk); g.bag.push({ id: "duty", ...DUTIES[g.rank] }); g.rank++; g.day = 0; g.saved = 0; },
   /* 목표를 못 채웠을 때: 모은 카드와 특기는 그대로 두고 같은 직급의 첫날로 */

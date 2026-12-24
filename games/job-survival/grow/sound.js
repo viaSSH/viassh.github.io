@@ -1,7 +1,7 @@
-/* 효과음과 진동. 파일 없이 브라우저에서 바로 만든 소리라 저작권 걱정이 없다. 처음에는 꺼져 있다 */
+/* 효과음과 진동. 파일 없이 브라우저에서 바로 만든 소리라 저작권 걱정이 없다. 소리는 꺼진 채, 진동은 켜진 채 시작한다 */
 "use strict";
 const Sound = (() => {
-  let ctx = null, out = null, on = false;
+  let ctx = null, out = null, on = false, buzzOn = true;
   const ready = () => {
     if (!on) return false;
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
@@ -34,11 +34,22 @@ const Sound = (() => {
     up: () => [523, 523, 523, 698, 880].forEach((f, i) => tone(f, [0, .11, .22, .33, .5][i], i > 2 ? .34 : .1, { v: .45 })),
     legend: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { tone(f, i * .13, i > 5 ? .8 : .2, { v: .45 }); tone(f / 2, i * .13, .2, { type: "sine", v: .3 }); })
   };
-  const BUZZ = { heal: 20, hard: 60, burn: [80, 40, 160], up: [30, 40, 30], legend: [40, 40, 40, 40, 120] };
+  /* 진동 무늬(울림, 쉼, 울림…, 밀리초). 업무는 톡, 회복은 두 번, 번아웃은 길게 부르르 */
+  const BUZZ = { work: [22], phew: [35], hard: [60], heal: [25, 90, 40], burn: [110, 25, 110, 25, 110, 25, 320], up: [40, 60, 40, 60, 120], legend: [40, 60, 40, 60, 40, 60, 300] };
+  /* 카드를 까는 동안: 여유 있으면 톡, 위험할수록 길고 촘촘하게 두근거린다. 결과가 나오기 조금 전에 멈춘다 */
+  const press = (risk, ms) => {
+    if (!risk) return [14];
+    const hit = Math.round(25 + risk * 75), gap = Math.round(150 - risk * 90), out = [];
+    for (let t = 0; t + hit <= ms - 90; t += hit + gap) out.push(hit, gap);
+    return out.slice(0, -1);
+  };
+  const canBuzz = typeof navigator.vibrate === "function" && matchMedia("(pointer:coarse)").matches;
   return {
-    get on() { return on; },
-    set(v) { on = v; if (v) this.play("on"); },
-    init(v) { on = v; },
-    play(k, x) { if (!on) return; try { if (navigator.vibrate && BUZZ[k]) navigator.vibrate(BUZZ[k]); } catch (e) {} try { if (ready()) PLAY[k](x); } catch (e) {} }
+    canBuzz,
+    set(v) { on = v; if (v) Sound.play("on"); },
+    setBuzz(v) { buzzOn = v; if (v) Sound.buzz("heal"); else if (canBuzz) navigator.vibrate(0); },
+    init(v, b) { on = v; buzzOn = b; },
+    play(k, x) { if (!on) return; try { if (ready()) PLAY[k](x); } catch (e) {} },
+    buzz(k, risk, ms) { if (!buzzOn || !canBuzz) return; try { navigator.vibrate(k === "press" ? press(risk, ms) : BUZZ[k]); } catch (e) {} }
   };
 })();

@@ -6,6 +6,20 @@
   const SITE = "https://viassh.github.io/games/job-survival/" + _("", "en/"), LIVE = location.hostname === "viassh.github.io";
   const app = document.getElementById("app"), live = document.getElementById("live");
   const track = (n, p) => { try { if (typeof gtag === "function") gtag("event", n, { language_ui: _("ko", "en"), version: "grow", ...p }); } catch (e) {} };
+  /* 페이지를 떠나는 순간에도 확실히 보내야 하는 이벤트. gtag은 여러 이벤트를 묶어 보내다 페이지가 닫히면 놓치므로 GA4로 직접 sendBeacon한다 */
+  const GA_ID = "G-5MY9NDH9L9";
+  function beacon(n, p = {}) {
+    try {
+      if (!navigator.sendBeacon) return;
+      const ck = document.cookie || "", cid = (ck.match(/_ga=GA\d+\.\d+\.(\d+\.\d+)/) || [])[1];
+      if (!cid) return;
+      const gs = (ck.match(new RegExp("_ga_" + GA_ID.replace("G-", "") + "=([^;]+)")) || [])[1] || "", sid = (gs.match(/[.$]s(\d+)/) || gs.match(/^GS1\.\d+\.(\d+)/) || [])[1], sct = (gs.match(/\$o(\d+)/) || gs.match(/^GS1\.\d+\.\d+\.(\d+)/) || [])[1];
+      const q = new URLSearchParams({ v: "2", tid: GA_ID, cid, _p: String(Date.now()), dl: location.href, dt: document.title, ul: navigator.language || "", sr: screen.width + "x" + screen.height, en: n, "ep.language_ui": _("ko", "en"), "ep.version": "grow" });
+      if (sid) { q.set("sid", sid); q.set("sct", sct || "1"); }
+      for (const k in p) if (p[k] != null) q.set((typeof p[k] === "number" ? "epn." : "ep.") + k, String(p[k]));
+      navigator.sendBeacon("https://www.google-analytics.com/g/collect?" + q.toString());
+    } catch (e) {}
+  }
   const TABLE = Guess.table(JOBS, QUESTIONS), jobOf = id => JOBS.find(j => j.id === id);
   const catOf = j => CATS[j.cat], won = n => EN ? "$" + (n * 10).toLocaleString("en-US") : n.toLocaleString("ko-KR") + "만원", rankName = (j, r) => r > 4 ? _("전설", "Legend") : ranksOf(j)[r];
   const more = n => `${n} promotion${n > 1 ? "s" : ""}`; // 영어: 남은 승진 횟수
@@ -110,7 +124,7 @@
     return j ? el("p.friend", null, r >= 1 && r <= 5 ? _(`친구는 ${j.name}, ‘${rankName(j, r)}’까지 컸어요. 당신은요?`, `${j.emoji} ${j.name}: your friend made it to ${rankName(j, r)}. And you?`) : _(`친구의 직업은 ${j.name}! 당신은요?`, `${j.emoji} Your friend's job: ${j.name}. What's yours?`)) : null;
   }
   function intro() {
-    keys = null;
+    keys = null; quizLive = null;
     const relay = query.get("k") && jobOf(query.get("j")) && unpack(jobOf(query.get("j")), query.get("k"));
     if (relay) { query.delete("k"); return show("up", false, el("p", { style: "font-weight:700;margin-top:18px" }, _("친구가 여기까지 키웠어요", "Your friend made it this far")), el("p.big", { style: "font-size:clamp(32px,10vw,46px)" }, `${relay.job.name} · ${rankName(relay.job, relay.rank)}`), face(relay.job, "good"), rankLine(relay, relay.rank),
       el("div.receipt", null, el("p", { style: "font-weight:700;font-size:18px" }, _(`전설까지 승진 ${5 - relay.rank}번 남았어요`, `${more(5 - relay.rank)} to Legend`)), el("p", { style: "color:var(--dim)" }, _("친구가 못다 한 전설, 대신 이뤄 주실래요?", "Finish the legend they started?"))),
@@ -127,6 +141,16 @@
   }
 
   /* ── 직업 추측 ── */
+  /* 퀴즈 도중에 페이지를 떠나면 마지막으로 답한 문항(q_no)과 최대 문항 수(total)를 quiz_abandon으로 보낸다. 같은 화면에서 pagehide와 visibilitychange가 겹쳐도 한 번만 보낸다 */
+  let quizLive = null; // { s, sent }
+  function quizLeave() {
+    if (!quizLive || quizLive.sent) return;
+    quizLive.sent = true;
+    const s = quizLive.s;
+    beacon("quiz_abandon", { q_no: s.log.length, total: s.limit });
+  }
+  addEventListener("pagehide", quizLeave);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") quizLeave(); });
   const HELLO = [_("지금 하는 일을 떠올려 보세요. 제가 읽어 볼게요.", "Think about your job. I'll read your mind."), _("표정만 봐도 반은 알겠어요. 나머지 반을 물어볼게요.", "I can tell half of it from your face. Let me ask about the rest.")];
   const NOPE = [_("흠, 그건 아니군요. 좁혀지고 있어요.", "Hmm, not that. We're getting closer."), _("아니라고요? 오히려 좋아요.", "No? Even better."), _("알겠어요. 후보가 확 줄었네요.", "Got it. That ruled out a lot."), _("그럼 그쪽은 아니고…", "So not that way..."), _("좋아요, 다음이요.", "Okay, next one.")];
   const HALF = [_("반반이라. 솔직하시네요.", "Half and half. I respect the honesty."), _("그럴 때도 있고 아닐 때도 있죠.", "Some days yes, some days no."), _("애매한 것도 힌트예요.", "\"It depends\" is also a clue.")];
@@ -134,6 +158,7 @@
   function quiz() {
     const s = { post: Guess.start(JOBS), log: [], wrong: [], limit: 18, floor: 0 };
     track("quiz_start", {});
+    quizLive = { s, sent: false };
     ask(s, pick1(HELLO));
   }
   const replay = s => { // 뒤로 가기와 오답 처리: 답을 처음부터 다시 계산한다
@@ -150,7 +175,8 @@
     if (!s.hunch && n > 3 && Math.max(...s.post) > .5) { s.hunch = true; say = _("잠깐, 감이 왔어요. 확인만 할게요.", "Wait. I've got a feeling. Just checking."); }
     const max = Math.max(...s.post), alive = s.post.map(p => p > max * .04), item = QUESTIONS[q];
     let done = false;
-    const go = a => { if (done) return; done = true; s.log.push({ q, a }); s.post = Guess.update(s.post, TABLE[q], a); ask(s, a === "yes" ? item.say : a === "half" ? pick1(HALF) : a === "no" ? pick1(NOPE) : _("괜찮아요. 다른 걸 물어볼게요.", "No problem. Let me ask something else.")); };
+    const go = a => { if (done) return; done = true; s.log.push({ q, a }); track("quiz_answer", { q_no: s.log.length, total: s.limit }); if (quizLive && quizLive.s === s) quizLive.sent = false; s.post = Guess.update(s.post, TABLE[q], a); ask(s, a === "yes" ? item.say : a === "half" ? pick1(HALF) : a === "no" ? pick1(NOPE) : _("괜찮아요. 다른 걸 물어볼게요.", "No problem. Let me ask something else.")); };
+    if (!quizLive || quizLive.s !== s) quizLive = { s, sent: false }; // 다른 화면에서 질문으로 돌아오면 다시 센다
     const wall = el("div.wall", { "aria-hidden": "true" }, JOBS.map((j, i) => el("i" + ((s.alive ? s.alive[i] : true) ? "" : ".out"), { title: j.name }, j.emoji)));
     show("quiz", false, wall,
       el("div.left", null, el("span", null, _(`${n + 1}번째 질문`, `Question ${n + 1}`)), el("span", null, _("남은 후보 ", ""), el("b", null, alive.filter(Boolean).length), _("개", " jobs left"))),
@@ -174,6 +200,7 @@
     live.textContent = _("이 중에 있나요? ", "Is it one of these? ") + three.map(j => j.name).join(", ");
   }
   function verdict(s) {
+    quizLive = null; // 결과가 나왔으니 이탈이 아니다
     const best = Guess.top(s.post); if (best[0].p < .55) return shortlist(s, best.slice(0, 3).map(x => JOBS[x.i]));
     const t = best, j = JOBS[t[0].i], sure = Math.min(99, Math.round(t[0].p * 100)), tries = s.wrong.length;
     show("verdict", false,
@@ -199,6 +226,7 @@
       el("div.btns", null, list.map(j => btn("", `${j.emoji} ${j.name.replace(GROUPS[groupOf(guessed)].cut || "", "")}`, () => got(j))), btn(".plain", _("여기에 없어요. 직접 적기", "Not here. Let me type it"), () => chooser(_("직업 찾기", "Find a job"), got, guessed))));
   }
   function giveUp(s) {
+    quizLive = null;
     const base = JOBS[Guess.top(s.post)[0].i], near = Guess.top(s.post).slice(0, 5).map(x => JOBS[x.i]);
     const got = j => { track("guess_result", { job_id: j.custom ? "custom" : j.id, correct: false, tries: 3, questions: s.log.length, guessed: s.wrong.join(",").slice(0, 99), ...trail(s) }); begin(j, "quiz"); };
     show("give", false, el("div.say", { style: "margin-top:14px" }, el("span", { html: faceOf({ id: "xx", look: { hair: "comb", top: "suit", topColor: "#24334d", extras: ["glasses"] } }, "tired") }), el("p", null, _("제가 졌어요. 정답을 알려 주시겠어요?", "You win. So, what is it?"))),
@@ -208,6 +236,7 @@
 
   /* ── 키우기 ── */
   function begin(job, source, opt = {}) {
+    quizLive = null;
     const start = () => {
       const g = opt.from || Engine.run(job, catOf(job), opt); g.date = opt.date || null; g.source = source;
       track("game_start", { job_id: job.id, source, mode: g.date ? "daily" : "free", hard: g.hard });

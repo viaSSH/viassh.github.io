@@ -33,12 +33,16 @@ document.documentElement.setAttribute("data-theme",t);})();
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&amp;family=Lilita+One&amp;display=swap">
-<link rel="stylesheet" href="../grow/style.css?v=8">
+<link rel="stylesheet" href="../grow/style.css?v=9">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6313193260834584" crossorigin="anonymous"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-5MY9NDH9L9"></script>
 <script>
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 gtag("js",new Date());gtag("config","G-5MY9NDH9L9");
+</script>
+<script>
+/* 페이지를 떠나며 이동해도 확실히 보내지도록 gtag 대신 GA4로 직접 sendBeacon */
+function gaBeacon(n,p){try{if(!navigator.sendBeacon)return;var ck=document.cookie||"",cid=(ck.match(/_ga=GA\d+\.\d+\.(\d+\.\d+)/)||[])[1];if(!cid)return;var gs=(ck.match(/_ga_5MY9NDH9L9=([^;]+)/)||[])[1]||"",sid=(gs.match(/[.$]s(\d+)/)||gs.match(/^GS1\.\d+\.(\d+)/)||[])[1],sct=(gs.match(/\$o(\d+)/)||gs.match(/^GS1\.\d+\.\d+\.(\d+)/)||[])[1];var q=new URLSearchParams({v:"2",tid:"G-5MY9NDH9L9",cid:cid,_p:String(Date.now()),dl:location.href,dt:document.title,ul:navigator.language||"",sr:screen.width+"x"+screen.height,en:n});if(sid){q.set("sid",sid);q.set("sct",sct||"1");}for(var k in p)if(p[k]!=null)q.set((typeof p[k]==="number"?"epn.":"ep.")+k,String(p[k]));navigator.sendBeacon("https://www.google-analytics.com/g/collect?"+q.toString());}catch(e){}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Guess My Job & Raise It to Legend","alternateName":"JobGuess Survival","url":"https://viassh.github.io/games/job-survival/en/","image":"https://viassh.github.io/games/job-survival/og-grow-en.png","description":"A quiz guesses your job out of 121 from a few questions. Then you flip work cards and raise that job from rookie to legend. A job of the day gives everyone the same cards.","inLanguage":"en","genre":["Simulation","Quiz"],"playMode":"SinglePlayer","gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"SSH","url":"https://viassh.github.io/"}}
@@ -47,7 +51,7 @@ gtag("js",new Date());gtag("config","G-5MY9NDH9L9");
 <body>
 <header class="site">
   <a href="/">SSH's DEV</a>
-  <nav aria-label="Site"><a href="/games/">More games</a><a href="../" lang="ko" onclick="try{localStorage.setItem('job-survival:lang','ko')}catch(e){}">한국어</a><button id="theme" type="button" aria-label="Switch light or dark">◐</button></nav>
+  <nav aria-label="Site"><a href="/games/">More games</a><a href="../" lang="ko" onclick="try{localStorage.setItem('job-survival:lang','ko')}catch(e){};try{gaBeacon('language_change',{to:'ko',language_ui:'en',version:'grow'})}catch(e){}">한국어</a><button id="theme" type="button" aria-label="Switch light or dark">◐</button></nav>
 </header>
 
 <main id="app" tabindex="-1">
@@ -64,22 +68,23 @@ gtag("js",new Date());gtag("config","G-5MY9NDH9L9");
   <p>The job of the day gives everyone the same job and the same cards, so you can compare scores. If you stop halfway, your run stays in this browser, and you can send a link so a friend can take over. No sign-up or install. Every situation is made up.</p>
   <h2>More games</h2>
   <ul class="more">
+    <li><a href="https://viassh.itch.io/guess-my-job-survive-a-year?utm_source=viassh.github.io&amp;utm_medium=referral&amp;utm_campaign=job_survival&amp;utm_content=en" target="_blank" rel="noopener">Play on itch.io</a> <span>The classic 9-job edition, “Guess My Job, Survive a Year” (English)</span></li>
     <li><a href="/games/blanket-village/">Blanket Village</a> <span>A cozy merge puzzle</span></li>
     <li><a href="/games/deploy-or-rollback/">Deploy or Rollback</a> <span>Ship it or roll it back? An on-call judgement game</span></li>
     <li><a href="/games/">See all games</a></li>
   </ul>
 </section>
-<script src="../grow/jobs.js?v=8"></script>
-<script src="../grow/lines.js?v=8"></script>
-<script src="../grow/gold.js?v=8"></script>
-<script src="../grow/cheers.js?v=8"></script>
-<script src="../grow/ranks.js?v=8"></script>
-<script src="../grow/questions.js?v=8"></script>
-<script src="../grow/guess.js?v=8"></script>
-<script src="../grow/engine.js?v=8"></script>
-<script src="../grow/avatar.js?v=8"></script>
-<script src="../grow/scenes.js?v=8"></script>
-<script src="../grow/sound.js?v=8"></script>
+<script src="../grow/jobs.js?v=9"></script>
+<script src="../grow/lines.js?v=9"></script>
+<script src="../grow/gold.js?v=9"></script>
+<script src="../grow/cheers.js?v=9"></script>
+<script src="../grow/ranks.js?v=9"></script>
+<script src="../grow/questions.js?v=9"></script>
+<script src="../grow/guess.js?v=9"></script>
+<script src="../grow/engine.js?v=9"></script>
+<script src="../grow/avatar.js?v=9"></script>
+<script src="../grow/scenes.js?v=9"></script>
+<script src="../grow/sound.js?v=9"></script>
 <script src="../grow/en/jobs.js?v=8"></script>
 <script src="../grow/en/lines.js?v=8"></script>
 <script src="../grow/en/gold.js?v=8"></script>
@@ -88,6 +93,6 @@ gtag("js",new Date());gtag("config","G-5MY9NDH9L9");
 <script src="../grow/en/questions.js?v=8"></script>
 <script src="../grow/en/engine.js?v=8"></script>
 <script src="../grow/en/scenes.js?v=8"></script>
-<script src="../grow/app.js?v=8"></script>
+<script src="../grow/app.js?v=9"></script>
 </body>
 </html>

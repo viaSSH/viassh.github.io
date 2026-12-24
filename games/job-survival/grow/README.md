@@ -21,6 +21,14 @@ GA4 관리 > 맞춤 정의에서 `job_id`, `correct`, `guessed`, `answers`, `q_v
 
 탐색 보고서를 CSV(열 순서: job_id, guessed, answers, 이벤트 수)로 내보낸 뒤 `node grow/misses.js 파일.csv`를 실행하면 자주 헷갈리는 짝과, 표와 다르게 답한 질문이 나옵니다.
 
+## 퀴즈 이탈과 언어 전환 이벤트
+
+- `quiz_answer`: 질문에 답할 때마다. `q_no` 1부터의 문항 번호, `total` 그 시점의 최대 질문 수(기본 18, 갈래를 찾으면 늘어남)
+- `quiz_abandon`: 결과 화면을 보기 전에 페이지를 떠나면 한 번(`pagehide`/`visibilitychange`). `q_no` 마지막으로 답한 문항, `total` 최대 문항 수. 결과가 나왔거나 게임을 시작한 뒤에는 보내지 않는다
+- `language_change`: 헤더의 언어 링크 클릭. `to` = `en` | `ko`, `language_ui` = 떠나는 페이지의 언어
+- `quiz_abandon`과 `language_change`는 페이지가 바로 닫히거나 이동하므로 gtag가 이벤트를 묶어 보내기를 기다리지 않고 GA4 `/g/collect`로 직접 `navigator.sendBeacon`한다(`beacon`, 헤더 링크는 `gaBeacon`). 그래서 `dataLayer`에는 남지 않는다
+- GA4 관리 > 맞춤 정의에서 `q_no`, `total`, `to`를 이벤트 범위 측정기준으로 등록해야 보고서에 나온다
+
 ## 영어판
 
 `en/index.html`은 같은 파일을 읽은 뒤 `app.js` 바로 앞에서 `grow/en/*.js`를 읽어 글만 영어로 바꿉니다. 규칙, 숫자, 그림, 질문의 답 표는 한 벌뿐입니다.

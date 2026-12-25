@@ -231,3 +231,4 @@ html[lang=en] .rankline{font-size:12px;gap:3px}html[lang=en] .rankline .me,html[
 .scene.fburn{animation:shake .5s}.scene.fburn::after{content:"";position:absolute;inset:0;background:#e5372b;pointer-events:none;animation:fflash 1s both}.scene.fburn .l-mid{animation:cfall .9s ease-in both}
 @media(prefers-reduced-motion:reduce){.scene.promo::after,.scene.move::after,.scene.fburn::after{display:none}}
 .ftop strong.long{font-size:clamp(18px,5.6vw,24px);padding:3px 0}
+.forge .lv{font-size:clamp(36px,11.5vw,52px)}.forge .path{position:absolute;z-index:2;left:12px;top:clamp(50px,15vw,66px);font-weight:700;font-size:15px;background:#fff;color:#1a1a1e;border:2px solid #1a1a1e;border-radius:99px;padding:2px 11px}

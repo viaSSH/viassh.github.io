@@ -29,6 +29,18 @@ GA4 관리 > 맞춤 정의에서 `job_id`, `correct`, `guessed`, `answers`, `q_v
 - `quiz_abandon`과 `language_change`는 페이지가 바로 닫히거나 이동하므로 gtag가 이벤트를 묶어 보내기를 기다리지 않고 GA4 `/g/collect`로 직접 `navigator.sendBeacon`한다(`beacon`, 헤더 링크는 `gaBeacon`). 그래서 `dataLayer`에는 남지 않는다
 - GA4 관리 > 맞춤 정의에서 `q_no`, `total`, `to`를 이벤트 범위 측정기준으로 등록해야 보고서에 나온다
 
+## 토스 미니앱과 함께 쓰기
+
+이 폴더가 게임의 원본입니다. 토스 미니앱(비공개 저장소 `viaSSH/job-guess-toss`)은 여기의 `*.js`와 `style.css`를 고치지 않고 그대로 가져다 씁니다. 그래서 게임은 **이 폴더에서만** 고칩니다.
+
+토스에서만 다른 것은 `window.GameHost`로 갈아 끼웁니다(`app.js`의 `HOST`, `sound.js`의 `HOST`). 블로그에는 `GameHost`가 없으므로 지금까지와 똑같이 움직입니다.
+
+- `disk` 저장(`getItem`, `setItem`), `search` 들어올 때의 쿼리, `sign` 카드 이미지 아래 글, `gaId`와 `tags` GA 측정 ID와 모든 이벤트에 붙일 값
+- `share(글, 쿼리)`, `saveImage(이미지)`, `haptic(종류, 위험, 길이)`, `score(오늘의 직업 첫 기록)`, `ranking()`, `onBack(함수)`, `close()`
+- 돌아가는 버튼에는 `.goback`을 붙입니다. 안드로이드의 뒤로가기를 누르면 이 버튼을 누른 것으로 봅니다.
+
+파일을 새로 만들면 토스 저장소의 `sync.json` 목록에도 넣어야 합니다.
+
 ## 영어판
 
 `en/index.html`은 같은 파일을 읽은 뒤 `app.js` 바로 앞에서 `grow/en/*.js`를 읽어 글만 영어로 바꿉니다. 규칙, 숫자, 그림, 질문의 답 표는 한 벌뿐입니다.

@@ -3,14 +3,16 @@
 (function () {
   /* 한국어 페이지와 영어 페이지(en/)가 이 파일을 같이 쓴다. 문구는 _("한국어", "영어") */
   const EN = document.documentElement.lang === "en", _ = (ko, en) => EN ? en : ko;
+  /* 토스 미니앱처럼 다른 곳에서 이 파일을 그대로 쓸 때만 있다. 저장, 공유, 진동 같은 기능을 그쪽 것으로 바꾼다. 블로그에서는 늘 null */
+  const HOST = window.GameHost || null, DISK = HOST ? HOST.disk : { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
   const SITE = "https://viassh.github.io/games/job-survival/" + _("", "en/"), LIVE = location.hostname === "viassh.github.io";
   const app = document.getElementById("app"), live = document.getElementById("live");
-  const track = (n, p) => { try { if (typeof gtag === "function") gtag("event", n, { language_ui: _("ko", "en"), version: "grow", ...p }); } catch (e) {} };
+  const track = (n, p) => { try { if (typeof gtag === "function") gtag("event", n, { language_ui: _("ko", "en"), version: "grow", ...(HOST && HOST.tags), ...p }); } catch (e) {} };
   /* 페이지를 떠나는 순간에도 확실히 보내야 하는 이벤트. gtag은 여러 이벤트를 묶어 보내다 페이지가 닫히면 놓치므로 GA4로 직접 sendBeacon한다 */
-  const GA_ID = "G-5MY9NDH9L9";
+  const GA_ID = HOST && HOST.gaId || "G-5MY9NDH9L9";
   function beacon(n, p = {}) {
     try {
-      if (!navigator.sendBeacon) return;
+      if (!navigator.sendBeacon) return; if (HOST) p = { ...HOST.tags, ...p };
       const ck = document.cookie || "", cid = (ck.match(/_ga=GA\d+\.\d+\.(\d+\.\d+)/) || [])[1];
       if (!cid) return;
       const gs = (ck.match(new RegExp("_ga_" + GA_ID.replace("G-", "") + "=([^;]+)")) || [])[1] || "", sid = (gs.match(/[.$]s(\d+)/) || gs.match(/^GS1\.\d+\.(\d+)/) || [])[1], sct = (gs.match(/\$o(\d+)/) || gs.match(/^GS1\.\d+\.\d+\.(\d+)/) || [])[1];
@@ -46,13 +48,13 @@
 
   /* ── 기록: 이 브라우저에만 남는다 ── */
   const KEY = "job-grow:v1";
-  const save = (() => { let s; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} s = s && typeof s === "object" ? s : {}; return { jobs: s.jobs || {}, daily: s.daily || {}, run: s.run || null, seen: !!s.seen, sound: s.sound === true, buzz: s.buzz !== false, cheers: Array.isArray(s.cheers) ? s.cheers : [], gold: s.gold || {}, titles: s.titles || {}, eggs: s.eggs || {} }; })();
+  const save = (() => { let s; try { s = JSON.parse(DISK.getItem(KEY)); } catch (e) {} s = s && typeof s === "object" ? s : {}; return { jobs: s.jobs || {}, daily: s.daily || {}, run: s.run || null, seen: !!s.seen, sound: s.sound === true, buzz: s.buzz !== false, cheers: Array.isArray(s.cheers) ? s.cheers : [], gold: s.gold || {}, titles: s.titles || {}, eggs: s.eggs || {} }; })();
   Sound.init(save.sound, save.buzz);
   { // 예전에 하나였던 '반도체 엔지니어' 기록은 공정기술로 옮긴다
     const J = save.jobs; if (J.semicon) { J.chipprocess = J.chipprocess || J.semicon; delete J.semicon; }
     if (save.run && save.run.id === "semicon") Object.assign(save.run, { id: "chipprocess", name: jobOf("chipprocess").name });
   }
-  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+  const persist = () => { try { DISK.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
   const met = () => JOBS.filter(j => save.jobs[j.id]).length;
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   function dailyJob(date) {
@@ -117,7 +119,7 @@
   }
 
   /* ── 첫 화면 ── */
-  const query = new URLSearchParams(location.search);
+  const query = new URLSearchParams(HOST ? HOST.search : location.search);
   function friend() {
     const j = jobOf(query.get("j") === "semicon" ? "chipprocess" : query.get("j")), r = +query.get("r"), d = query.get("d"), s = query.get("s");
     if (/^\d{4}-\d\d-\d\d$/.test(d || "") && /^\d{1,5}$/.test(s || "")) return el("p.friend", null, d === today() ? _(`친구는 오늘의 직업으로 ${won(+s)}을 벌었어요. 이겨 볼까요?`, `Your friend made ${won(+s)} in today's job. Can you beat that?`) : _(`친구는 ${d}에 ${won(+s)}을 벌었어요. 오늘은 새 직업이 나왔어요.`, `Your friend made ${won(+s)} on ${d}. Today there's a new job.`));
@@ -128,7 +130,7 @@
     const relay = query.get("k") && jobOf(query.get("j")) && unpack(jobOf(query.get("j")), query.get("k"));
     if (relay) { query.delete("k"); return show("up", false, el("p", { style: "font-weight:700;margin-top:18px" }, _("친구가 여기까지 키웠어요", "Your friend made it this far")), el("p.big", { style: "font-size:clamp(32px,10vw,46px)" }, `${relay.job.name} · ${rankName(relay.job, relay.rank)}`), face(relay.job, "good"), rankLine(relay, relay.rank),
       el("div.receipt", null, el("p", { style: "font-weight:700;font-size:18px" }, _(`전설까지 승진 ${5 - relay.rank}번 남았어요`, `${more(5 - relay.rank)} to Legend`)), el("p", { style: "color:var(--dim)" }, _("친구가 못다 한 전설, 대신 이뤄 주실래요?", "Finish the legend they started?"))),
-      el("div.btns", null, btn(".main", _("내가 이어서 키우기", "Take over from here"), () => begin(relay.job, "relay", { from: relay })), btn("", _("내 직업부터 맞혀 보기", "Guess my job first"), quiz), btn(".plain", _("처음 화면으로", "Back to start"), intro))); }
+      el("div.btns", null, btn(".main", _("내가 이어서 키우기", "Take over from here"), () => begin(relay.job, "relay", { from: relay })), btn("", _("내 직업부터 맞혀 보기", "Guess my job first"), quiz), btn(".plain.goback", _("처음 화면으로", "Back to start"), intro))); }
     const mine = save.daily[today()], some = ["cook", "nurse", "backend", "police", "teacher", "farmer", "designer", "builder", "barista", "doctor", "fire", "youtuber", "chipprocess", "hair", "homemaker", "delivery", "marketer", "vet"].map(jobOf);
     show("intro", false, friend(),
       el("h1", null, _("당신의 직업,", "Let me guess"), el("br"), _("맞혀 볼게요", "your job")),
@@ -183,7 +185,7 @@
       el("div.say", null, el("span", { html: interviewer() }), el("p", null, say)),
       el("h2.enter", null, item.q),
       el("div.answers", null, btn(".main", _("네", "Yes"), () => go("yes")), btn(".main", _("아니요", "No"), () => go("no")), btn(".sm", _("반반이에요", "Half and half"), () => go("half")), btn(".sm", _("잘 모르겠어요", "Not sure"), () => go("skip"))),
-      btn(".plain", n ? _("이전 질문으로", "Previous question") : _("처음으로", "Home"), () => { if (!n) return intro(); s.q = s.log.pop().q; replay(s); s.alive = null; ask(s, _("다시 답해 주세요.", "Take two. What's your answer?")); }));
+      btn(".plain.goback", n ? _("이전 질문으로", "Previous question") : _("처음으로", "Home"), () => { if (!n) return intro(); s.q = s.log.pop().q; replay(s); s.alive = null; ask(s, _("다시 답해 주세요.", "Take two. What's your answer?")); }));
     requestAnimationFrame(() => requestAnimationFrame(() => [...wall.children].forEach((x, i) => x.classList.toggle("out", !alive[i]))));
     s.alive = alive;
     live.textContent = item.q;
@@ -196,7 +198,7 @@
     show("give", false, el("div.say", { style: "margin-top:14px" }, el("span", { html: interviewer() }), el("p", null, _("거의 다 왔는데… 이 셋 중에 있어요. 제 촉을 걸게요.", "So close... It's one of these three. I'd bet my chair on it."))),
       el("h2", { style: "font-size:32px;margin:16px 0 4px" }, _("혹시 이 중에 있나요?", "Is it one of these?")),
       el("div.btns", null, three.map(j => el("button.pickjob", { type: "button", onclick: () => hit(j) }, el("span", { html: faceOf(j, "good") }), el("b", null, j.name), el("small", null, j.tell))),
-        btn("", _("셋 다 아니에요", "None of these"), () => { s.wrong.push(...three.map(j => j.id)); replay(s); giveUp(s); }), btn(".plain", _("이전 질문으로", "Previous question"), () => { s.q = s.log.pop().q; replay(s); s.alive = null; ask(s, _("다시 답해 주세요.", "Take two. What's your answer?")); })));
+        btn("", _("셋 다 아니에요", "None of these"), () => { s.wrong.push(...three.map(j => j.id)); replay(s); giveUp(s); }), btn(".plain.goback", _("이전 질문으로", "Previous question"), () => { s.q = s.log.pop().q; replay(s); s.alive = null; ask(s, _("다시 답해 주세요.", "Take two. What's your answer?")); })));
     live.textContent = _("이 중에 있나요? ", "Is it one of these? ") + three.map(j => j.name).join(", ");
   }
   function verdict(s) {
@@ -262,11 +264,12 @@
     Engine.relabel(g); // 다른 언어 페이지에서 저장한 판이면 카드 이름을 지금 언어로
     Engine.open(g); play(g);
   }
+  const ranking = () => HOST && HOST.ranking && btn("", _("랭킹 보기", "Leaderboard"), () => { track("ranking_open", {}); HOST.ranking(); });
   function daily() {
     const date = today(), j = dailyJob(date), mine = save.daily[date];
     show("verdict", false, friend(), el("div.badge", { job: catOf(j).color }, el("div.slot"), el("div.face", { html: faceOf(j, "ok") + `<b>${j.emoji}</b>` }), el("p", null, _(`${date} 오늘의 직업`, `Job of the day, ${date}`)), el("h2", null, j.name), el("p.tell", null, j.tell),
       el("small", null, mine ? _(`오늘 첫 기록: ${rankName(j, mine.rank)}, ${won(mine.total)}`, `Today's first run: ${rankName(j, mine.rank)}, ${won(mine.total)}`) : _("오늘은 모두가 같은 직업, 같은 업무 순서로 겨뤄요. 첫 판만 기록돼요.", "Everyone gets the same job and the same cards today. Only your first run counts."))),
-      el("div.btns", null, btn(".main", mine ? _("연습으로 한 번 더", "Play again for practice") : _("오늘의 도전 시작", "Start today's challenge"), () => begin(j, "daily", { seed: "daily|" + date, date })), mine && btn("", _("내 기록 보내기", "Share my score"), e => share(dailyText(date, j, mine), { d: date, s: mine.total }, e.currentTarget, "daily")), btn(".plain", _("처음으로", "Home"), intro)));
+      el("div.btns", null, btn(".main", mine ? _("연습으로 한 번 더", "Play again for practice") : _("오늘의 도전 시작", "Start today's challenge"), () => begin(j, "daily", { seed: "daily|" + date, date })), mine && btn("", _("내 기록 보내기", "Share my score"), e => share(dailyText(date, j, mine), { d: date, s: mine.total }, e.currentTarget, "daily")), ranking(), btn(".plain.goback", _("처음으로", "Home"), intro)));
   }
 
   const CLOCK = _(["오전 9시", "오전 10시", "오전 11시", "오후 1시", "오후 2시", "오후 3시", "오후 4시", "오후 5시", "저녁 6시", "저녁 7시", "저녁 8시", "밤 9시", "밤 10시", "밤 11시", "자정", "새벽 1시", "새벽 2시", "새벽 3시"], ["9 a.m.", "10 a.m.", "11 a.m.", "1 p.m.", "2 p.m.", "3 p.m.", "4 p.m.", "5 p.m.", "6 p.m.", "7 p.m.", "8 p.m.", "9 p.m.", "10 p.m.", "11 p.m.", "midnight", "1 a.m.", "2 a.m.", "3 a.m."]);
@@ -559,7 +562,7 @@
     save.jobs[g.job.id] = { rank: Math.max(r, old.rank), total: Math.max(g.total, old.total), plays: old.plays + 1, hard: Math.max(old.hard || 0, win ? g.hard + 1 : 0) };
     award(g);
     const earned = TITLES.filter(t => (g.fresh || []).includes(t.id)); g.fresh = [];
-    if (g.date) { if (!save.daily[g.date]) save.daily[g.date] = { rank: r, total: g.total, log: g.log.map(l => l.burnt ? "🟥" : l.clear ? "🟪" : "🟩").join("") }; } else if (win) save.run = null; else { const k = { ...g }; Engine.retry(k); store(k); }
+    if (g.date) { if (!save.daily[g.date] && HOST && HOST.score) HOST.score(g.total); if (!save.daily[g.date]) save.daily[g.date] = { rank: r, total: g.total, log: g.log.map(l => l.burnt ? "🟥" : l.clear ? "🟪" : "🟩").join("") }; } else if (win) save.run = null; else { const k = { ...g }; Engine.retry(k); store(k); }
     persist();
     track("game_end", { job_id: g.job.custom ? "custom" : g.job.id, rank: r, survived: win, score: g.total, burnouts: g.burn, mode: g.date ? "daily" : "free" });
     if (win) { confetti(); Sound.play("legend"); Sound.buzz("legend"); }
@@ -572,7 +575,7 @@
       el("div", { style: "margin:8px 0 12px" }, rankLine(g, r)), el("p.note", { style: "text-align:center" }, win ? _(`다음엔 목표가 ${(g.hard + 1) * 15}% 높은 ‘전설 ${g.hard + 2}회차’에 도전할 수 있어요.`, `Next up: round ${g.hard + 2}, with goals ${(g.hard + 1) * 15}% higher.`) : fresh ? _("이 직업의 최고 기록이에요. 도감에 넣었어요.", "Your best run in this job. Added to your collection.") : _(`이 직업의 최고 기록은 ${rankName(g.job, save.jobs[g.job.id].rank)}이에요.`, `Your best in this job: ${rankName(g.job, save.jobs[g.job.id].rank)}.`)),
       el("div.btns", null, !win && !g.date && btn(".main", _(`${rankName(g.job, r)}부터 다시 도전`, `Retry from ${rankName(g.job, r)}`), () => { Engine.retry(g); track("game_retry", { job_id: g.job.custom ? "custom" : g.job.id, rank: g.rank }); store(g); play(g); }), btn(win || g.date ? ".main" : "", win && !g.date ? _(`전설 ${g.hard + 2}회차 도전`, `Start round ${g.hard + 2}`) : _("처음부터 다시", "Start over"), () => begin(g.job, "retry", g.date ? { seed: g.seed, date: g.date } : { hard: win ? g.hard + 1 : g.hard })),
         btn("", _("친구에게 자랑하기", "Brag to a friend"), e => share(text, g.date ? { d: g.date, s: save.daily[g.date].total } : { j: g.job.id, r }, e.currentTarget, "end", img.src)),
-        btn("", _("카드 이미지 저장", "Save card image"), e => saveImage(img, g, e.currentTarget, "end")),
+        btn("", _("카드 이미지 저장", "Save card image"), e => saveImage(img, g, e.currentTarget, "end")), g.date && ranking(),
         el("div.two", null, btn("", _("다른 직업", "Another job"), () => chooser(_("직업 고르기", "Pick a job"), j => begin(j, "pick"))), btn("", _("처음으로", "Home"), intro)),
       ));
     live.textContent = title;
@@ -585,6 +588,7 @@
   async function saveImage(img, g, b, where) {
     if (!/^data:image/.test(img.src)) return flash(b, _("카드를 그리는 중이에요", "Still drawing the card"));
     track("card_save", { location: where, job_id: g.job.custom ? "custom" : g.job.id });
+    if (HOST) return flash(b, await HOST.saveImage(img.src) ? _("저장했어요", "Saved") : _("저장하지 못했어요", "Couldn't save"));
     const file = toFile(img.src), ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     if (ios && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) {} return; } // 아이폰은 공유 창에서 '이미지 저장'
     const a = el("a", { href: URL.createObjectURL(file), download: file.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -593,6 +597,7 @@
   async function share(text, q, b, where, src) {
     const url = SITE + "?" + new URLSearchParams(q); let ok = false;
     track("share_click", { location: where });
+    if (HOST) { if (!await HOST.share(text, q)) flash(b, _("공유 창을 열지 못했어요", "Couldn't open sharing")); return; }
     if (LIVE && navigator.share) { try { const files = src && /^data:image/.test(src) ? [toFile(src)] : null; await navigator.share(files && navigator.canShare && navigator.canShare({ files }) ? { files, text: text + "\n" + url } : { text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
     try { await navigator.clipboard.writeText(text + "\n" + url); ok = true; } catch (e) { const a = el("textarea", { value: text + "\n" + url, style: "position:fixed;opacity:0" }); document.body.append(a); a.select(); try { ok = document.execCommand("copy"); } catch (_) {} a.remove(); }
     const o = b.dataset.o || (b.dataset.o = b.textContent); b.textContent = ok ? _("복사했어요. 붙여넣어 보내세요", "Copied. Paste it anywhere") : _("복사하지 못했어요", "Couldn't copy"); setTimeout(() => { b.textContent = o; }, 2200);
@@ -615,12 +620,21 @@
     /* 전설까지의 길 */
     for (let i = 0; i < 6; i++) { const x = 130 + i * 108; if (i < 5) { c.fillStyle = i < r ? col : "#e4e1d6"; c.fillRect(x, 866, 108, 8); } }
     for (let i = 0; i < 6; i++) { const x = 130 + i * 108; c.beginPath(); c.arc(x, 870, i === r ? 24 : 15, 0, 7); c.fillStyle = i === 5 && win ? "#ffd12e" : i <= r ? col : "#fff"; c.fill(); c.lineWidth = 4; c.strokeStyle = i <= r ? "#1a1a1e" : "#cfcab8"; c.stroke(); if (i === 5) { c.font = "26px sans-serif"; c.fillStyle = "#1a1a1e"; c.fillText("🏁", x, 880); } }
-    c.font = `600 26px ${B}`; c.fillStyle = win ? "#1a1a1e" : "#fff"; c.fillText("viassh.github.io/games/job-survival" + _("", "/en"), 400, 968);
+    c.font = `600 26px ${B}`; c.fillStyle = win ? "#1a1a1e" : "#fff"; c.fillText(HOST ? HOST.sign : "viassh.github.io/games/job-survival" + _("", "/en"), 400, 968);
     return cv.toDataURL("image/png");
   }
 
   const th = document.getElementById("theme");
   if (th) th.addEventListener("click", () => { const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", t); try { localStorage.setItem("ssh-tools-theme", t); } catch (e) {} });
   document.querySelectorAll("[data-n]").forEach(n => { n.textContent = JOBS.length; });
+  /* 앱의 뒤로가기 버튼. 창이 열려 있으면 닫고, 화면에 돌아가는 버튼이 있으면 그것을 누른 것과 같다 */
+  const leaving = (title, text, stay, go, fn) => { const d = modal(title, el("p.note", { style: "font-size:16.5px" }, text), el("div.btns", null, btn(".main", stay, () => d.close()), btn("", go, () => { d.close(); fn(); }))); };
+  if (HOST) HOST.onBack(() => {
+    const d = document.querySelector("dialog[open]"), at = c => app.querySelector(".screen." + c); if (d) return d.close();
+    const b = app.querySelector(".btn.goback") || app.querySelector(".exit-x"); if (b) return b.click();
+    if (at("intro")) return leaving(_("게임을 그만할까요?", "Leave the game?"), _("키우던 직업은 그대로 남아 있어요.", "Your job will be here when you come back."), _("계속 있기", "Stay"), _("나가기", "Leave"), HOST.close);
+    if (at("end") || at("rules")) return intro();
+    leaving(_("처음 화면으로 갈까요?", "Go back to the start?"), at("day") || at("up") ? _("키우던 직업은 오늘 아침부터 이어서 할 수 있어요.", "You can continue from this morning.") : _("지금까지 답한 것은 사라져요.", "Your answers so far will be lost."), _("계속하기", "Keep going"), _("처음으로", "Home"), intro);
+  });
   intro();
 })();

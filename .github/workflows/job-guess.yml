@@ -1,0 +1,54 @@
+name: 직업 게임을 원본과 맞추기
+on:
+  schedule:
+    - cron: "7 0 * * *" # 매일 오전 9시 7분(한국)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["games/job-survival/**", ".github/job-guess/**"]
+  pull_request:
+    paths: ["games/job-survival/**", ".github/job-guess/**"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: 사본을 직접 고치지 않았는지 확인
+        run: node .github/job-guess/pull.mjs --check
+  pull:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    env:
+      TOKEN: ${{ secrets.JOB_GUESS_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: 원본을 읽을 토큰이 있는지 확인
+        id: key
+        run: |
+          if [ -n "$TOKEN" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::notice::JOB_GUESS_TOKEN이 없어서 건너뜁니다. 만드는 법은 viaSSH/job-guess의 docs/PORTING.md에 있습니다."; fi
+      - if: steps.key.outputs.ok
+        uses: actions/checkout@v5
+        with: { path: blog }
+      - if: steps.key.outputs.ok
+        uses: actions/checkout@v5
+        with: { path: job-guess, repository: viaSSH/job-guess, token: "${{ secrets.JOB_GUESS_TOKEN }}", persist-credentials: false }
+      - if: steps.key.outputs.ok
+        name: 원본이 검사를 통과하면 가져와서 올리기
+        run: |
+          node job-guess/test/check.mjs
+          cd blog
+          node .github/job-guess/pull.mjs ../job-guess
+          git add -A
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "직업 게임을 원본 최신 버전으로 맞춤"
+          git push
+          # Actions가 올린 커밋은 페이지를 저절로 다시 만들지 않으므로 직접 요청한다
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

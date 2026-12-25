@@ -1,0 +1,82 @@
+{
+  "repo": "viaSSH/job-guess",
+  "root": "../..",
+  "to": "games/job-survival/grow",
+  "langs": [
+    "ko",
+    "en"
+  ],
+  "pages": {
+    "games/job-survival/index.html": {
+      "lang": "ko",
+      "base": "grow/"
+    },
+    "games/job-survival/en/index.html": {
+      "lang": "en",
+      "base": "../grow/"
+    }
+  },
+  "commit": "d63afbea712771ef8a298ee0a2c921e76434e4cc",
+  "scripts": {
+    "ko": [
+      "jobs.js",
+      "lines.js",
+      "gold.js",
+      "cheers.js",
+      "ranks.js",
+      "questions.js",
+      "guess.js",
+      "engine.js",
+      "forge.js",
+      "avatar.js",
+      "scenes.js",
+      "sound.js",
+      "app.js"
+    ],
+    "en": [
+      "jobs.js",
+      "lines.js",
+      "gold.js",
+      "cheers.js",
+      "ranks.js",
+      "questions.js",
+      "guess.js",
+      "engine.js",
+      "forge.js",
+      "avatar.js",
+      "scenes.js",
+      "sound.js",
+      "en/jobs.js",
+      "en/lines.js",
+      "en/gold.js",
+      "en/cheers.js",
+      "en/ranks.js",
+      "en/questions.js",
+      "en/scenes.js",
+      "app.js"
+    ]
+  },
+  "files": {
+    "style.css": "aa37a82e748b98fbb408cb229dfbfc6a98dc42f0f605f2992bfc7e15c6cfbe81",
+    "jobs.js": "c0387e6ac3ec35e27e7c5c56a0ff83e98b202fbda1022cf66c6aff026c0766c2",
+    "lines.js": "2c19ad41f4c4c9f05ad8aef75f4474726352d03d028c1a98822d86476fa32b19",
+    "gold.js": "28dc48953991a4ccb33a41f5e276ab91a1e38cbd7350b11e8e892aab0277272f",
+    "cheers.js": "832e7b2961266a3e55d06302d4c05040c1784af9e32a63aa41dd25ff034b1205",
+    "ranks.js": "b6243434aff2cb3c4f948467887ad137c0e3a32b5c6dd8162c8b8c5e069074ae",
+    "questions.js": "72d8f35415d5b9831b7387b114a0d03d16b285fb4c15104416184004ef062d39",
+    "guess.js": "27c91db7614e8cce061c0ef970ac7fa5d89e41cc8706f6c431ff1cbf770fa472",
+    "engine.js": "73d6c392e6d0e6983bed74b92ca7f4a3404f3d10c4c1251b5fe5df0d825792c0",
+    "forge.js": "7da181e18ec46986518b88545cafaf619b88a25bb2fcbe11ae650e4b5296410d",
+    "avatar.js": "7bd530b79ab595872bceca96cfabed5266359d7ff6458e1de250584bd026f1b7",
+    "scenes.js": "58f0206c6e55a78f5133223e9524e6db395a2a1c37261679903daea192a7060d",
+    "sound.js": "592ed935898491fe7284395445b3eb3e810cb5442c60249b97ca0edf7ac5698a",
+    "app.js": "c2e04fe13b9c9536aec810f8dbaefba98080eb01b5051170b3e7746f40663c8d",
+    "en/jobs.js": "868524827d0adb728548c67ebbbb6bd572ab3afe12ea7068437fa8d8e9fabc42",
+    "en/lines.js": "4a5353a570ff43d04db504f95c005d0235f50dabc5450675c8405d5476485e38",
+    "en/gold.js": "b752cfc207198821a51d9a32df0c4b8b5c322157a1ffd589080431135b3e6bcc",
+    "en/cheers.js": "e073f67f1a3e9b63ba9c6544c42d573b6ddc25299d05e65ceab8e3943c8003a2",
+    "en/ranks.js": "453cca32ee972874d67c2bd85b859387e49cef5b35405752d5577de3cdd6c8be",
+    "en/questions.js": "9c270381e453216b9a9c9ef0572e559ce36c179273c6c649853e30bd4a4db75b",
+    "en/scenes.js": "cb6f0b3f156a5e810449071a509912af30191cd3797a9e8560e9ba72a45a5ab9"
+  }
+}

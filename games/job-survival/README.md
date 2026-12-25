@@ -1,6 +1,6 @@
 # 직업 게임
 
-- `index.html`(한국어)과 `en/index.html`(영어): "내 직업 맞히고 전설까지 키우기" / "Guess My Job & Raise It to Legend". 두 페이지가 `grow/`를 같이 씁니다. 설명은 `grow/README.md`
+- `index.html`(한국어)과 `en/index.html`(영어): "내 직업 맞히고 전설까지 키우기" / "Guess My Job & Raise It to Legend". 두 페이지가 `grow/`를 같이 씁니다. 게임의 원본은 비공개 저장소 `viaSSH/job-guess`이고, `grow/`는 사본입니다. 설명은 `grow/README.md`
 - 이 폴더의 `app.js`, `styles.css`, `data/`, `locales/`: 예전 게임 "1년 버티기". 지금은 어느 페이지도 쓰지 않습니다. 되돌릴 때를 위해 남겨 두었습니다. 아래 설명은 이 예전 게임 이야기입니다.
 
 ## 내 직업 맞히고 1년 버티기 (JobGuess Survival)

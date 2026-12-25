@@ -328,8 +328,8 @@
     const keep = () => { if (g.date) return; save.forge = g.lv >= Forge.TOP ? null : { id: job.id, name: job.name, custom: !!job.custom, g }; const r = Forge.rank(g.best), o = save.jobs[job.id] || { rank: -1, total: 0, plays: 0, hard: 0 }; if (g.best) save.jobs[job.id] = { ...o, rank: Math.max(o.rank, r), total: Math.max(o.total, g.money) }; persist(); };
     const talk = { job, used: [] }, title = lv => rankName(job, Forge.rank(lv)), wait = ms => new Promise(ok => setTimeout(ok, calmMode() ? Math.min(ms, 120) : ms));
     const sc = el("div.scene"), badge = el("b.lv"), hot = el("span.hot"), money = el("strong"), path = el("span.path"), say = el("p.fsay"), bar = el("div.odds");
-    const go = el("button.dare", { type: "button", onclick: () => { if (auto) auto = false; else dare(); } }), out = el("button.cash", { type: "button", onclick: () => leave() }), guard = el("button.guard", { type: "button", onclick: () => shield() });
-    let busy = false, queued = false, held = 0, auto = false, shown = g.money, down = false;
+    const go = el("button.dare", { type: "button", onclick: () => dare() }), out = el("button.cash", { type: "button", onclick: () => leave() }), guard = el("button.guard", { type: "button", onclick: () => shield() });
+    let busy = false, queued = false, shown = g.money, down = false;
     const steps = ladder(job);
     const mark = () => { const now = Forge.rank(g.lv), left = (now + 1) * 4 - g.lv, next = rankName(job, now + 1); badge.textContent = year(g.lv); path.textContent = _(`${next}까지 ${left}년`, `${next} in ${left} yr${left > 1 ? "s" : ""}`); steps.mark(g); };
     const draw = (mood = "ok") => { const d = Forge.burn(g); sc.querySelector("svg")?.remove(); sc.insertAdjacentHTML("afterbegin", scene(job, Forge.rank(g.lv), mood, mood === "dead" ? 3 : d >= 18 ? 2 : d >= 13 ? 1 : 0, mood === "dead" ? 0 : Math.max(0, g.lv % 4 - 1))); sc.className = "scene live glow" + g.lv % 4; mark(); };
@@ -341,7 +341,7 @@
       const next = Forge.rank(g.lv) + 1, left = next * 4 - g.lv; mark(); hot.textContent = g.date ? _(`기회 ${g.left}번`, `${g.left} left`) : g.streak > 1 ? _(`🔥 ${g.streak}연속 성공`, `🔥 ${g.streak} in a row`) : ""; roll();
       kids(bar, el("div.track3", { "aria-hidden": "true" }, el("i.w", { style: `width:${win}%` }), el("i.b", { style: `width:${burn}%` })), el("p", null, el("b.w", null, _(`성공 ${win}%`, `Success ${win}%`)), g.shield ? el("b.s", null, _("🛡️ 번아웃 1번 막음", "🛡️ Blocks 1 burnout")) : burn ? el("b.b", null, _(`번아웃 ${burn}%`, `Burnout ${burn}%`)) : null));
       if (down) { kids(go, el("b", null, _("다시 출근하기", "Back to work"))); go.disabled = false; go.className = "dare again"; }
-      else { kids(go, el("b", null, poor ? _("돈이 모자라요", "Not enough money") : left === 1 ? _(`버티고 ${rankName(job, next)} 되기!`, `Survive and make ${rankName(job, next)}!`) : _("1년 더 버티기!", "Survive one more year!")), el("small", null, poor ? _("이직해서 돈을 받으세요", "Switch jobs to cash in") : pay ? _(`자기계발비 ${cash(pay)}`, `Training costs ${cash(pay)}`) : _("꾹 누르면 계속 버텨요", "Hold to keep going"))); go.disabled = poor; go.className = "dare" + (burn >= 18 ? " r2" : burn >= 10 ? " r1" : ""); }
+      else { kids(go, el("b", null, poor ? _("돈이 모자라요", "Not enough money") : left === 1 ? _(`버티고 ${rankName(job, next)} 되기!`, `Survive and make ${rankName(job, next)}!`) : _("1년 더 버티기!", "Survive one more year!")), el("small", null, poor ? _("이직해서 돈을 받으세요", "Switch jobs to cash in") : pay ? _(`자기계발비 ${cash(pay)}`, `Training costs ${cash(pay)}`) : _("돈 안 들어요", "Free"))); go.disabled = poor; go.className = "dare" + (burn >= 18 ? " r2" : burn >= 10 ? " r1" : ""); }
       const can = !down && g.lv > 0, need = burn > 0 && !down;
       kids(out, el("b", null, _("💼 이직하기", "💼 Switch jobs")), el("small", null, can ? _(`${cash(Forge.worth(g))} 받기`, `Get ${cash(Forge.worth(g))}`) : _("2년차부터", "From year 2"))); out.disabled = !can; out.classList.toggle("sweet", can && (!!g.offer || poor));
       kids(guard, el("b", null, _("🛡️ 번아웃 방지", "🛡️ Burnout guard")), el("small", null, g.shield ? _("준비 완료!", "Ready!") : need ? _(`${cash(Forge.price(g))}에 사기`, `Buy for ${cash(Forge.price(g))}`) : _("5년차부터", "From year 5"))); guard.disabled = g.shield || !need || g.money < Forge.price(g); guard.classList.toggle("on", g.shield);
@@ -376,8 +376,8 @@
       panel(); go.classList.add("wait");
       if (g.date && g.left < 1) { busy = true; await wait(1100); if (sc.isConnected) dayOver(); return; }
       await wait(halt ? 700 : promo ? 420 : r.kind === "burn" ? 600 : up ? 30 : 90); busy = false; if (!sc.isConnected) return; panel();
-      /* auto: 꾹 누르기로 진행했으면 손을 뗄 때의 클릭은 세지 않는다. 연타한 것은 이어서 처리하고, 꾹 누르고 있으면 계속 버틴다. 번아웃, 헤드헌터, 황금 카드, 첫 경고 앞에서는 멈춰서 고르게 한다 */
-      const hold = held && Date.now() - held > 350; if (!down && !halt && !g.offer && !go.disabled && (queued || hold)) { auto = auto || hold; dare(); } else queued = false;
+      /* 연타한 것은 이어서 처리한다. 번아웃, 헤드헌터, 황금 카드, 첫 경고 앞에서는 멈춰서 고르게 한다 */
+      if (queued && !down && !halt && !g.offer && !go.disabled) dare(); else queued = false;
     }
     function leave() {
       if (busy || down || !g.lv) return; const r = Forge.leave(g); keep(); if (!g.date) toast(); track("forge_leave", { level: r.from, offer: !!r.offer });
@@ -441,8 +441,6 @@
       speak(`${icon} ${text}`, side, fresh ? _(`숨은 것 발견! ${have(save.eggs)}/${EGG_N}`, `Hidden thing found! ${have(save.eggs)}/${EGG_N}`) : _("또 만났네요", "We meet again"));
     };
     sc.addEventListener("click", poke);
-    go.addEventListener("pointerdown", () => { held = Date.now(); auto = false; setTimeout(() => { if (held && Date.now() - held >= 350 && !busy && !down && !go.disabled && !g.offer) { auto = true; dare(); } }, 360); });
-    for (const n of ["pointerup", "pointercancel", "pointerleave"]) go.addEventListener(n, () => { held = 0; });
     go.addEventListener("contextmenu", e => e.preventDefault());
     sc.append(el("p.year", null, badge, path), hot);
     show("forge", true, el("div.ftop", null, el("div", { "aria-label": _("모은 돈", "Money") }, "💰 ", money), Sound.canBuzz && mute("buzz", _("진동", "Vibration"), ["📴", "📳"], Sound.setBuzz), mute("sound", _("소리", "Sound"), ["🔇", "🔊"], Sound.set), el("button.exit-x", { type: "button", onclick: () => { if (g.lv >= Forge.TOP || g.date && g.left < 1) return; keep(); pause(job, g); } }, _("나가기", "Quit"))),

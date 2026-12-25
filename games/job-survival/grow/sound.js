@@ -43,13 +43,16 @@ const Sound = (() => {
     for (let t = 0; t + hit <= ms - 90; t += hit + gap) out.push(hit, gap);
     return out.slice(0, -1);
   };
-  const canBuzz = typeof navigator.vibrate === "function" && matchMedia("(pointer:coarse)").matches;
+  const HOST = window.GameHost || null; // 토스 미니앱에서는 그 앱의 진동을 쓴다. 블로그에서는 null
+  const canBuzz = !!HOST || typeof navigator.vibrate === "function" && matchMedia("(pointer:coarse)").matches;
+  /* 다른 앱으로 넘어가면 소리를 멈추고, 돌아오면 다시 낸다 */
+  document.addEventListener("visibilitychange", () => { if (ctx) (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {}); });
   return {
     canBuzz,
     set(v) { on = v; if (v) Sound.play("on"); },
-    setBuzz(v) { buzzOn = v; if (v) Sound.buzz("heal"); else if (canBuzz) navigator.vibrate(0); },
+    setBuzz(v) { buzzOn = v; if (v) Sound.buzz("heal"); else if (canBuzz && !HOST) navigator.vibrate(0); },
     init(v, b) { on = v; buzzOn = b; },
     play(k, x) { if (!on) return; try { if (ready()) PLAY[k](x); } catch (e) {} },
-    buzz(k, risk, ms) { if (!buzzOn || !canBuzz) return; try { navigator.vibrate(k === "press" ? press(risk, ms) : BUZZ[k]); } catch (e) {} }
+    buzz(k, risk, ms) { if (!buzzOn || !canBuzz) return; if (HOST) return HOST.haptic(k, risk, ms); try { navigator.vibrate(k === "press" ? press(risk, ms) : BUZZ[k]); } catch (e) {} }
   };
 })();

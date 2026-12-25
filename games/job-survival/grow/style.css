@@ -249,5 +249,8 @@ body:has(.forge){--bg:#fff9e8;--line:#d9cfb2}html[data-theme=dark] body:has(.for
 .forge .scene::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:96px;background:linear-gradient(rgba(255,255,255,.88) 55%,transparent);pointer-events:none}
 .forge .pop{top:auto;bottom:10px}.forge .toast{bottom:auto;top:84px;border:0;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 html[data-theme=dark] .forge .two small,html[data-theme=dark] .forge .odds .w{color:#7fdcae}html[data-theme=dark] .forge .odds .b,html[data-theme=dark] .forge .fsay.bad,html[data-theme=dark] .forge .fsay.warn{color:#ff9a8f}html[data-theme=dark] .forge .ladder .me span{background:#fff;border-color:#ffd12e}html[data-theme=dark] .forge .two .sweet *{color:#1a1a1e}
-@media(max-height:660px){.forge .year{flex-direction:row;justify-content:center;align-items:baseline;gap:8px;top:8px}.forge .year .lv{font-size:27px}.forge .scene::before{height:62px}.forge .toast{top:50px}}
-@media(max-height:660px){.forge .hot{top:46px}}@media(max-width:350px){.forge .hot{bottom:auto}}
+/* 그림이 낮으면 연차를 한 줄로 줄여 모자와 겹치지 않게 한다 */
+.forge .scene{container-type:size}
+@container(max-height:310px){.forge .year{flex-direction:row;justify-content:center;align-items:baseline;gap:8px;top:6px}.forge .year .lv{font-size:26px}.forge .scene::before{height:52px}.forge .toast{top:46px}}
+@container(max-height:210px){.forge .scene>svg{top:22px;height:calc(100% - 22px)}}
+.forge .hot{top:46px}@media(max-width:350px){.forge .hot{bottom:auto}}

@@ -16,7 +16,7 @@
       "base": "../grow/"
     }
   },
-  "commit": "d63afbea712771ef8a298ee0a2c921e76434e4cc",
+  "commit": "430f471438ee4e7e8388da4b73ac99760f3ab1c2",
   "scripts": {
     "ko": [
       "jobs.js",
@@ -70,7 +70,7 @@
     "avatar.js": "7bd530b79ab595872bceca96cfabed5266359d7ff6458e1de250584bd026f1b7",
     "scenes.js": "58f0206c6e55a78f5133223e9524e6db395a2a1c37261679903daea192a7060d",
     "sound.js": "592ed935898491fe7284395445b3eb3e810cb5442c60249b97ca0edf7ac5698a",
-    "app.js": "c2e04fe13b9c9536aec810f8dbaefba98080eb01b5051170b3e7746f40663c8d",
+    "app.js": "97c55844c856b51cfa7507cc0483aa21c2e72645852917c5ea54ba704f8995f5",
     "en/jobs.js": "868524827d0adb728548c67ebbbb6bd572ab3afe12ea7068437fa8d8e9fabc42",
     "en/lines.js": "4a5353a570ff43d04db504f95c005d0235f50dabc5450675c8405d5476485e38",
     "en/gold.js": "b752cfc207198821a51d9a32df0c4b8b5c322157a1ffd589080431135b3e6bcc",

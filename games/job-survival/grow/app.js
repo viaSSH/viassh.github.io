@@ -1,4 +1,4 @@
-/* 화면. 규칙은 engine.js, 추측은 guess.js, 글은 jobs.js와 questions.js */
+/* 화면. 규칙은 forge.js, 추측은 guess.js, 글은 jobs.js와 questions.js */
 "use strict";
 (function () {
   /* 한국어 페이지와 영어 페이지(en/)가 이 파일을 같이 쓴다. 문구는 _("한국어", "영어") */

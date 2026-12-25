@@ -30,6 +30,8 @@ const Sound = (() => {
     heal: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .07, .26, { type: "sine", v: .45 })),
     phew: () => { tone(784, 0, .12, { type: "sine" }); tone(587, .11, .22, { type: "sine" }); },
     burn: () => { tone(320, 0, .75, { type: "sawtooth", v: .32, to: 48 }); noise(0, .4, 500, .7); [220, 208, 196].forEach((f, i) => tone(f, .55 + i * .2, .2, { v: .4 })); },
+    /* 단계가 오를수록 높아지는 딩동 */
+    ding: n => { const f = 440 * Math.pow(2, Math.min(n || 0, 20) / 12); tone(f, 0, .1, { type: "square", v: .14 }); tone(f * 1.5, .07, .2, { type: "square", v: .14 }); },
     home: () => { tone(784, 0, .16, { type: "sine" }); tone(988, .13, .28, { type: "sine" }); },
     up: () => [523, 523, 523, 698, 880].forEach((f, i) => tone(f, [0, .11, .22, .33, .5][i], i > 2 ? .34 : .1, { v: .45 })),
     legend: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { tone(f, i * .13, i > 5 ? .8 : .2, { v: .45 }); tone(f / 2, i * .13, .2, { type: "sine", v: .3 }); })

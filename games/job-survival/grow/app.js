@@ -48,7 +48,7 @@
 
   /* ── 기록: 이 브라우저에만 남는다 ── */
   const KEY = "job-grow:v1";
-  const save = (() => { let s; try { s = JSON.parse(DISK.getItem(KEY)); } catch (e) {} s = s && typeof s === "object" ? s : {}; return { jobs: s.jobs || {}, daily: s.daily || {}, run: s.run || null, seen: !!s.seen, sound: s.sound === true, buzz: s.buzz !== false, cheers: Array.isArray(s.cheers) ? s.cheers : [], gold: s.gold || {}, titles: s.titles || {}, eggs: s.eggs || {} }; })();
+  const save = (() => { let s; try { s = JSON.parse(DISK.getItem(KEY)); } catch (e) {} s = s && typeof s === "object" ? s : {}; return { jobs: s.jobs || {}, daily: s.daily || {}, run: s.run || null, seen: !!s.seen, sound: s.sound === true, buzz: s.buzz !== false, cheers: Array.isArray(s.cheers) ? s.cheers : [], gold: s.gold || {}, titles: s.titles || {}, eggs: s.eggs || {}, forge: s.forge || null, stars: s.stars || {} }; })();
   Sound.init(save.sound, save.buzz);
   { // 예전에 하나였던 '반도체 엔지니어' 기록은 공정기술로 옮긴다
     const J = save.jobs; if (J.semicon) { J.chipprocess = J.chipprocess || J.semicon; delete J.semicon; }
@@ -137,8 +137,9 @@
       el("p.lead", null, _(`몇 가지만 답하면 직업 ${JOBS.length}개 중에서 찾아내요. 맞히면 그 직업을 신입부터 전설까지 키워 보세요.`, `Answer a few questions and I'll pick yours out of ${JOBS.length} jobs. Then raise it from rookie to legend.`)),
       el("div.crowd", { "aria-hidden": "true" }, some.map((j, i) => el("span", { html: faceOf(j, ["ok", "good", "tired"][i % 3]) }))),
       el("div.btns", null,
-        save.run && jobOf(save.run.id) && el("button.carry", { type: "button", onclick: resume }, el("span", { html: faceOf(jobOf(save.run.id), "good", false, save.run.rank) }), el("b", null, _("이어서 키우기", "Continue")), el("small", null, `${save.run.custom ? save.run.name : jobOf(save.run.id).name} · ${rankName(jobOf(save.run.id), save.run.rank)}, ${_(`전설까지 ${5 - save.run.rank}번`, `${5 - save.run.rank} to go`)}`)),
-        btn(save.run ? "" : ".main", _("내 직업 맞혀 봐", "Guess my job"), () => quiz()),
+        save.forge && jobOf(save.forge.id) && el("button.carry", { type: "button", onclick: carryOn }, el("span", { html: faceOf(jobOf(save.forge.id), "good", false, Forge.rank(save.forge.g.lv)) }), el("b", null, _("이어서 키우기", "Continue")), el("small", null, `+${save.forge.g.lv} ${save.forge.name} · ${cash(save.forge.g.money)}`)),
+        !save.forge && save.run && jobOf(save.run.id) && el("button.carry", { type: "button", onclick: resume }, el("span", { html: faceOf(jobOf(save.run.id), "good", false, save.run.rank) }), el("b", null, _("이어서 키우기", "Continue")), el("small", null, `${save.run.custom ? save.run.name : jobOf(save.run.id).name} · ${rankName(jobOf(save.run.id), save.run.rank)}, ${_(`전설까지 ${5 - save.run.rank}번`, `${5 - save.run.rank} to go`)}`)),
+        btn(save.run || save.forge ? "" : ".main", _("내 직업 맞혀 봐", "Guess my job"), () => quiz()),
         el("div.two", null, btn("", mine ? _(`오늘 ${won(mine.total)}`, `Today: ${won(mine.total)}`) : _("오늘의 직업", "Job of the day"), daily), btn("", _(`직업 도감 ${met()}/${JOBS.length}`, `Collection ${met()}/${JOBS.length}`), () => book()))));
   }
 
@@ -239,6 +240,7 @@
   /* ── 키우기 ── */
   function begin(job, source, opt = {}) {
     quizLive = null;
+    if (!opt.date && !opt.from) { track("game_start", { job_id: job.custom ? "custom" : job.id, source, mode: "forge" }); return forge(job, Forge.fresh(starCount())); }
     const start = () => {
       const g = opt.from || Engine.run(job, catOf(job), opt); g.date = opt.date || null; g.source = source;
       track("game_start", { job_id: job.id, source, mode: g.date ? "daily" : "free", hard: g.hard });
@@ -274,10 +276,10 @@
 
   const CLOCK = _(["오전 9시", "오전 10시", "오전 11시", "오후 1시", "오후 2시", "오후 3시", "오후 4시", "오후 5시", "저녁 6시", "저녁 7시", "저녁 8시", "밤 9시", "밤 10시", "밤 11시", "자정", "새벽 1시", "새벽 2시", "새벽 3시"], ["9 a.m.", "10 a.m.", "11 a.m.", "1 p.m.", "2 p.m.", "3 p.m.", "4 p.m.", "5 p.m.", "6 p.m.", "7 p.m.", "8 p.m.", "9 p.m.", "10 p.m.", "11 p.m.", "midnight", "1 a.m.", "2 a.m.", "3 a.m."]);
   /* 일터: 배경은 분야마다 다르고, 위험해질수록 난리가 난다. 일할수록 어두워지고, 승진할수록 자리가 좋아진다 */
-  function scene(g, up) { // up: 승진 화면에서 그 직급의 평온한 모습만 그린다
+  function scene(g, up, face, danger = 0) { // up: 그 직급의 모습만 그린다. face, danger: 표정과 일터의 소란스러움
     if (up != null) g = { ...g, rank: up, drawn: [], state: "up", last: null };
     const n = g.drawn.length, t = n / 11, sky = t < .45 ? 0 : t < .75 ? 1 : 2, risk = up != null ? 0 : Engine.risk(g), burnt = g.state !== "day" && g.last && g.last.burnt, r = g.rank;
-    const lv = up != null ? 0 : burnt ? 3 : risk >= .3 ? 2 : risk > 0 || g.stress / Engine.limit(g) > .6 ? 1 : 0, mood = up != null ? "good" : ["ok", "tired", "edge", "dead"][lv], K = 'stroke="#1a1a1e" stroke-width="2.5" stroke-linejoin="round"';
+    const lv = up != null ? danger : burnt ? 3 : risk >= .3 ? 2 : risk > 0 || g.stress / Engine.limit(g) > .6 ? 1 : 0, mood = up != null ? face || "good" : ["ok", "tired", "edge", "dead"][lv], K = 'stroke="#1a1a1e" stroke-width="2.5" stroke-linejoin="round"';
     const [top, side] = Scenes.table(g.job), label = `${g.job.name} · ${rankName(g.job, r)}`, size = Math.min(14, 188 / label.length * _(1.12, 1.85));
     const own = [
       r >= 1 ? `<g transform="translate(332 256) scale(.8)"><path d="M0 0c-18-8-16-26-8-34 4 10 8 14 8 34zM2 0C6-22 16-34 26-34 28-16 18-4 2 0zM0-2c-4-20 0-36 6-44 8 12 6 30-2 44z" fill="#3f9b57" ${K}/><path d="M-13 0h28l-4 26H-9z" fill="#c9653a" ${K}/></g>` : "",
@@ -459,7 +461,7 @@
     settle(); buttons(); now.replaceChildren(...(g.drawn.length ? [] : [el("div.start", null, tip(), rankLine(g, g.rank))]));
   }
   let keys = null;
-  document.addEventListener("keydown", e => { if (!keys || e.repeat || !app.querySelector(".play")) return; if (e.key === " " && document.activeElement.tagName === "BUTTON") return; if ([" ", "ArrowRight", "ArrowLeft"].includes(e.key)) { e.preventDefault(); keys(e.key); } });
+  document.addEventListener("keydown", e => { if (!keys || e.repeat || !app.querySelector(".play,.forge")) return; if (e.key === " " && document.activeElement.tagName === "BUTTON") return; if ([" ", "ArrowRight", "ArrowLeft"].includes(e.key)) { e.preventDefault(); keys(e.key); } });
   /* ── 그만하기: 지금까지 키운 상태를 보여 주고, 이어 할 길을 남긴다 ── */
   const PERK_IDS = Object.keys(PERKS), CARD_IDS = Object.keys(CARDS);
   /* 이어 하기 링크에 담는 것: 직급, 날짜, 돈, 회차, 특기, 고른 카드. 직접 적은 이름은 담지 않는다 */
@@ -560,6 +562,77 @@
     live.textContent = _(`승진했어요. 새 직급은 ${to}. ${cheer}`, `Promoted. Your new rank: ${to}. ${cheer}`);
   }
 
+  /* ── 강화하기식 키우기: 도전하면 오르고, 욕심내면 번아웃. 규칙은 forge.js ── */
+  const cash = n => { if (EN || n < 10000) return won(n); const a = Math.floor(n / 10000), b = n % 10000; return `${a}억${b ? ` ${b.toLocaleString("ko-KR")}만` : ""}원`; };
+  const starCount = () => Object.keys(save.stars).length;
+  function carryOn() { const f = save.forge, base = jobOf(f.id); forge(f.custom ? { ...base, name: f.name, custom: true } : base, { ...Forge.fresh(), ...f.g }); }
+  function forge(job, g) {
+    const keep = () => { save.forge = g.lv >= Forge.TOP ? null : { id: job.id, name: job.name, custom: !!job.custom, g }; const r = Forge.rank(g.best), o = save.jobs[job.id] || { rank: -1, total: 0, plays: 0, hard: 0 }; if (g.best) save.jobs[job.id] = { ...o, rank: Math.max(o.rank, r), total: Math.max(o.total, g.money) }; persist(); };
+    const talk = { job, used: [] }, title = lv => rankName(job, Forge.rank(lv)), wait = ms => new Promise(ok => setTimeout(ok, calmMode() ? Math.min(ms, 120) : ms));
+    const sc = el("div.scene"), badge = el("b.lv"), hot = el("span.hot"), money = el("strong"), best = el("small"), say = el("p.fsay"), bar = el("div.odds");
+    const go = el("button.dare", { type: "button", onclick: () => dare() }), out = el("button.cash", { type: "button", onclick: () => leave() }), guard = el("button.guard", { type: "button", onclick: () => shield() });
+    let busy = false, shown = g.money, down = false;
+    const draw = (mood = "ok") => { const d = Forge.burn(g); sc.querySelector("svg")?.remove(); sc.insertAdjacentHTML("afterbegin", scene({ job }, Forge.rank(g.lv), mood, mood === "dead" ? 3 : d >= 18 ? 2 : d >= 13 ? 1 : 0)); sc.className = "scene live glow" + g.lv % 4; badge.textContent = "+" + g.lv; };
+    /* 숫자가 또르르 올라간다 */
+    const roll = () => { money.className = cash(g.money).length > 9 ? "long" : ""; const from = shown, to = g.money, t0 = performance.now(); shown = to; if (calmMode() || from === to) { money.textContent = cash(to); return; } const step = t => { const k = Math.min(1, (t - t0) / 420); money.textContent = cash(Math.round(from + (to - from) * k)); if (k < 1 && shown === to) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+    const kids = (n, ...x) => n.replaceChildren(...x.filter(Boolean));
+    function panel() {
+      const win = Forge.chance(g), burn = Forge.burn(g), pay = Forge.cost(g), poor = g.money < pay;
+      badge.textContent = "+" + g.lv; best.textContent = _(`모은 돈 · 최고 +${g.best}`, `Money · Best +${g.best}`); hot.textContent = g.streak > 1 ? _(`🔥 ${g.streak}연속 성공`, `🔥 ${g.streak} in a row`) : ""; roll();
+      kids(bar, el("div.track3", { "aria-hidden": "true" }, el("i.w", { style: `width:${win}%` }), el("i.b", { style: `width:${burn}%` })), el("p", null, el("b.w", null, _(`성공 ${win}%`, `Success ${win}%`)), g.shield ? el("b.s", null, _("🛡️ 번아웃 1번 막음", "🛡️ Blocks 1 burnout")) : burn ? el("b.b", null, _(`번아웃 ${burn}%`, `Burnout ${burn}%`)) : null));
+      if (down) { kids(go, el("b", null, _("다시 출근하기", "Back to work"))); go.disabled = false; go.className = "dare again"; }
+      else { kids(go, el("b", null, poor ? _("돈이 모자라요", "Not enough money") : g.lv === Forge.TOP - 1 ? _("전설에 도전!", "Go for Legend!") : _("승진 도전!", "Go for it!")), el("small", null, poor ? _("이직해서 몸값을 받으세요", "Switch jobs to cash in") : pay ? cash(pay) : _("무료", "Free"))); go.disabled = busy || poor; go.className = "dare" + (burn >= 18 ? " r2" : burn >= 10 ? " r1" : ""); }
+      kids(out, el("b", null, _("이직하기", "Switch jobs")), el("small", null, g.lv && !down ? `+${cash(Forge.worth(g))}` : "-")); out.disabled = busy || down || !g.lv; out.classList.toggle("sweet", !!g.offer || poor);
+      kids(guard, el("b", null, g.shield ? _("🛡️ 준비됨", "🛡️ Ready") : _("🛡️ 번아웃 방지", "🛡️ Burnout guard")), el("small", null, g.shield ? _("한 번 막아 줘요", "Blocks one") : burn && !down ? cash(Forge.price(g)) : "-")); guard.disabled = busy || down || g.shield || !burn || g.money < Forge.price(g);
+      if (g.offer && !busy) line(_("📞 헤드헌터: \"지금 옮기면 몸값 2배!\"", "📞 Recruiter: \"Move now for double!\""), "hunter");
+    }
+    const pop = (text, cls) => { sc.querySelectorAll(".pop").forEach(x => x.remove()); const n = el("div.pop." + cls, { "aria-hidden": "true" }, text); sc.append(n); setTimeout(() => n.remove(), 1300); };
+    const line = (text, cls = "") => { say.className = "fsay " + cls; say.textContent = text; };
+    async function dare() {
+      if (down) { down = false; draw(); line(_("새 마음으로 출근! 이번엔 어디까지 갈까요?", "Fresh start! How far this time?")); return panel(); }
+      if (busy) return; busy = true;
+      const was = g.lv, r = Forge.dare(g); if (r.kind === "poor") { busy = false; return panel(); }
+      keep(); go.disabled = out.disabled = guard.disabled = true; roll();
+      /* 높이 올라갈수록 뜸을 들인다 */
+      const ms = was < 4 ? 160 : 260 + was * 38; sc.classList.add("charge"); sc.style.setProperty("--ms", ms + "ms"); Sound.play("tense", ms); Sound.buzz("press", Math.min(1, was / 18), ms);
+      await wait(ms); if (!sc.isConnected) return;
+      const up = r.kind === "up", promo = up && Forge.rank(g.lv) !== Forge.rank(was);
+      if (up && g.lv >= Forge.TOP) return legend();
+      draw(up ? "good" : r.kind === "burn" ? "dead" : r.kind === "saved" ? "edge" : "tired"); sc.classList.add(up ? (promo ? "promo" : "yes") : r.kind === "burn" ? "fburn" : "no"); if (!up) hot.textContent = "";
+      if (up) {
+        Sound.play(promo ? "up" : "ding", g.lv); Sound.buzz(promo ? "up" : "heal"); if (promo) confetti();
+        pop(promo ? _(`${title(g.lv)} 승진!`, `${title(g.lv)}!`) : r.jump ? _("특진! +2", "Double! +2") : "+1", promo ? "big" : "ok");
+        line(promo ? Cheers.pick({ job, from: title(was), to: title(g.lv), burnt: false, day: 1, days: 3 }, save.cheers) : Lines.pick(talk, "easy").n, "good");
+        if (was < 4 && g.lv >= 4 && !save.seen) { save.seen = true; line(_("이제부터 번아웃이 올 수 있어요. 오면 +0부터! 불안하면 이직해서 돈을 챙기세요.", "Burnout can hit from here, and it sends you back to +0. Nervous? Switch jobs and cash in."), "warn"); }
+      } else if (r.kind === "keep") { Sound.play("hard"); Sound.buzz("hard"); pop(_("제자리…", "Not yet..."), "meh"); line(_(`${Lines.pick(talk, "hard").n} (다음 확률 +6%)`, `${Lines.pick(talk, "hard").n} (next try +6%)`)); }
+      else if (r.kind === "saved") { Sound.play("phew"); Sound.buzz("hard"); pop(_("🛡️ 막았다!", "🛡️ Blocked!"), "ok"); line(_(`번아웃을 막고 +${g.lv}을 지켰어요. 방지권은 사라졌어요.`, `Burnout blocked. You keep +${g.lv}, but the guard is gone.`), "good"); }
+      else { down = true; Sound.play("burn"); Sound.buzz("burn"); pop(_("번아웃!", "BURNOUT!"), "bad"); line(`${Lines.pick(talk, "boom").n}. ${_(`+${r.from}이 날아가고 위로금 ${cash(r.back)}만 남았어요.`, `+${r.from} is gone. You got ${cash(r.back)} for your trouble.`)}`, "bad"); track("forge_burn", { level: r.from }); }
+      keep(); live.textContent = `${sc.querySelector(".pop:last-child")?.textContent || ""} +${g.lv}. ${say.textContent}`;
+      await wait(up ? (promo ? 900 : was < 6 ? 130 : 320) : r.kind === "burn" ? 900 : 260); busy = false; if (sc.isConnected) panel();
+    }
+    function leave() {
+      if (busy || down || !g.lv) return; const r = Forge.leave(g); keep(); track("forge_leave", { level: r.from, offer: !!r.offer });
+      Sound.play("home"); Sound.buzz("heal"); draw("good"); sc.classList.add("move"); pop("+" + cash(r.got), "cash"); fly(out, money, "💰", "cash", 0);
+      line(_(`+${r.from}에서 이직! ${cash(r.got)}을 챙겨 새 회사에서 다시 시작해요.`, `Left at +${r.from} with ${cash(r.got)}. New company, clean slate.`), "good"); panel();
+    }
+    function shield() { if (busy || down || !Forge.guard(g)) return; keep(); Sound.play("on"); Sound.buzz("phew"); pop("🛡️", "ok"); line(_("번아웃을 한 번 막아 줘요. 쓸 때까지 남아 있어요.", "Blocks one burnout. It stays until it's used.")); panel(); }
+    function legend() {
+      save.stars[job.id] = (save.stars[job.id] || 0) + 1; const o = save.jobs[job.id] || { total: 0, plays: 0, hard: 0 }; save.jobs[job.id] = { ...o, rank: 5, total: Math.max(o.total || 0, g.money), plays: (o.plays || 0) + 1 }; save.forge = null; persist();
+      confetti(); Sound.play("legend"); Sound.buzz("legend"); track("game_end", { job_id: job.custom ? "custom" : job.id, rank: 5, survived: true, burnouts: g.burns, mode: "forge" });
+      const sn = _(`도전 ${g.tries}번, 번아웃 ${g.burns}번`, `${g.tries} tries, ${g.burns} burnouts`), card = { job, total: g.money, state: "win", today: 0 }, img = el("img", { alt: _(`전설이 된 ${job.name}. ${sn}`, `Legendary ${job.name}. ${sn}`), width: 800, height: 1000 });
+      show("end", false, img, el("p", { style: "text-align:center;font-weight:700;margin:12px 0;font-size:17px" }, _(`전설 ${starCount()}명째! 다음 직업은 성공률이 ${Math.min(10, starCount())}% 올라가요.`, `Legend no. ${starCount()}! Your next job gets +${Math.min(10, starCount())}% luck.`)),
+        el("div.btns", null, btn(".main", _("다른 직업도 전설로", "Raise another legend"), () => chooser(_("직업 고르기", "Pick a job"), j => begin(j, "pick"))),
+          btn("", _("친구에게 자랑하기", "Brag to a friend"), e => share(_(`${job.name} +20 전설 달성!\n${sn}`, `${job.emoji} ${job.name} +20: Legend!\n${sn}`), { j: job.id, r: 5 }, e.currentTarget, "end", img.src)), btn("", _("카드 이미지 저장", "Save card image"), e => saveImage(img, card, e.currentTarget, "end")), btn(".plain", _("처음으로", "Home"), intro)));
+      drawCard(card, { win: true, r: 5, title: job.legend, sn, sd: job.tell }).then(u => { img.src = u; }).catch(() => img.replaceWith(face(job, "good", true, 5)));
+    }
+    const mute = (key, word, icons, set) => { const b = el("button", { type: "button", onclick: () => { save[key] = !save[key]; persist(); set(save[key]); paint(); } }), paint = () => { b.textContent = icons[+save[key]]; b.setAttribute("aria-label", word); b.setAttribute("aria-pressed", save[key]); }; paint(); return b; };
+    sc.append(badge, hot);
+    show("forge", true, el("div.ftop", null, el("div", null, best, money), Sound.canBuzz && mute("buzz", _("진동", "Vibration"), ["📴", "📳"], Sound.setBuzz), mute("sound", _("소리", "Sound"), ["🔇", "🔊"], Sound.set), el("button.exit-x", { type: "button", onclick: () => { keep(); intro(); } }, _("그만하기", "Quit"))),
+      sc, el("div.fbox", null, say, bar, go, el("div.two", null, out, guard)));
+    keys = k => { if (k !== "ArrowLeft" && !go.disabled) go.click(); };
+    draw(); line(g.lv || g.money ? _("다시 만나서 반가워요. 이어서 가 볼까요?", "Welcome back. Shall we?") : _("버튼을 눌러 승진에 도전하세요. +20이면 전설!", "Tap to go for a promotion. +20 makes you a Legend!")); money.textContent = cash(g.money); panel();
+  }
+
   /* ── 결과 ── */
   function finish(g) {
     const win = g.state === "win", r = win ? 5 : g.rank, old = save.jobs[g.job.id] || { rank: -1, total: 0, plays: 0, hard: 0 }, fresh = !save.jobs[g.job.id] || r > old.rank;
@@ -606,6 +679,7 @@
     try { await navigator.clipboard.writeText(text + "\n" + url); ok = true; } catch (e) { const a = el("textarea", { value: text + "\n" + url, style: "position:fixed;opacity:0" }); document.body.append(a); a.select(); try { ok = document.execCommand("copy"); } catch (_) {} a.remove(); }
     const o = b.dataset.o || (b.dataset.o = b.textContent); b.textContent = ok ? _("복사했어요. 붙여넣어 보내세요", "Copied. Paste it anywhere") : _("복사하지 못했어요", "Couldn't copy"); setTimeout(() => { b.textContent = o; }, 2200);
   }
+  const drawCard = (g, o) => draw(g, o);
   async function draw(g, { win, r, title, sn, sd, going }) {
     const B = _("", '"IBM Plex Sans",') + '"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif', H = _('"Black Han Sans",', '"Lilita One",') + B, cv = el("canvas", { width: 800, height: 1000 }), c = cv.getContext("2d"), col = catOf(g.job).color;
     try { await Promise.race([Promise.all([EN && document.fonts.load('600 30px "IBM Plex Sans"'), document.fonts.load(_('60px "Black Han Sans"', '60px "Lilita One"'), title + sn + g.job.name)]), new Promise(x => setTimeout(x, 2000))]); } catch (e) {}

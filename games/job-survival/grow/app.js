@@ -351,7 +351,7 @@
     const line = (text, cls = "") => { say.className = "fsay " + cls; say.textContent = text; };
     async function dare() {
       if (down) { down = false; draw(); line(_("새 마음으로 출근! 이번엔 어디까지 갈까요?", "Fresh start! How far this time?")); return panel(); }
-      if (busy) { queued = true; return; } busy = true; queued = false;
+      if (busy) { queued = true; return; } busy = true; queued = false; let halt = false;
       const was = g.lv, r = Forge.dare(g, g.date ? Engine.rng(`daily|${g.date}|${g.tries}`) : undefined); if (r.kind === "poor") { busy = false; return panel(); }
       if (g.date) { g.left--; g.log = (g.log || "") + ({ up: "🟩", keep: "⬜", saved: "🛡️", burn: "🟥" }[r.kind]); }
       keep(); go.classList.add("wait"); roll();
@@ -365,9 +365,9 @@
         Sound.play(promo ? "up" : "ding", g.lv); Sound.buzz(promo ? "up" : "heal"); if (promo) confetti();
         pop(promo ? _(`${title(g.lv)} 승진!`, `${title(g.lv)}!`) : r.jump ? _("2년을 한 번에!", "Two years at once!") : _(`${year(g.lv)}!`, `${year(g.lv)}!`), promo ? "big" : "ok");
         line(promo ? Cheers.pick({ job, from: title(was), to: title(g.lv), burnt: false, day: 1, days: 3 }, save.cheers) : Lines.pick(talk, "easy").n, "good");
-        if (was < 4 && g.lv >= 4 && !save.seen) { save.seen = true; line(_("이제부터 번아웃이 올 수 있어요. 오면 1년차부터! 불안하면 이직해서 돈을 챙기세요.", "Burnout can hit from here, and it sends you back to year 1. Nervous? Switch jobs and cash in."), "warn"); }
+        if (was < 4 && g.lv >= 4 && !save.seen) { save.seen = halt = true; line(_("이제부터 번아웃이 올 수 있어요. 오면 1년차부터! 불안하면 이직해서 돈을 챙기세요.", "Burnout can hit from here, and it sends you back to year 1. Nervous? Switch jobs and cash in."), "warn"); }
         if (!g.date && Math.random() < .03 && !job.custom) { // 황금 카드: 직업마다 한 장, 번아웃 방지를 공짜로 준다
-          const first = !save.gold[job.id]; save.gold[job.id] = save.gold[job.id] || today(); g.shield = true; g.offer = 0; pop(_("🌟 황금 카드!", "🌟 Golden card!"), "big"); Sound.play("heal"); line(goldOf(job).gold, "gold"); track("gold_card", { job_id: job.id, first });
+          const first = !save.gold[job.id]; save.gold[job.id] = save.gold[job.id] || today(); g.shield = halt = true; g.offer = 0; pop(_("🌟 황금 카드!", "🌟 Golden card!"), "big"); Sound.play("heal"); line(goldOf(job).gold, "gold"); track("gold_card", { job_id: job.id, first });
         }
       } else if (r.kind === "keep") { Sound.play("hard"); Sound.buzz("hard"); pop(_("올해는 제자리…", "Same year again..."), "meh"); line(_(`${Lines.pick(talk, "hard").n} (다음 성공 확률 +6%)`, `${Lines.pick(talk, "hard").n} (next try +6%)`)); }
       else if (r.kind === "saved") { Sound.play("phew"); Sound.buzz("hard"); pop(_("🛡️ 막았다!", "🛡️ Blocked!"), "ok"); line(_(`번아웃을 막고 ${year(g.lv)}를 지켰어요. 방지권은 사라졌어요.`, `Burnout blocked. Still ${year(g.lv)}, but the guard is gone.`), "good"); }
@@ -375,9 +375,9 @@
       keep(); if (!g.date) toast(); live.textContent = `${sc.querySelector(".pop:last-child")?.textContent || ""} ${year(g.lv)}. ${say.textContent}`;
       panel(); go.classList.add("wait");
       if (g.date && g.left < 1) { busy = true; await wait(1100); if (sc.isConnected) dayOver(); return; }
-      await wait(promo ? 420 : r.kind === "burn" ? 600 : up ? 30 : 90); busy = false; if (!sc.isConnected) return; panel();
-      /* auto: 꾹 누르기로 진행했으면 손을 뗄 때의 클릭은 세지 않는다. 연타한 것은 이어서 처리하고, 꾹 누르고 있으면 계속 버틴다. 번아웃과 헤드헌터 앞에서는 멈춰서 고르게 한다 */
-      const hold = held && Date.now() - held > 350; if (!down && !g.offer && !go.disabled && (queued || hold)) { auto = auto || hold; dare(); } else queued = false;
+      await wait(halt ? 700 : promo ? 420 : r.kind === "burn" ? 600 : up ? 30 : 90); busy = false; if (!sc.isConnected) return; panel();
+      /* auto: 꾹 누르기로 진행했으면 손을 뗄 때의 클릭은 세지 않는다. 연타한 것은 이어서 처리하고, 꾹 누르고 있으면 계속 버틴다. 번아웃, 헤드헌터, 황금 카드, 첫 경고 앞에서는 멈춰서 고르게 한다 */
+      const hold = held && Date.now() - held > 350; if (!down && !halt && !g.offer && !go.disabled && (queued || hold)) { auto = auto || hold; dare(); } else queued = false;
     }
     function leave() {
       if (busy || down || !g.lv) return; const r = Forge.leave(g); keep(); if (!g.date) toast(); track("forge_leave", { level: r.from, offer: !!r.offer });
@@ -445,7 +445,7 @@
     for (const n of ["pointerup", "pointercancel", "pointerleave"]) go.addEventListener(n, () => { held = 0; });
     go.addEventListener("contextmenu", e => e.preventDefault());
     sc.append(el("p.year", null, badge, path), hot);
-    show("forge", true, el("div.ftop", null, el("div", { "aria-label": _("모은 돈", "Money") }, "💰 ", money), Sound.canBuzz && mute("buzz", _("진동", "Vibration"), ["📴", "📳"], Sound.setBuzz), mute("sound", _("소리", "Sound"), ["🔇", "🔊"], Sound.set), el("button.exit-x", { type: "button", onclick: () => { if (busy) return; keep(); pause(job, g); } }, _("나가기", "Quit"))),
+    show("forge", true, el("div.ftop", null, el("div", { "aria-label": _("모은 돈", "Money") }, "💰 ", money), Sound.canBuzz && mute("buzz", _("진동", "Vibration"), ["📴", "📳"], Sound.setBuzz), mute("sound", _("소리", "Sound"), ["🔇", "🔊"], Sound.set), el("button.exit-x", { type: "button", onclick: () => { if (g.lv >= Forge.TOP || g.date && g.left < 1) return; keep(); pause(job, g); } }, _("나가기", "Quit"))),
       steps.node, sc, el("div.fbox", null, say, el("div.two", null, out, guard), bar, go));
     keys = k => { if (document.querySelector("dialog[open]")) return; if (k !== "ArrowLeft" && !go.disabled) go.click(); };
     draw(); line(g.date ? _(`기회 ${Forge.DAILY}번 안에 가장 큰 돈을 만드세요. 마지막엔 지금 몸값도 더해져요.`, `Make the most money in ${Forge.DAILY} pushes. Your current value counts at the end.`) : g.tries ? _("다시 만나서 반가워요. 이어서 가 볼까요?", "Welcome back. Shall we?") : _("1년씩 버티면 승진해요. 20년을 버티면 전설!", "Survive year by year to get promoted. Last 20 years and you're a Legend!")); money.textContent = cash(g.money); panel();

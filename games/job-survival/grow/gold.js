@@ -155,21 +155,21 @@ const EGGS = {
 };
 /* 칭호. 결과 화면과 도감에만 나온다. test(g, save)는 하루가 끝날 때마다 확인한다 */
 const TITLES = (() => {
-  const ups = g => g.log.filter(l => l.up), won = g => g.state === "win", n = o => Object.keys(o).length;
+  const won = g => g.lv >= 20, n = o => Object.keys(o).length;
   return [
-    { id: "clean", e: "🛡️", n: "무사고 전설", d: "번아웃 없이 전설 되기", test: g => won(g) && !g.burn },
-    { id: "straight", e: "🏹", n: "한 번에 전설", d: "재도전 없이 전설 되기", test: g => won(g) && !g.retries },
-    { id: "phoenix", e: "🐦‍🔥", n: "불사조", d: "번아웃을 5번 겪고도 전설 되기", test: g => won(g) && g.burn >= 5 },
-    { id: "again", e: "🥋", n: "칠전팔기", d: "3번 넘게 재도전해서 전설 되기", test: g => won(g) && g.retries >= 3 },
-    { id: "empty", e: "🍃", n: "무소유", d: "카드 선물을 하나도 안 받고 전설 되기", test: g => won(g) && !g.gifts },
-    { id: "last", e: "⏰", n: "마감의 신", d: "한 판에서 마감날에만 3번 승진하기", test: g => ups(g).filter(l => l.day === 3).length >= 3 },
-    { id: "fast", e: "⚡", n: "하루면 충분", d: "하루 만에 승진하기", test: g => ups(g).some(l => l.day === 1) },
-    { id: "bed", e: "🛌", n: "병상 승진", d: "번아웃이 온 날 승진하기", test: g => ups(g).some(l => l.burnt) },
-    { id: "zero", e: "🧹", n: "할 일 0개", d: "한 판에서 하루치 카드를 전부 까고 3번 퇴근하기", test: g => g.log.filter(l => l.clear).length >= 3 },
-    { id: "edge", e: "🎢", n: "벼랑 끝 산책", d: "한 판에서 스트레스 1칸 남기고 5번 퇴근하기", test: g => g.log.filter(l => l.room === 1).length >= 5 },
-    { id: "loop", e: "♾️", n: "전설 2회차", d: "전설 2회차까지 해내기", test: g => won(g) && g.hard >= 1 },
+    { id: "clean", e: "🛡️", n: "무사고 전설", d: "번아웃 없이 전설 되기", test: g => won(g) && !g.burns },
+    { id: "straight", e: "🏹", n: "한 우물", d: "이직을 5번 넘게 하지 않고 전설 되기", test: g => won(g) && g.moves <= 5 },
+    { id: "phoenix", e: "🐦‍🔥", n: "불사조", d: "번아웃을 5번 겪고도 전설 되기", test: g => won(g) && g.burns >= 5 },
+    { id: "again", e: "🥋", n: "칠전팔기", d: "번아웃을 8번 겪고도 다시 10년차 되기", test: g => g.burns >= 8 && g.lv >= 9 },
+    { id: "empty", e: "🍃", n: "무소유", d: "번아웃 방지를 사지 않고 전설 되기", test: g => won(g) && !g.guards },
+    { id: "last", e: "💸", n: "몸값의 신", d: "한 직업에서 20번 이직하기", test: g => g.moves >= 20 },
+    { id: "fast", e: "⚡", n: "초고속 승진", d: "한 번에 2년 건너뛰기", test: g => g.jumps >= 1 },
+    { id: "bed", e: "🛌", n: "오뚝이", d: "번아웃을 막은 바로 다음에 성공하기", test: g => g.comeback },
+    { id: "zero", e: "🔥", n: "거침없는 사람", d: "10번 연속 성공하기", test: g => g.run >= 10 },
+    { id: "edge", e: "🎢", n: "벼랑 끝 산책", d: "번아웃 15%가 넘는 곳에서 방지 없이 5번 성공하기", test: g => g.brave >= 5 },
+    { id: "loop", e: "♾️", n: "전설 2회차", d: "같은 직업을 두 번 전설로 만들기", test: (g, s) => Object.values(s.stars || {}).some(x => x >= 2) },
     { id: "jobs3", e: "🎒", n: "N잡러", d: "직업 3개 키우기", test: (g, s) => n(s.jobs) >= 3 },
-    { id: "jobs10", e: "🧳", n: "이직의 달인", d: "직업 10개 키우기", test: (g, s) => n(s.jobs) >= 10 },
+    { id: "jobs10", e: "🧳", n: "직업 수집가", d: "직업 10개 키우기", test: (g, s) => n(s.jobs) >= 10 },
     { id: "legend5", e: "👑", n: "전설 부자", d: "직업 5개를 전설로 만들기", test: (g, s) => Object.values(s.jobs).filter(j => j.rank > 4).length >= 5 },
     { id: "gold1", e: "🌟", n: "운수 좋은 날", d: "황금 카드 1장 만나기", test: (g, s) => n(s.gold) >= 1 },
     { id: "gold5", e: "🏆", n: "황금 손", d: "황금 카드 5종 모으기", test: (g, s) => n(s.gold) >= 5 },

@@ -6,7 +6,7 @@
 
 - [꼬물꼬물 이불마을](https://viassh.github.io/games/ibulmaeul/): Cozy merge puzzle (Korean). Drag matching items together, serve guests and wake the sleeping statues.
 - [Blanket Village](https://viassh.github.io/games/blanket-village/): English version of 꼬물꼬물 이불마을, a free cozy merge puzzle.
-- [내 직업 맞히고 전설까지 키우기](https://viassh.github.io/games/job-survival/): Guesses your job out of 121 from a few questions, then a push-your-luck card game where you raise that job from newcomer to legend (Korean). Daily challenge, no sign-up.
+- [내 직업 맞히고 전설까지 키우기](https://viassh.github.io/games/job-survival/): Guesses your job out of 121 from a few questions, then a one-button push-your-luck game where you survive year by year and raise that job from newcomer to legend (Korean). Daily challenge, no sign-up.
 - [Guess My Job & Raise It to Legend](https://viassh.github.io/games/job-survival/en/): The same game in English, with its own jokes. Guesses your job out of 121, then you raise it from rookie to legend. Daily challenge, no sign-up.
 - [All games](https://viassh.github.io/games/): 12 free browser games, including Grid Trader, Deploy or Rollback, Minesweeper, Sudoku, Snake, Block Drop, Merge Tiles, Memory Match, Word Guess and Breakout.
 

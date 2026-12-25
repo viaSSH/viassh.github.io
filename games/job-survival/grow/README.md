@@ -3,8 +3,8 @@
 페이지는 한 칸 위의 `index.html`입니다. 파일을 고치면 `index.html`의 `?v=` 숫자를 올려 주세요.
 
 - `jobs.js` 직업별의 글과 모습, `questions.js` 질문과 직업별 답, `guess.js` 추측 계산
-- `lines.js` 카드 문구(직업별 문구와 유행 문구 `TREND`), `ranks.js` 직업별 직급, `gold.js` 황금 카드·캐릭터 한마디·숨은 것·칭호, `cheers.js` 승진 화면의 한마디(직업마다 6개), `scenes.js` 분야별 일터 그림과 직급별 벽·장식·의자·상징(`WALL`, `decor`, `CHAIR`, `PROP`), `sound.js` 효과음(처음에는 꺼짐)과 진동(처음에는 켜짐)
-- `engine.js` 키우기 규칙(화면과 무관), `app.js` 화면, `avatar.js` 얼굴과 직급별 차림(`worn`), `style.css`
+- `lines.js` 버틸 때 나오는 문구(직업별 문구와 유행 문구 `TREND`), `ranks.js` 직업별 직급, `gold.js` 황금 카드·캐릭터 한마디·숨은 것·칭호, `cheers.js` 승진 화면의 한마디(직업마다 6개), `scenes.js` 분야별 일터 그림과 직급별 벽·장식·의자·상징(`WALL`, `decor`, `CHAIR`, `PROP`), `sound.js` 효과음(처음에는 꺼짐)과 진동(처음에는 켜짐)
+- `forge.js` 키우기 규칙(화면과 무관): 버티면 +1년, 제자리, 번아웃. 성공률 `ODDS`, 몸값 `WORTH`. `engine.js` 씨앗 난수(오늘의 직업용), `app.js` 화면, `avatar.js` 얼굴과 직급별 차림(`worn`), `style.css`
 
 반도체, 개발·IT, 간호사, 교사, 디자이너, 공무원은 세부 직무로 나눈 묶음입니다. `jobs.js`의 `GROUPS`에 있고, 큰 갈래를 알아챈 뒤 세부 직무까지 이어서 묻습니다.
 
@@ -45,7 +45,7 @@ GA4 관리 > 맞춤 정의에서 `job_id`, `correct`, `guessed`, `answers`, `q_v
 
 `en/index.html`은 같은 파일을 읽은 뒤 `app.js` 바로 앞에서 `grow/en/*.js`를 읽어 글만 영어로 바꿉니다. 규칙, 숫자, 그림, 질문의 답 표는 한 벌뿐입니다.
 
-- `grow/en/`: jobs, lines(카드 농담, `TREND`는 영어권 유행어), cheers, gold, ranks, questions, engine(카드와 특기 이름), scenes(배경 속 글자). 번역이 아니라 영어로 새로 쓴 농담입니다.
+- `grow/en/`: jobs, lines(업무 농담, `TREND`는 영어권 유행어), cheers, gold, ranks, questions, scenes(배경 속 글자). 번역이 아니라 영어로 새로 쓴 농담입니다.
 - 화면 문구는 `app.js`에 `_("한국어", "영어")`로 나란히 있습니다.
 - 돈은 같은 숫자를 `5만원` / `$50`로 보여 줍니다. 저장 기록과 링크의 숫자는 같습니다.
 - 직업이나 질문을 추가하면 `grow/en/`에도 같은 id로 넣어야 합니다. 안 넣으면 영어 페이지에 한국어가 나옵니다.

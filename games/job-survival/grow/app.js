@@ -38,7 +38,7 @@
     return n;
   }
   const btn = (cls, label, onclick) => el("button.btn" + cls, { type: "button", onclick }, label);
-  const face = (j, mood, crown) => el("div.face", { html: faceOf(j, mood, crown) });
+  const face = (j, mood, crown, rank) => el("div.face", { html: faceOf(j, mood, crown, rank) });
   function show(name, playing, ...kids) {
     document.body.classList.toggle("playing", playing);
     app.replaceChildren(el("div.screen." + name, null, ...kids));
@@ -78,7 +78,7 @@
       const list = JOBS.filter(j => j.name.replace(/\s/g, "").toLowerCase().includes(q));
       grid.replaceChildren(...list.map(j => {
         const r = save.jobs[j.id];
-        return el("button", { type: "button", onclick: () => { d.close(); onPick(j); } }, el("span", { html: faceOf(j, "ok", r && r.rank > 4) }), j.name, r && el("small", null, _(`최고 ${rankName(j, r.rank)}`, `Best: ${rankName(j, r.rank)}`)));
+        return el("button", { type: "button", onclick: () => { d.close(); onPick(j); } }, el("span", { html: faceOf(j, "ok", r && r.rank > 4, r ? r.rank : -1) }), j.name, r && el("small", null, _(`최고 ${rankName(j, r.rank)}`, `Best: ${rankName(j, r.rank)}`)));
       }));
       own.replaceChildren(...(q && base ? [btn("", _(`‘${box.value.trim()}’${ro(box.value.trim())} 키우기`, `Play as “${box.value.trim()}”`), () => { d.close(); onPick({ ...base, id: base.id, name: box.value.trim(), custom: true }); }), el("p.note", { style: "margin:6px 2px 12px" }, _(`업무는 가장 비슷한 ‘${base.name}’에서 빌려 올게요.`, `We'll borrow tasks from the closest match: ${base.name}.`))] : []));
     };
@@ -92,7 +92,7 @@
     const box = el("div"), tabs = el("div.tabs", { role: "group", "aria-label": _("도감 종류", "Collection tabs") });
     const jobs = () => [el("p.note", null, _("키워 본 직업이 모여요. 눌러서 바로 키울 수 있어요.", "Every job you've raised. Tap one to play it.")), el("div.jobs", null, [...JOBS].sort((a, b) => !!save.jobs[b.id] - !!save.jobs[a.id]).map(j => {
       const r = save.jobs[j.id];
-      return el("button" + (r ? "" : ".new"), { type: "button", onclick: () => { d.close(); begin(j, "cards"); } }, el("span", { html: faceOf(j, "ok", r && r.rank > 4) }), j.name, el("small", null, r ? `${rankName(j, r.rank)} · ${won(r.total)}` : _("아직 안 만남", "Not met yet")), save.gold[j.id] && el("i.star", { title: _("황금 카드를 만남", "Golden card found") }, "🌟"));
+      return el("button" + (r ? "" : ".new"), { type: "button", onclick: () => { d.close(); begin(j, "cards"); } }, el("span", { html: faceOf(j, "ok", r && r.rank > 4, r ? r.rank : -1) }), j.name, el("small", null, r ? `${rankName(j, r.rank)} · ${won(r.total)}` : _("아직 안 만남", "Not met yet")), save.gold[j.id] && el("i.star", { title: _("황금 카드를 만남", "Golden card found") }, "🌟"));
     }))];
     const gold = () => {
       const got = JOBS.filter(j => save.gold[j.id]), wait = JOBS.filter(j => save.jobs[j.id] && !save.gold[j.id]);
@@ -128,7 +128,7 @@
   function intro() {
     keys = null; quizLive = null;
     const relay = query.get("k") && jobOf(query.get("j")) && unpack(jobOf(query.get("j")), query.get("k"));
-    if (relay) { query.delete("k"); return show("up", false, el("p", { style: "font-weight:700;margin-top:18px" }, _("친구가 여기까지 키웠어요", "Your friend made it this far")), el("p.big", { style: "font-size:clamp(32px,10vw,46px)" }, `${relay.job.name} · ${rankName(relay.job, relay.rank)}`), face(relay.job, "good"), rankLine(relay, relay.rank),
+    if (relay) { query.delete("k"); return show("up", false, el("p", { style: "font-weight:700;margin-top:18px" }, _("친구가 여기까지 키웠어요", "Your friend made it this far")), el("p.big", { style: "font-size:clamp(32px,10vw,46px)" }, `${relay.job.name} · ${rankName(relay.job, relay.rank)}`), face(relay.job, "good", false, relay.rank), rankLine(relay, relay.rank),
       el("div.receipt", null, el("p", { style: "font-weight:700;font-size:18px" }, _(`전설까지 승진 ${5 - relay.rank}번 남았어요`, `${more(5 - relay.rank)} to Legend`)), el("p", { style: "color:var(--dim)" }, _("친구가 못다 한 전설, 대신 이뤄 주실래요?", "Finish the legend they started?"))),
       el("div.btns", null, btn(".main", _("내가 이어서 키우기", "Take over from here"), () => begin(relay.job, "relay", { from: relay })), btn("", _("내 직업부터 맞혀 보기", "Guess my job first"), quiz), btn(".plain.goback", _("처음 화면으로", "Back to start"), intro))); }
     const mine = save.daily[today()], some = ["cook", "nurse", "backend", "police", "teacher", "farmer", "designer", "builder", "barista", "doctor", "fire", "youtuber", "chipprocess", "hair", "homemaker", "delivery", "marketer", "vet"].map(jobOf);
@@ -137,7 +137,7 @@
       el("p.lead", null, _(`몇 가지만 답하면 직업 ${JOBS.length}개 중에서 찾아내요. 맞히면 그 직업을 신입부터 전설까지 키워 보세요.`, `Answer a few questions and I'll pick yours out of ${JOBS.length} jobs. Then raise it from rookie to legend.`)),
       el("div.crowd", { "aria-hidden": "true" }, some.map((j, i) => el("span", { html: faceOf(j, ["ok", "good", "tired"][i % 3]) }))),
       el("div.btns", null,
-        save.run && jobOf(save.run.id) && el("button.carry", { type: "button", onclick: resume }, el("span", { html: faceOf(jobOf(save.run.id), "good") }), el("b", null, _("이어서 키우기", "Continue")), el("small", null, `${save.run.custom ? save.run.name : jobOf(save.run.id).name} · ${rankName(jobOf(save.run.id), save.run.rank)}, ${_(`전설까지 ${5 - save.run.rank}번`, `${5 - save.run.rank} to go`)}`)),
+        save.run && jobOf(save.run.id) && el("button.carry", { type: "button", onclick: resume }, el("span", { html: faceOf(jobOf(save.run.id), "good", false, save.run.rank) }), el("b", null, _("이어서 키우기", "Continue")), el("small", null, `${save.run.custom ? save.run.name : jobOf(save.run.id).name} · ${rankName(jobOf(save.run.id), save.run.rank)}, ${_(`전설까지 ${5 - save.run.rank}번`, `${5 - save.run.rank} to go`)}`)),
         btn(save.run ? "" : ".main", _("내 직업 맞혀 봐", "Guess my job"), () => quiz()),
         el("div.two", null, btn("", mine ? _(`오늘 ${won(mine.total)}`, `Today: ${won(mine.total)}`) : _("오늘의 직업", "Job of the day"), daily), btn("", _(`직업 도감 ${met()}/${JOBS.length}`, `Collection ${met()}/${JOBS.length}`), () => book()))));
   }
@@ -274,19 +274,21 @@
 
   const CLOCK = _(["오전 9시", "오전 10시", "오전 11시", "오후 1시", "오후 2시", "오후 3시", "오후 4시", "오후 5시", "저녁 6시", "저녁 7시", "저녁 8시", "밤 9시", "밤 10시", "밤 11시", "자정", "새벽 1시", "새벽 2시", "새벽 3시"], ["9 a.m.", "10 a.m.", "11 a.m.", "1 p.m.", "2 p.m.", "3 p.m.", "4 p.m.", "5 p.m.", "6 p.m.", "7 p.m.", "8 p.m.", "9 p.m.", "10 p.m.", "11 p.m.", "midnight", "1 a.m.", "2 a.m.", "3 a.m."]);
   /* 일터: 배경은 분야마다 다르고, 위험해질수록 난리가 난다. 일할수록 어두워지고, 승진할수록 자리가 좋아진다 */
-  function scene(g) {
-    const n = g.drawn.length, t = n / 11, sky = t < .45 ? 0 : t < .75 ? 1 : 2, risk = Engine.risk(g), burnt = g.state !== "day" && g.last && g.last.burnt, r = g.rank;
-    const lv = burnt ? 3 : risk >= .3 ? 2 : risk > 0 || g.stress / Engine.limit(g) > .6 ? 1 : 0, mood = ["ok", "tired", "edge", "dead"][lv], K = 'stroke="#1a1a1e" stroke-width="2.5" stroke-linejoin="round"';
+  function scene(g, up) { // up: 승진 화면에서 그 직급의 평온한 모습만 그린다
+    if (up != null) g = { ...g, rank: up, drawn: [], state: "up", last: null };
+    const n = g.drawn.length, t = n / 11, sky = t < .45 ? 0 : t < .75 ? 1 : 2, risk = up != null ? 0 : Engine.risk(g), burnt = g.state !== "day" && g.last && g.last.burnt, r = g.rank;
+    const lv = up != null ? 0 : burnt ? 3 : risk >= .3 ? 2 : risk > 0 || g.stress / Engine.limit(g) > .6 ? 1 : 0, mood = up != null ? "good" : ["ok", "tired", "edge", "dead"][lv], K = 'stroke="#1a1a1e" stroke-width="2.5" stroke-linejoin="round"';
     const [top, side] = Scenes.table(g.job), label = `${g.job.name} · ${rankName(g.job, r)}`, size = Math.min(14, 188 / label.length * _(1.12, 1.85));
     const own = [
       r >= 1 ? `<g transform="translate(332 256) scale(.8)"><path d="M0 0c-18-8-16-26-8-34 4 10 8 14 8 34zM2 0C6-22 16-34 26-34 28-16 18-4 2 0zM0-2c-4-20 0-36 6-44 8 12 6 30-2 44z" fill="#3f9b57" ${K}/><path d="M-13 0h28l-4 26H-9z" fill="#c9653a" ${K}/></g>` : "",
       r >= 2 ? `<path d="M246 262v-16h18v16zM264 249h6v8h-6" fill="#fff" ${K}/>` : "",
-      r >= 3 ? `<g fill="#ffc928" ${K}><path d="M18 238h20v11q-10 13-20 0zM25 256h6v8h-6z"/><path d="M48 230h22v13q-11 14-22 0zM56 250h6v14h-6z"/></g>` : ""
+      r >= 3 ? `<g fill="#ffc928" ${K}><path d="M60 240h16v9q-8 11-16 0zM65 254h6v9h-6z"/><path d="M80 232h18v11q-9 12-18 0zM86 249h6v14h-6z"/></g>` : "",
+      `<circle cx="30" cy="${240 - r * 2}" r="${18 + r * 2}" fill="#fff" ${K}/><text x="30" y="${248 - r}" font-size="${23 + r * 3}" text-anchor="middle">${Scenes.prop(g.job, r)}</text>`
     ];
     return `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${CLOCK[Math.min(17, n)]}, ${label}, ${_(["평온한 일터", "슬슬 바쁜 일터", "난리 난 일터", "번아웃"], ["calm workplace", "busy workplace", "workplace in chaos", "burnout"])[lv]}">
-      <g class="l-back">${Scenes.art(g.job, lv, sky)}</g>${sky ? `<rect width="360" height="300" fill="#1c1540" opacity="${sky === 2 ? .26 : .07}"/>` : ""}
-      ${r >= 4 ? `<path d="M112 262V120q68-46 136 0v142z" fill="#7a1f1f" ${K}/><path d="M124 256V130M236 256V130" stroke="#ffc928" stroke-width="4"/>` : ""}
-      <g class="l-mid"><svg x="100" y="108" width="160" height="160" viewBox="0 0 120 120">${faceOf(g.job, mood).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g><g class="l-front">${own.join("")}
+      <g class="l-back">${Scenes.art(g.job, lv, sky, r)}</g>${sky ? `<rect width="360" height="300" fill="#1c1540" opacity="${sky === 2 ? .26 : .07}"/>` : ""}
+      <g class="l-seat">${Scenes.chair(r)}</g>
+      <g class="l-mid"><svg x="100" y="108" width="160" height="160" viewBox="0 0 120 120">${faceOf(g.job, mood, r > 4, r).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></g><g class="l-front">${own.join("")}
       <path d="M-10 262h380v40H-10z" fill="${top}" ${K}/><rect x="-10" y="286" width="380" height="20" fill="${side}" opacity=".35"/>
       <rect x="82" y="266" width="196" height="25" rx="4" fill="${r > 3 ? "#ffc928" : "#fff"}" ${K}/><text x="180" y="${278.5 + size * .36}" font-size="${size}" font-weight="700" text-anchor="middle" fill="#1a1a1e">${label.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</text></g></svg>`;
   }
@@ -486,7 +488,7 @@
         btn("", g.date ? _("나가기", "Leave") : _("저장하고 나가기", "Save and leave"), intro)));
     live.textContent = _("잠깐 멈췄어요", "Paused");
     const [sn] = g.log.length ? Engine.style(g) : [_("이제 막 출근", "Just clocked in")];
-    draw(g, { win: false, r: g.rank, title: _(`전설까지 ${left}번!`, `${more(left)} to go!`), sn, sd: g.job.tell, going: true }).then(u => { img.src = u; }).catch(() => img.replaceWith(face(g.job, "good")));
+    draw(g, { win: false, r: g.rank, title: _(`전설까지 ${left}번!`, `${more(left)} to go!`), sn, sd: g.job.tell, going: true }).then(u => { img.src = u; }).catch(() => img.replaceWith(face(g.job, "good", false, g.rank)));
   }
   function bagView(g) {
     const list = g.pile.slice().sort((a, b) => (b.s || 0) - (a.s || 0) || a.n.localeCompare(b.n));
@@ -508,7 +510,7 @@
     if (g.state === "up") return levelUp(g);
     const l = g.last;
     show("day", true,
-      el("div.receipt.sum" + (l.burnt ? ".bad" : ""), null, el("div.face", { html: faceOf(g.job, l.burnt ? "dead" : "good") }),
+      el("div.receipt.sum" + (l.burnt ? ".bad" : ""), null, el("div.face", { html: faceOf(g.job, l.burnt ? "dead" : "good", false, g.rank) }),
         el("div", null, el("p.big", null, l.burnt ? _("번아웃", "Burnout") : _("무사 퇴근", "Clocked out")), el("p", { style: "font-weight:700;font-size:17px" }, l.burnt ? _(`${won(l.today)} 중 ${won(l.pay)}만 남았어요`, `You kept ${won(l.pay)} of ${won(l.today)}`) : _(`오늘 ${won(l.pay)} 벌었어요`, `You made ${won(l.pay)} today`)), el("p.quip", null, l.note || pick1(l.burnt ? BURN : HOME))),
         goalBar(g, 0)),
       picks(g, l.burnt ? _("그래도 퇴근 선물!", "Still, a gift!") : _("퇴근 선물!", "After-work gift!"), () => { Engine.tomorrow(g); store(g); play(g); }));
@@ -541,6 +543,8 @@
     const c = el("div.conf", { "aria-hidden": "true" }, Array.from({ length: 46 }, (_, i) => el("i", { style: `left:${Math.random() * 100}%;background:${["#dd2c20", "#00854a", "#fff", "#2458c5"][i % 4]};animation-duration:${1.3 + Math.random() * 1.2}s;animation-delay:${Math.random() * .5}s` })));
     document.body.append(c); setTimeout(() => c.remove(), 3200);
   }
+  /* 옛 모습이 하얗게 빛나다가 새 직급의 차림과 일터로 바뀐다. 움직임은 CSS(.evo)가 맡는다 */
+  const evolve = g => el("div.evo", { "aria-hidden": "true" }, el("div.new", { html: scene(g, g.rank + 1) }), calmMode() ? null : el("div.old", { html: scene(g, g.rank) }));
   function levelUp(g) {
     const from = rankName(g.job, g.rank), to = rankName(g.job, g.rank + 1), early = Engine.DAYS - g.day, duty = DUTIES[g.rank];
     confetti(); Sound.play("up"); Sound.buzz("up");
@@ -550,7 +554,7 @@
       Engine.perks(g).map(id => { const p = PERKS[id]; return el("button.pickcard.perk", { type: "button", onclick: () => { Engine.promote(g, id); Engine.tomorrow(g); store(g); play(g); } }, el("span.em", { "aria-hidden": "true" }, p.e), el("b", null, p.n), el("small", null, p.d)); }),
       el("div.duty", null, el("b", null, _("승진했으니 책임도 하나 늘어요. ", "With great title comes one more duty. ")), _(`${duty.e} ${duty.n} (+${duty.v}만원, 스트레스 +${duty.s})`, `${duty.e} ${duty.n} (+${won(duty.v)}, stress +${duty.s})`)));
     const step1 = () => show("day", true, early ? el("p.note", { style: "margin-top:18px" }, _(`${early}일 일찍 승진해서 카드를 ${early}장 더 받아요.`, `Promoted ${early} day${early > 1 ? "s" : ""} early, so you get ${early} extra card${early > 1 ? "s" : ""}.`)) : null, picks(g, _("첫 번째 선물!", "First gift!"), step2));
-    show("up", true, el("p", { style: "font-weight:700;margin-top:18px" }, `${from} → ${to}`), el("p.big", null, pick1(CHEER_TITLES)), face(g.job, "good"), line,
+    show("up", true, el("p", { style: "font-weight:700;margin-top:18px" }, `${from} → ${to}`), el("p.big", null, pick1(CHEER_TITLES)), evolve(g), line,
       el("div.receipt", null, el("p.cheer", null, cheer), el("p", { style: "color:var(--dim)" }, _(`이제 ${rest}번만 더 승진하면 전설!`, `${more(rest)} to Legend!`))),
       el("div.btns", null, btn(".main", _("승진 선물 받기", "Open my gifts"), step1)));
     live.textContent = _(`승진했어요. 새 직급은 ${to}. ${cheer}`, `Promoted. Your new rank: ${to}. ${cheer}`);
@@ -605,11 +609,11 @@
   async function draw(g, { win, r, title, sn, sd, going }) {
     const B = _("", '"IBM Plex Sans",') + '"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif', H = _('"Black Han Sans",', '"Lilita One",') + B, cv = el("canvas", { width: 800, height: 1000 }), c = cv.getContext("2d"), col = catOf(g.job).color;
     try { await Promise.race([Promise.all([EN && document.fonts.load('600 30px "IBM Plex Sans"'), document.fonts.load(_('60px "Black Han Sans"', '60px "Lilita One"'), title + sn + g.job.name)]), new Promise(x => setTimeout(x, 2000))]); } catch (e) {}
-    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(faceOf(g.job, win || going ? "good" : "tired", win).replace('width="120" height="120"', 'width="480" height="480"')); });
+    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(faceOf(g.job, win || going ? "good" : "tired", win, r).replace('width="120" height="120"', 'width="480" height="480"')); });
     const box = (x, y, w, h, q, f) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, q) : c.rect(x, y, w, h); c.fillStyle = f; c.fill(); };
     const fit = (s, y, size, w, font, fill, lines = 1, x = 400) => { let l; for (; ; size -= 2) { c.font = `${font === H ? 400 : 600} ${size}px ${font}`; l = [""]; for (const p of s.split(" ")) { const n = (l[l.length - 1] + " " + p).trim(); if (c.measureText(n).width > w && l[l.length - 1]) l.push(p); else l[l.length - 1] = n; } if (size < 22 || (l.length <= lines && l.every(t => c.measureText(t).width <= w))) break; } c.fillStyle = fill; l.forEach((t, i) => c.fillText(t, x, y + i * size * 1.2)); return y + (l.length - 1) * size * 1.2; };
     /* 뒷배경은 그 직업의 일터 */
-    const bg = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="875" viewBox="0 0 360 300" font-family="Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif">${Scenes.art(g.job, win || going ? 0 : 1, 0)}</svg>`); });
+    const bg = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="875" viewBox="0 0 360 300" font-family="Apple SD Gothic Neo,Noto Sans KR,Noto Sans CJK KR,Malgun Gothic,sans-serif">${Scenes.art(g.job, win || going ? 0 : 1, 0, r)}</svg>`); });
     c.fillStyle = win ? "#ffd12e" : col; c.fillRect(0, 0, 800, 1000); box(50, 60, 700, 870, 36, "#fff");
     c.save(); c.beginPath(); c.roundRect ? c.roundRect(50, 60, 700, 420, [36, 36, 0, 0]) : c.rect(50, 60, 700, 420); c.clip(); c.fillStyle = win ? "#fff0b3" : "#f3eee0"; c.fillRect(50, 60, 700, 420); if (bg) c.drawImage(bg, -20, -128, 840, 700); c.globalAlpha = .22; c.fillStyle = "#fff"; c.fillRect(50, 60, 700, 420); c.globalAlpha = 1; c.drawImage(im, 200, 82, 400, 400); c.restore();
     c.fillStyle = "#1a1a1e"; c.fillRect(50, 478, 700, 5); box(340, 80, 120, 22, 11, win ? "#ffd12e" : col);

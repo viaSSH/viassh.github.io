@@ -38,7 +38,7 @@ const Scenes = (() => {
     medical: (lv, s) => F(0, 0, 360, 300, "#d8f1ec") + L("M0 26h112", "#7fb4b0", 5) + N(5, i => P(`M${i * 22} 28h22v${132 - (i % 2) * 4}h-22z`, i % 2 ? "#9ad7d0" : "#b5e5df")) + R(4, 178, 100, 44, "#fff", 6) + R(8, 170, 38, 22, "#eaf6ff", 8) + P("M42 194h62v34H42z", "#5cb0ff") + L("M12 224v36M98 228v32", "#6b7680", 6) +
       R(262, 34, 40, 40, "#fff", 6) + P("M277 42h10v7h7v10h-7v7h-10v-7h-7V49h7z", "#dd2c20") + G(lv > 1 ? "a-blink" : "", C(332, 54, 15, by(lv, "#e4e1d6", "#ffb020", "#ff3b2e"))) + (lv > 1 ? G("a-blink", L("M310 40l-6-5M354 40l5-5M332 32v-8", "#ff3b2e", 4)) : "") +
       R(256, 96, 96, 76, "#18242b", 6) + G(lv > 1 ? "a-blink" : "", L(by(lv, "M262 134h20l5-14 8 26 6-12h45", "M262 134h8l5-18 8 32 6-14h10l5-18 8 32 6-14h28", "M262 134l6-24 9 46 9-46 9 46 9-46 9 46 9-46 9 40 14-26"), LAMP[Math.min(lv, 2)], 3.5)) + T(344, 164, 17, by(lv, 72, 118, 186), LAMP[Math.min(lv, 2)], 'text-anchor="end"') + P("M304 172v88", "none") + L("M282 260h44", "#1a1a1e", 5) + (lv ? say(254, 184, 102, by(lv, "", "여기요!", "빨리요!!"), 46) : "") + L("M112 60v200M100 62h22", "#6b7680", 4) + P("M98 68h16v28q-8 8-16 0z", "#bfe3f2"),
-    edu: (lv, s) => F(0, 0, 360, 300, "#f6e7c4") + R(8, 44, 242, 150, "#2d6148", 4, 'stroke="#8a5a34"') + L("M9 194h241", "#8a5a34", 9) + T(18, 74, 15, "오늘 배울 것", "#fff", "") + T(18, 116, 14, "떠든 사람", "#ffe08a", "") + T(18, 146, 22, by(lv, "없음", "7명", "전원"), "#fff", "") + (lv > 1 ? L("M16 152h48M16 157h46", "#ff8fb0", 3) : "") + L("M176 66l22 0-11-18zM210 50h20v18h-20z", "#ffd0dd", 3) +
+    edu: (lv, s) => F(0, 0, 360, 300, "#f6e7c4") + R(8, 44, 242, 150, "#2d6148", 4) + L("M9 194h241", "#8a5a34", 9) + T(18, 74, 15, "오늘 배울 것", "#fff", "") + T(18, 116, 14, "떠든 사람", "#ffe08a", "") + T(18, 146, 22, by(lv, "없음", "7명", "전원"), "#fff", "") + (lv > 1 ? L("M16 152h48M16 157h46", "#ff8fb0", 3) : "") + L("M176 66l22 0-11-18zM210 50h20v18h-20z", "#ffd0dd", 3) +
       `<svg x="264" y="44" width="88" height="106">${F(0, 0, 88, 106, SKY[s])}${sun(62, 26, s)}${F(0, 66, 88, 40, ["#d9b06a", "#b5763c", "#4a3d3a"][s])}${L("M10 78v-22h26v22", "#fff", 3)}</svg><rect x="264" y="44" width="88" height="106" fill="none" ${K}/>` + P("M264 97h88", "none") +
       R(262, 166, 92, 96, "#c98f55", 2) + N(2, k => N(6, i => R(267 + i * 14, 172 + k * 44, 11, 34, ["#dd2c20", "#2458c5", "#ffb020", "#3f9b57"][(i + k) % 4]))) + (lv ? crowd(by(lv, 0, 2, 5), 0) : "") + (lv > 1 ? crowd(4, 1) : "") +
       N(by(lv, 0, 1, 4), i => `<g class="a-fly" style="animation-delay:-${i * .41}s">${P(`M${[258, 84, 222, 300][i]} ${[124, 172, 62, 112][i]}l34-12-12 26-6-9z`, "#fff")}</g>`),
@@ -82,7 +82,34 @@ const Scenes = (() => {
   const ALIAS = { callcenter: "office", teacherhealth: "medical", clergy: "edu", delivery: "road", courier: "road", bus: "road", truck: "road", postman: "road", flight: "air", pilot: "air", homemaker: "home", jobseeker: "home", athlete: "gym", trainer: "gym", lab: "lab", fisher: "sea" };
   /* 카드를 깔 때 배경에서 튀어나오는 것: 업무, 회복, 번아웃 */
   const FX = { it: ["🐛", "✅", "🔥"], office: ["📄", "☕", "📄"], art: ["🖍️", "💡", "🗑️"], medical: ["💊", "💚", "🚨"], edu: ["✋", "🌟", "✏️"], public: ["🎫", "🙏", "🎫"], service: ["🛍️", "💐", "💬"], food: ["🧾", "😋", "🍳"], field: ["🔩", "🥤", "⚡"], nature: ["🥕", "🌈", "⛈️"], sea: ["🐟", "🌈", "🌊"], chip: ["💿", "💎", "🚨"], biz: ["📊", "💰", "📉"], road: ["📦", "🎶", "🚗"], air: ["🧳", "☁️", "⛈️"], home: ["🧦", "🛋️", "🧺"], gym: ["🏋️", "🥇", "💦"], lab: ["🧪", "✨", "💥"] };
+  /* 승진할수록 일터가 좋아진다. 실내는 벽 색이 바뀌고, 0 허름한 구석 자리, 1 말끔한 자리, 2 축하 장식, 3 조명과 커튼, 4 황금 방 */
+  const OUT = ["field", "nature", "sea", "road"], WALL = ["#c9c2b2", "", "#bfe3f4", "#d9c8f3", "#f7d877"];
+  /* 분야마다 다른 상징이 직급에 따라 커진다 */
+  const PROP = { it: "🔌⌨️💻🖥️🚀", office: "📎📁💼🏆🏢", art: "✏️🖌️🎨🖼️🏛️", medical: "🩹🌡️🩺💉🏥", edu: "✏️📖📚🎓🏫", public: "📋📂🗂️🏅🏛️", service: "🏷️🛍️🎁💎🏬", food: "🥄🍳🍜🍽️🌟", field: "🔩🔧🧰🏗️🏭", nature: "🌱🥕🌽🚜🏡", sea: "🎣🦐🐟🦑🐋", chip: "🧹🔬💿💎🏭", biz: "🪙💵💰💎🏦", road: "🚲🛵🚗🚚🚁", air: "🪁🎈🧳🛩️🚀", home: "🧦🧺🛋️🏠🏰", gym: "🥤🏋️🥉🥈🥇", lab: "🧫🧪🔬🧬🏅" };
+  const props = k => PROP[k].match(/\p{Extended_Pictographic}\uFE0F?/gu);
+  const curtain = (c, d) => P("M-4-4h30q6 90-12 150-6 60-2 130H-4z", c) + L("M8 0q6 100-4 190M19 0q2 80-8 140", d, 3) + P("M364-4h-30q-6 90 12 150 6 60 2 130h16z", c) + L("M352 0q-6 100 4 190M341 0q-2 80 8 140", d, 3);
+  /* 축하 장식과 빛은 벽 바로 앞에 깔아 게시판 글자를 가리지 않는다 */
+  const glow = ["", "", L("M-6 66Q90 106 180 74T366 66", "#1a1a1e", 2.5) + N(13, i => { const x = 6 + i * 29, y = 73 + 12 * Math.sin(x / 57) * (x < 180 ? 1 : .35); return P(`M${x - 9} ${y}h18l-9 19z`, ["#e5372b", "#ffc928", "#35b76f", "#2458c5"][i % 4]); }), `<path d="M84-10L30 300h150zM276-10L180 300h150z" fill="#fff6c9" opacity=".55"/>`, `<g opacity=".5">${N(12, i => `<path d="M180 175L${180 + 330 * Math.cos(i * Math.PI / 6)} ${175 + 330 * Math.sin(i * Math.PI / 6)}L${180 + 330 * Math.cos(i * Math.PI / 6 + .26)} ${175 + 330 * Math.sin(i * Math.PI / 6 + .26)}z" fill="#fff3b0"/>`)}</g>`];
+  const decor = [
+    out => F(0, 0, 360, 300, "#6b5a3e", 'opacity=".16"') + (out ? "" : L("M116 214V176l7-16-9-14 8-22", "#6b5a3e", 2.5) + L("M236-4v96", "#1a1a1e", 2.5) + G("a-swing", P("M228 90h16v9h-16z", "#6b7680") + C(236, 108, 10, "#ffe9a0"))),
+    () => "",
+    () => "",
+    () => curtain("#7a3fb0", "#52267d"),
+    () => curtain("#d8262c", "#8f1318") + N(6, i => `<path class="a-blink" style="animation-delay:-${i * .23}s" transform="translate(${[62, 298, 118, 244, 40, 322][i]} ${[104, 98, 66, 60, 176, 182][i]})" d="M0-11L3-3 11 0 3 3 0 11-3 3-11 0-3-3z" fill="#fff" stroke="#1a1a1e" stroke-width="1.5"/>`)
+  ];
+  /* 의자도 직급을 따라간다. 인물 바로 뒤에 선다 */
+  const CHAIR = [
+    () => R(112, 214, 136, 60, "#cf9f62", 3) + L("M180 216v46M112 232h136", "#a8773d", 5) + R(100, 236, 44, 40, "#dcb077", 2),
+    () => R(124, 150, 112, 116, "#7f8b99", 16),
+    () => R(116, 132, 128, 134, "#2f5fb8", 22) + L("M136 152h88M136 172h88", "#7ea6ee", 4),
+    () => P("M112 262V132q0-24 24-24h88q24 0 24 24v130z", "#6b4424") + N(6, i => C(134 + (i % 3) * 46, 126 + (i > 2) * 46, 3, "#ffc928")),
+    () => P("M106 262V124l14-34 24 22 36-36 36 36 24-22 14 34v138z", "#ffc928") + P("M122 262V136q58-34 116 0v126z", "#8f1318") + C(180, 92, 7, "#e5372b") + C(120, 90, 5, "#fff") + C(240, 90, 5, "#fff")
+  ];
   const keyOf = j => ALIAS[j.id] || (A[j.cat] ? j.cat : "office");
-  return { keyOf, react: j => { const [work, heal, burn] = FX[keyOf(j)]; return { work, heal, burn }; }, table: j => TABLE[keyOf(j)], art: (j, lv, s) => A[keyOf(j)](lv, s), keys: Object.keys(A) };
+  return { keyOf, react: j => { const [work, heal, burn] = FX[keyOf(j)]; return { work, heal, burn }; }, table: j => TABLE[keyOf(j)], art: (j, lv, s, r = 1) => {
+      const k = keyOf(j), t = Math.min(r, 4), out = OUT.includes(k), keep = !WALL[t] || out || (k === "chip" && lv > 1);
+      return A[k](lv, s).replace(/^<rect[^>]*>/, wall => (keep ? wall : wall.replace(/fill="[^"]*"/, `fill="${WALL[t]}"`)) + glow[t]) + G("", decor[t](out));
+    },
+    chair: r => CHAIR[Math.min(r, 4)](), prop: (j, r) => props(keyOf(j))[Math.min(r, 4)], keys: Object.keys(A), props };
 })();
 if (typeof module !== "undefined") module.exports = { Scenes, WORDS };

@@ -1,9 +1,10 @@
 /* 얼굴: 직업마다 정한 머리, 옷, 소품을 조립한다. mood: good | ok | tired | edge | dead */
 "use strict";
-function avatar(a, mood = "ok") {
+/* rank(0~5)를 주면 직급 차림을 덧입힌다: 새싹 → 스카프와 배지 → 걸친 재킷 → 훈장과 견장 → 망토. 직업 옷과 소품은 그대로 보인다 */
+function avatar(a, mood = "ok", rank = -1) {
   a = a || {};
   const K = "#18212b", hc = a.hairColor || "#2b2b33", tc = a.topColor || "#5b6b78", x = a.extras || [];
-  const o = `stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`, skin = "#f3c9a5";
+  const ow = w => `stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`, o = ow(3), skin = "#f3c9a5";
   const back = {
     bob: `<path d="M30 48c0-22 14-32 30-32s30 10 30 32v32H30z" fill="${hc}" ${o}/>`,
     bun: `<circle cx="60" cy="14" r="11" fill="${hc}" ${o}/>`,
@@ -32,7 +33,7 @@ function avatar(a, mood = "ok") {
     cleansuit: `<path d="M60 92v30" ${o}/>`,
     coat: `<path d="M46 89l14 31 14-31z" fill="#8fc3d6" ${o}/><path d="M36 98v24M84 98v24" ${o}/>`,
     scrubs: `<path d="M46 89l14 17 14-17z" fill="${skin}" ${o}/><rect x="72" y="106" width="13" height="11" fill="none" ${o}/>`,
-    uniform: `<path d="M46 89l14 13 14-13M60 102v20" fill="none" ${o}/><path d="M24 97l14 4M96 97l-14 4" stroke="#f2c230" stroke-width="5"/><path d="M76 105l3 5 5 1-4 4 1 6-5-3-5 3 1-6-4-4 5-1z" fill="#f2c230" ${o} stroke-width="1.5"/>`,
+    uniform: `<path d="M46 89l14 13 14-13M60 102v20" fill="none" ${o}/><path d="M24 97l14 4M96 97l-14 4" stroke="#f2c230" stroke-width="5"/><path d="M76 105l3 5 5 1-4 4 1 6-5-3-5 3 1-6-4-4 5-1z" fill="#f2c230" ${ow(1.5)}/>`,
     vest: `<path d="M46 89l14 14 14-14" fill="${skin}" ${o}/><path d="M60 103v20" ${o}/><path d="M36 93v30M84 93v30" stroke="#fff3a0" stroke-width="7"/><path d="M18 112h84" stroke="#fff3a0" stroke-width="6"/>`,
     apron: `<path d="M22 97q12-7 24-8M98 97q-12-7-24-8" fill="none" ${o}/><path d="M42 90l4 14h28l4-14M40 104h40v20H40z" fill="#fff" fill-opacity=".9" ${o}/>`,
     chefcoat: `<path d="M46 89l14 12 14-12" fill="none" ${o}/><path d="M50 106v.1M70 106v.1M50 115v.1M70 115v.1" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M47 88q13 9 26 0" stroke="#d9483b" stroke-width="6" fill="none"/>`,
@@ -64,8 +65,21 @@ function avatar(a, mood = "ok") {
     sleepmask: `<path d="M35 32q25-8 50 0v9q-9 6-17 0-8-4-16 0-8 6-17 0z" fill="#5b4b9a" ${o}/>`,
     mug: `<path d="M94 96h9a6 6 0 010 14h-9" fill="none" ${o}/><rect x="76" y="90" width="20" height="26" rx="4" fill="#fff" ${o}/><path d="M82 85q-3-5 1-9M90 85q-3-5 1-9" fill="none" stroke="#9aa8b3" stroke-width="2.5" stroke-linecap="round"/>`
   };
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">${back}${body}<path d="M51 78h18v13q-9 7-18 0z" fill="${skin}" ${o}/>${top}<rect x="35" y="26" width="50" height="58" rx="24" fill="${skin}" ${o}/>${x.includes("mask") ? "" : mouth}${eyes}${front}${x.map(k => has[k] || "").join("")}</svg>`;
+  /* 앞섶은 비워 두어 직업 옷이 보인다 */
+  const drape = f => `<path d="M44 88C24 92 11 103 11 124h20c0-14 5-25 15-33zM76 88c20 4 33 15 33 36H89c0-14-5-25-15-33z" fill="${f}" ${o}/>`;
+  const medal = (cx, cy, r, f) => `<path d="M${cx - 5} ${cy - 13}h10l-2 10h-6z" fill="#2458c5" ${ow(2)}/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}" ${ow(2.5)}/>`;
+  const worn = [
+    "",
+    `<path d="M43 87q17 11 34 0l3 8q-20 12-40 0z" fill="#ffb020" ${o}/><path d="M68 98l10 3-3 17-11-3z" fill="#ffb020" ${o}/>`,
+    drape("#2f5fb8") + `<path d="M44 90L32 120M76 90l12 30" stroke="#cfe0ff" stroke-width="3" stroke-linecap="round"/>`,
+    drape("#5a2f8f") + `<path d="M15 104q5-11 19-14l4 9q-12 3-17 11zM105 104q-5-11-19-14l-4 9q12 3 17 11z" fill="#ffc928" ${o}/>` + medal(39, 114, 6, "#ffc928") + medal(81, 114, 6, "#e8edf2"),
+    drape("#d8262c") + `<path d="M40 85q20 13 40 0c8 2 12 7 11 13-6 5-13 4-17 1q-14 6-28 0c-4 3-11 4-17-1-1-6 3-11 11-13z" fill="#fff" ${o}/><path d="M36 95v.1M46 97v.1M74 97v.1M84 95v.1" stroke="${K}" stroke-width="4" stroke-linecap="round"/>` + medal(60, 113, 7.5, "#ffc928")
+  ][Math.min(rank, 4)] || "";
+  const cape = rank >= 4 ? `<path d="M34 86C10 92 1 106 0 124h120c-1-18-10-32-34-38z" fill="#a3161c" ${o}/>` : "";
+  /* 신입의 새싹은 모자나 묶은 머리를 피해 옆으로 비켜 심는다 */
+  const sprout = rank === 0 ? `<g transform="translate(${x.includes("chefhat") ? "84 20" : a.hair === "bun" ? "78 27" : a.hair === "beret" ? "84 24" : "60 18"})"><path d="M0 0v-8" fill="none" ${o}/><path d="M0-7C-3-17-13-18-17-14-15-6-7-4 0-7zM0-7C3-17 13-18 17-14 15-6 7-4 0-7z" fill="#5fc75d" ${ow(2.5)}/></g>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">${cape}${back}${body}<path d="M51 78h18v13q-9 7-18 0z" fill="${skin}" ${o}/>${top}${worn}<rect x="35" y="26" width="50" height="58" rx="24" fill="${skin}" ${o}/>${x.includes("mask") ? "" : mouth}${eyes}${front}${x.map(k => has[k] || "").join("")}${sprout}</svg>`;
 }
 const HAIRS = ["#2b2b33", "#4a3226", "#1f1c1c", "#7b3f22", "#3a2a24", "#5a3825"];
-const faceOf = (job, mood, crown) => avatar({ ...job.look, hairColor: job.look.hair === "hood" && job.look.top === "cleansuit" ? job.look.topColor : HAIRS[(job.id.length * 7 + job.id.charCodeAt(1)) % 6],
-  extras: crown ? [...job.look.extras.filter(x => !["cap", "helmet", "chefhat"].includes(x)), "crown"] : job.look.extras }, mood);
+const faceOf = (job, mood, crown, rank) => avatar({ ...job.look, hairColor: job.look.hair === "hood" && job.look.top === "cleansuit" ? job.look.topColor : HAIRS[(job.id.length * 7 + job.id.charCodeAt(1)) % 6],
+  extras: crown ? [...job.look.extras.filter(x => !["cap", "helmet", "chefhat"].includes(x)), "crown"] : job.look.extras }, mood, rank);

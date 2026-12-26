@@ -16,7 +16,7 @@
       "base": "../grow/"
     }
   },
-  "commit": "430f471438ee4e7e8388da4b73ac99760f3ab1c2",
+  "commit": "727de3cc1d5c7d64a399c824c41e43d277ef968a",
   "scripts": {
     "ko": [
       "jobs.js",
@@ -31,6 +31,8 @@
       "avatar.js",
       "scenes.js",
       "sound.js",
+      "ui.js",
+      "quiz.js",
       "app.js"
     ],
     "en": [
@@ -53,11 +55,13 @@
       "en/ranks.js",
       "en/questions.js",
       "en/scenes.js",
+      "ui.js",
+      "quiz.js",
       "app.js"
     ]
   },
   "files": {
-    "style.css": "aa37a82e748b98fbb408cb229dfbfc6a98dc42f0f605f2992bfc7e15c6cfbe81",
+    "style.css": "1193a0011bbfcf390782b6a2fbd3cda461a749709ab5030094c5ce23cd515454",
     "jobs.js": "c0387e6ac3ec35e27e7c5c56a0ff83e98b202fbda1022cf66c6aff026c0766c2",
     "lines.js": "2c19ad41f4c4c9f05ad8aef75f4474726352d03d028c1a98822d86476fa32b19",
     "gold.js": "28dc48953991a4ccb33a41f5e276ab91a1e38cbd7350b11e8e892aab0277272f",
@@ -70,7 +74,9 @@
     "avatar.js": "7bd530b79ab595872bceca96cfabed5266359d7ff6458e1de250584bd026f1b7",
     "scenes.js": "58f0206c6e55a78f5133223e9524e6db395a2a1c37261679903daea192a7060d",
     "sound.js": "592ed935898491fe7284395445b3eb3e810cb5442c60249b97ca0edf7ac5698a",
-    "app.js": "97c55844c856b51cfa7507cc0483aa21c2e72645852917c5ea54ba704f8995f5",
+    "ui.js": "d6929fa0a1268fa0ae382936027bd6e658c6fd0a4bfff085a38be9892ed3804d",
+    "quiz.js": "924d6ead5737bc47867a4bf4eae6662726f20f8bb42db41f53161b0665ea141b",
+    "app.js": "c70f8387e5c997d337079d53d063c25b605ccd2a48e888917d5b74e650421416",
     "en/jobs.js": "868524827d0adb728548c67ebbbb6bd572ab3afe12ea7068437fa8d8e9fabc42",
     "en/lines.js": "4a5353a570ff43d04db504f95c005d0235f50dabc5450675c8405d5476485e38",
     "en/gold.js": "b752cfc207198821a51d9a32df0c4b8b5c322157a1ffd589080431135b3e6bcc",

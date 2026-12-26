@@ -1,48 +1,12 @@
 /* 화면. 규칙은 forge.js, 추측은 guess.js, 글은 jobs.js와 questions.js */
 "use strict";
 (function () {
-  /* 한국어 페이지와 영어 페이지(en/)가 이 파일을 같이 쓴다. 문구는 _("한국어", "영어") */
-  const EN = document.documentElement.lang === "en", _ = (ko, en) => EN ? en : ko;
-  /* 토스 미니앱처럼 다른 곳에서 이 파일을 그대로 쓸 때만 있다. 저장, 공유, 진동 같은 기능을 그쪽 것으로 바꾼다. 블로그에서는 늘 null */
-  const HOST = window.GameHost || null, DISK = HOST ? HOST.disk : { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
+  const { EN, _, HOST, DISK, app, live, track, el, btn, show, modal, flash, pick1 } = Ui; // ui.js
   const SITE = "https://viassh.github.io/games/job-survival/" + _("", "en/"), LIVE = location.hostname === "viassh.github.io";
-  const app = document.getElementById("app"), live = document.getElementById("live");
-  const track = (n, p) => { try { if (typeof gtag === "function") gtag("event", n, { language_ui: _("ko", "en"), version: "grow", ...(HOST && HOST.tags), ...p }); } catch (e) {} };
-  /* 페이지를 떠나는 순간에도 확실히 보내야 하는 이벤트. gtag은 여러 이벤트를 묶어 보내다 페이지가 닫히면 놓치므로 GA4로 직접 sendBeacon한다 */
-  const GA_ID = HOST && HOST.gaId || "G-5MY9NDH9L9";
-  function beacon(n, p = {}) {
-    try {
-      if (!navigator.sendBeacon) return; if (HOST) p = { ...HOST.tags, ...p };
-      const ck = document.cookie || "", cid = (ck.match(/_ga=GA\d+\.\d+\.(\d+\.\d+)/) || [])[1];
-      if (!cid) return;
-      const gs = (ck.match(new RegExp("_ga_" + GA_ID.replace("G-", "") + "=([^;]+)")) || [])[1] || "", sid = (gs.match(/[.$]s(\d+)/) || gs.match(/^GS1\.\d+\.(\d+)/) || [])[1], sct = (gs.match(/\$o(\d+)/) || gs.match(/^GS1\.\d+\.\d+\.(\d+)/) || [])[1];
-      const q = new URLSearchParams({ v: "2", tid: GA_ID, cid, _p: String(Date.now()), dl: location.href, dt: document.title, ul: navigator.language || "", sr: screen.width + "x" + screen.height, en: n, "ep.language_ui": _("ko", "en"), "ep.version": "grow" });
-      if (sid) { q.set("sid", sid); q.set("sct", sct || "1"); }
-      for (const k in p) if (p[k] != null) q.set((typeof p[k] === "number" ? "epn." : "ep.") + k, String(p[k]));
-      navigator.sendBeacon("https://www.google-analytics.com/g/collect?" + q.toString());
-    } catch (e) {}
-  }
-  const TABLE = Guess.table(JOBS, QUESTIONS), jobOf = id => JOBS.find(j => j.id === id);
+  const jobOf = id => JOBS.find(j => j.id === id);
   const catOf = j => CATS[j.cat], won = n => EN ? "$" + (n * 10).toLocaleString("en-US") : n.toLocaleString("ko-KR") + "만원", rankName = (j, r) => r > 4 ? _("전설", "Legend") : ranksOf(j)[r];
-  const pick1 = a => a[Math.floor(Math.random() * a.length)];
 
-  function el(sel, props, ...kids) {
-    const [tag, ...cls] = sel.split("."), n = document.createElement(tag);
-    if (cls.length) n.className = cls.join(" ");
-    for (const [k, v] of Object.entries(props || {})) {
-      if (k === "html") n.innerHTML = v; else if (k === "job") n.style.setProperty("--job", v);
-      else if (k in n) n[k] = v; else n.setAttribute(k, v);
-    }
-    n.append(...kids.flat().filter(c => c != null && c !== false));
-    return n;
-  }
-  const btn = (cls, label, onclick) => el("button.btn" + cls, { type: "button", onclick }, label);
   const face = (j, mood, crown, rank) => el("div.face", { html: faceOf(j, mood, crown, rank) });
-  function show(name, playing, ...kids) {
-    document.body.classList.toggle("playing", playing);
-    app.replaceChildren(el("div.screen." + name, null, ...kids));
-    window.scrollTo(0, 0); app.focus({ preventScroll: true });
-  }
   /* ── 기록: 이 브라우저에만 남는다 ── */
   const KEY = "job-grow:v1";
   const save = (() => { let s; try { s = JSON.parse(DISK.getItem(KEY)); } catch (e) {} s = s && typeof s === "object" ? s : {}; return { jobs: s.jobs || {}, daily: s.daily || {}, seen: !!s.seen, sound: s.sound === true, buzz: s.buzz !== false, cheers: Array.isArray(s.cheers) ? s.cheers : [], gold: s.gold || {}, titles: s.titles || {}, eggs: s.eggs || {}, forge: s.forge || null, stars: s.stars || {}, run: s.run }; })();
@@ -64,29 +28,6 @@
   }
 
   /* ── 창 ── */
-  function modal(title, ...body) {
-    const d = el("dialog", { "aria-label": title, tabIndex: -1 }, el("div.dh", null, el("h2", null, title), el("button", { type: "button", onclick: () => d.close() }, _("닫기", "Close"))), ...body.filter(Boolean));
-    d.addEventListener("close", () => d.remove());
-    d.addEventListener("click", e => { if (e.target === d) d.close(); });
-    document.body.append(d); d.showModal(); d.focus();
-    return d;
-  }
-  /* 직업 고르기. 목록에 없으면 이름을 직접 적고, 가장 비슷한 직업의 업무를 빌려 온다 */
-  function chooser(title, onPick, base) {
-    const grid = el("div.jobs"), box = el("input.find", { type: "search", id: "find", placeholder: _("직업 이름으로 찾기", "Search jobs"), "aria-label": _("직업 이름으로 찾기", "Search jobs"), maxLength: 20 }), own = el("div");
-    const draw = () => {
-      const q = box.value.trim().replace(/\s/g, "").toLowerCase();
-      const list = JOBS.filter(j => j.name.replace(/\s/g, "").toLowerCase().includes(q));
-      grid.replaceChildren(...list.map(j => {
-        const r = save.jobs[j.id];
-        return el("button", { type: "button", onclick: () => { d.close(); onPick(j); } }, el("span", { html: faceOf(j, "ok", r && r.rank > 4, r ? r.rank : -1) }), j.name, r && el("small", null, _(`최고 ${rankName(j, r.rank)}`, `Best: ${rankName(j, r.rank)}`)));
-      }));
-      own.replaceChildren(...(q && base ? [btn("", _(`‘${box.value.trim()}’${ro(box.value.trim())} 키우기`, `Play as “${box.value.trim()}”`), () => { d.close(); onPick({ ...base, id: base.id, name: box.value.trim(), custom: true }); }), el("p.note", { style: "margin:6px 2px 12px" }, _(`업무는 가장 비슷한 ‘${base.name}’에서 빌려 올게요.`, `We'll borrow tasks from the closest match: ${base.name}.`))] : []));
-    };
-    box.oninput = draw;
-    const d = modal(title, base && el("p.note", { style: "margin-bottom:8px" }, _("목록에 없으면 이름을 적어 주세요.", "Not on the list? Type it in.")), box, own, grid);
-    draw();
-  }
 /* 직업 도감: 키운 직업, 만난 황금 카드, 얻은 칭호 */
   const EGG_N = Object.keys(EGGS).length * 2, have = o => Object.keys(o).length;
   function book(at = "jobs") {
@@ -127,13 +68,13 @@
     return j ? el("p.friend", null, r >= 1 && r <= 5 ? _(`친구는 ${j.name}, ‘${rankName(j, r)}’까지 컸어요. 당신은요?`, `${j.emoji} ${j.name}: your friend made it to ${rankName(j, r)}. And you?`) : _(`친구의 직업은 ${j.name}! 당신은요?`, `${j.emoji} Your friend's job: ${j.name}. What's yours?`)) : null;
   }
   function intro() {
-    keys = null; quizLive = null;
+    keys = null; Quiz.leave();
     const relay = query.get("k") && jobOf(query.get("j")) && unpack(jobOf(query.get("j")), query.get("k"));
     if (relay) {
       query.delete("k"); const { job, g } = relay, steps = ladder(job); steps.mark(g);
       return show("up", false, el("p", { style: "font-weight:700;margin-top:18px" }, _("친구가 여기까지 키웠어요", "Your friend made it this far")), el("p.big", { style: "font-size:clamp(32px,10vw,46px)" }, `${job.name} ${year(g.lv)}`), face(job, "good", false, Forge.rank(g.lv)), steps.node,
         el("div.receipt", null, el("p", { style: "font-weight:700;font-size:18px" }, _(`전설까지 ${Forge.TOP - g.lv}년 남았어요`, `${Forge.TOP - g.lv} years to Legend`)), el("p", { style: "color:var(--dim)" }, _("친구가 못다 한 전설, 대신 이뤄 주실래요?", "Finish the legend they started?"))),
-        el("div.btns", null, btn(".main", _("내가 이어서 키우기", "Take over from here"), () => begin(job, "relay", { from: g })), btn("", _("내 직업부터 맞혀 보기", "Guess my job first"), quiz), btn(".plain.goback", _("처음 화면으로", "Back to start"), intro)));
+        el("div.btns", null, btn(".main", _("내가 이어서 키우기", "Take over from here"), () => begin(job, "relay", { from: g })), btn("", _("내 직업부터 맞혀 보기", "Guess my job first"), Quiz.start), btn(".plain.goback", _("처음 화면으로", "Back to start"), intro)));
     }
     const mine = save.daily[today()], some = ["cook", "nurse", "backend", "police", "teacher", "farmer", "designer", "builder", "barista", "doctor", "fire", "youtuber", "chipprocess", "hair", "homemaker", "delivery", "marketer", "vet"].map(jobOf);
     show("intro", false, friend(),
@@ -142,107 +83,21 @@
       el("div.crowd", { "aria-hidden": "true" }, some.map((j, i) => el("span", { html: faceOf(j, ["ok", "good", "tired"][i % 3]) }))),
       el("div.btns", null,
         save.forge && jobOf(save.forge.id) && el("button.carry", { type: "button", onclick: carryOn }, el("span", { html: faceOf(jobOf(save.forge.id), "good", false, Forge.rank(save.forge.g.lv)) }), el("b", null, _("이어서 키우기", "Continue")), el("small", null, `${save.forge.name} ${year(save.forge.g.lv)} · ${cash(save.forge.g.money)}`)),
-        btn(save.forge ? "" : ".main", _("내 직업 맞혀 봐", "Guess my job"), () => quiz()),
+        btn(save.forge ? "" : ".main", _("내 직업 맞혀 봐", "Guess my job"), Quiz.start),
         el("div.two", null, btn("", mine ? _(`오늘 ${cash(mine.total)}`, `Today: ${cash(mine.total)}`) : _("오늘의 직업", "Job of the day"), daily), btn("", _(`직업 도감 ${met()}/${JOBS.length}`, `Collection ${met()}/${JOBS.length}`), () => book()))));
   }
 
-  /* ── 직업 추측 ── */
-  /* 퀴즈 도중에 페이지를 떠나면 마지막으로 답한 문항(q_no)과 최대 문항 수(total)를 quiz_abandon으로 보낸다. 같은 화면에서 pagehide와 visibilitychange가 겹쳐도 한 번만 보낸다 */
-  let quizLive = null; // { s, sent }
-  function quizLeave() {
-    if (!quizLive || quizLive.sent) return;
-    quizLive.sent = true;
-    const s = quizLive.s;
-    beacon("quiz_abandon", { q_no: s.log.length, total: s.limit });
-  }
-  addEventListener("pagehide", quizLeave);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") quizLeave(); });
-  const HELLO = [_("지금 하는 일을 떠올려 보세요. 제가 읽어 볼게요.", "Think about your job. I'll read your mind."), _("표정만 봐도 반은 알겠어요. 나머지 반을 물어볼게요.", "I can tell half of it from your face. Let me ask about the rest.")];
-  const NOPE = [_("흠, 그건 아니군요. 좁혀지고 있어요.", "Hmm, not that. We're getting closer."), _("아니라고요? 오히려 좋아요.", "No? Even better."), _("알겠어요. 후보가 확 줄었네요.", "Got it. That ruled out a lot."), _("그럼 그쪽은 아니고…", "So not that way..."), _("좋아요, 다음이요.", "Okay, next one.")];
-  const HALF = [_("반반이라. 솔직하시네요.", "Half and half. I respect the honesty."), _("그럴 때도 있고 아닐 때도 있죠.", "Some days yes, some days no."), _("애매한 것도 힌트예요.", "\"It depends\" is also a clue.")];
-  const interviewer = () => faceOf({ id: "xx", look: { hair: "comb", top: "suit", topColor: "#24334d", extras: ["glasses"] } }, "good");
-  function quiz() {
-    const s = { post: Guess.start(JOBS), log: [], wrong: [], limit: 18, floor: 0 };
-    track("quiz_start", {});
-    quizLive = { s, sent: false };
-    ask(s, pick1(HELLO));
-  }
-  const replay = s => { // 뒤로 가기와 오답 처리: 답을 처음부터 다시 계산한다
-    s.post = s.log.reduce((p, l) => Guess.update(p, TABLE[l.q], l.a), Guess.start(JOBS));
-    if (s.wrong.length) { s.post = s.post.map((p, i) => s.wrong.includes(JOBS[i].id) ? 0 : p); const t = s.post.reduce((a, b) => a + b, 0); s.post = s.post.map(p => p / t); }
-  };
-  function ask(s, say) {
-    const n = s.log.length;
-    const grp = s.group ? null : Guess.group(s.post, JOBS, GROUPS);
-    if (grp) { s.group = grp; s.limit = Math.max(s.limit, n + 10); if (Guess.top(s.post)[0].p < .92) say = GROUPS[grp].say; }
-    if (n >= s.floor && Guess.ready(s.post, n, s.limit)) return verdict(s);
-    const q = s.q != null ? s.q : Guess.next(s.post, TABLE, s.log.map(l => l.q)); s.q = null;
-    if (q < 0) return verdict(s);
-    if (!s.hunch && n > 3 && Math.max(...s.post) > .5) { s.hunch = true; say = _("잠깐, 감이 왔어요. 확인만 할게요.", "Wait. I've got a feeling. Just checking."); }
-    const max = Math.max(...s.post), alive = s.post.map(p => p > max * .04), item = QUESTIONS[q];
-    let done = false;
-    const go = a => { if (done) return; done = true; s.log.push({ q, a }); track("quiz_answer", { q_no: s.log.length, total: s.limit }); if (quizLive && quizLive.s === s) quizLive.sent = false; s.post = Guess.update(s.post, TABLE[q], a); ask(s, a === "yes" ? item.say : a === "half" ? pick1(HALF) : a === "no" ? pick1(NOPE) : _("괜찮아요. 다른 걸 물어볼게요.", "No problem. Let me ask something else.")); };
-    if (!quizLive || quizLive.s !== s) quizLive = { s, sent: false }; // 다른 화면에서 질문으로 돌아오면 다시 센다
-    const wall = el("div.wall", { "aria-hidden": "true" }, JOBS.map((j, i) => el("i" + ((s.alive ? s.alive[i] : true) ? "" : ".out"), { title: j.name }, j.emoji)));
-    show("quiz", false, wall,
-      el("div.left", null, el("span", null, _(`${n + 1}번째 질문`, `Question ${n + 1}`)), el("span", null, _("남은 후보 ", ""), el("b", null, alive.filter(Boolean).length), _("개", " jobs left"))),
-      el("div.say", null, el("span", { html: interviewer() }), el("p", null, say)),
-      el("h2.enter", null, item.q),
-      el("div.answers", null, btn(".main", _("네", "Yes"), () => go("yes")), btn(".main", _("아니요", "No"), () => go("no")), btn(".sm", _("반반이에요", "Half and half"), () => go("half")), btn(".sm", _("잘 모르겠어요", "Not sure"), () => go("skip"))),
-      btn(".plain.goback", n ? _("이전 질문으로", "Previous question") : _("처음으로", "Home"), () => { if (!n) return intro(); s.q = s.log.pop().q; replay(s); s.alive = null; ask(s, _("다시 답해 주세요.", "Take two. What's your answer?")); }));
-    requestAnimationFrame(() => requestAnimationFrame(() => [...wall.children].forEach((x, i) => x.classList.toggle("out", !alive[i]))));
-    s.alive = alive;
-    live.textContent = item.q;
-  }
-  /* 틀렸을 때만, 어떤 답이 오답으로 이어졌는지 남긴다: 질문 번호(36진수 두 자리) + 답 한 글자. 직접 적은 글은 넣지 않는다 */
-  const trail = s => ({ q_version: QUESTIONS.length, answers: s.log.map(l => l.q.toString(36).padStart(2, "0") + l.a[0]).join("").slice(0, 99) });
-  /* 1등이 애매하면 억지로 찍지 않고 셋을 내민다 */
-  function shortlist(s, three) {
-    const hit = j => { track("guess_result", { job_id: j.id, correct: true, shortlist: true, tries: s.wrong.length + 1, questions: s.log.length }); begin(j, "quiz"); };
-    show("give", false, el("div.say", { style: "margin-top:14px" }, el("span", { html: interviewer() }), el("p", null, _("거의 다 왔는데… 이 셋 중에 있어요. 제 촉을 걸게요.", "So close... It's one of these three. I'd bet my chair on it."))),
-      el("h2", { style: "font-size:32px;margin:16px 0 4px" }, _("혹시 이 중에 있나요?", "Is it one of these?")),
-      el("div.btns", null, three.map(j => el("button.pickjob", { type: "button", onclick: () => hit(j) }, el("span", { html: faceOf(j, "good") }), el("b", null, j.name), el("small", null, j.tell))),
-        btn("", _("셋 다 아니에요", "None of these"), () => { s.wrong.push(...three.map(j => j.id)); replay(s); giveUp(s); }), btn(".plain.goback", _("이전 질문으로", "Previous question"), () => { s.q = s.log.pop().q; replay(s); s.alive = null; ask(s, _("다시 답해 주세요.", "Take two. What's your answer?")); })));
-    live.textContent = _("이 중에 있나요? ", "Is it one of these? ") + three.map(j => j.name).join(", ");
-  }
-  function verdict(s) {
-    quizLive = null; // 결과가 나왔으니 이탈이 아니다
-    const best = Guess.top(s.post); if (best[0].p < .55) return shortlist(s, best.slice(0, 3).map(x => JOBS[x.i]));
-    const t = best, j = JOBS[t[0].i], sure = Math.min(99, Math.round(t[0].p * 100)), tries = s.wrong.length;
-    show("verdict", false,
-      el("div.badge", { job: catOf(j).color }, el("div.slot"), el("div.face", { html: faceOf(j, "good") + `<b>${j.emoji}</b>` }),
-        el("p", null, tries ? _("그렇다면 혹시…", "Then maybe...") : _("당신은…", "You are...")), el("h2", null, j.name), el("p.tell", null, j.tell),
-        el("small", null, _(`질문 ${s.log.length}개, 확신 ${sure}%`, `${s.log.length} questions, ${sure}% sure`))),
-      el("div.btns", null,
-        btn(".main", _("맞아요! 이 직업 키우기", "Yes! Raise this job"), () => { track("guess_result", { job_id: j.id, correct: true, tries: tries + 1, questions: s.log.length }); begin(j, "quiz"); }),
-        groupOf(j) && btn("", GROUPS[groupOf(j)].but, () => pickFrom(s, JOBS.filter(x => x !== j && groupOf(x) === groupOf(j)), j)),
-        btn("", _("아니에요", "Nope"), () => {
-          s.wrong.push(j.id); replay(s);
-          if (s.wrong.length >= 3) return giveUp(s);
-          s.limit = s.log.length + 4; s.floor = s.log.length + 2; s.alive = null;
-          ask(s, tries ? _("이런, 자존심이 상하네요. 마지막 기회를 주세요.", "Ouch, my pride. One last chance, please.") : _("아, 아깝다! 몇 개만 더 물어볼게요.", "So close! Just a few more questions."));
-        }),
-        btn(".plain", _("친구에게 결과 보내기", "Send this to a friend"), e => share(_(`내 직업을 질문 ${s.log.length}개로 맞혔어요: ${j.name}\n${j.tell}`, `This thing guessed my job in ${s.log.length} questions: ${j.name}\n${j.tell}`), { j: j.id }, e.currentTarget, "quiz"))));
-    live.textContent = _(`당신은 ${j.name}. ${j.tell}`, `You are: ${j.name}. ${j.tell}`);
-  }
-  /* 큰 갈래는 맞고 세부 직무만 틀렸을 때 */
-  function pickFrom(s, list, guessed) {
-    const got = j => { track("guess_result", { job_id: j.custom ? "custom" : j.id, correct: false, group_correct: true, tries: s.wrong.length + 1, questions: s.log.length, guessed: guessed.id, ...trail(s) }); begin(j, "quiz"); };
-    show("give", false, el("h2", { style: "font-size:32px;margin:14px 0 4px" }, _("정확히 어떤 일을 하세요?", "Which one exactly?")),
-      el("div.btns", null, list.map(j => btn("", `${j.emoji} ${j.name.replace(GROUPS[groupOf(guessed)].cut || "", "")}`, () => got(j))), btn(".plain", _("여기에 없어요. 직접 적기", "Not here. Let me type it"), () => chooser(_("직업 찾기", "Find a job"), got, guessed))));
-  }
-  function giveUp(s) {
-    quizLive = null;
-    const base = JOBS[Guess.top(s.post)[0].i], near = Guess.top(s.post).slice(0, 5).map(x => JOBS[x.i]);
-    const got = j => { track("guess_result", { job_id: j.custom ? "custom" : j.id, correct: false, tries: 3, questions: s.log.length, guessed: s.wrong.join(",").slice(0, 99), ...trail(s) }); begin(j, "quiz"); };
-    show("give", false, el("div.say", { style: "margin-top:14px" }, el("span", { html: faceOf({ id: "xx", look: { hair: "comb", top: "suit", topColor: "#24334d", extras: ["glasses"] } }, "tired") }), el("p", null, _("제가 졌어요. 정답을 알려 주시겠어요?", "You win. So, what is it?"))),
-      el("h2", { style: "font-size:32px;margin:16px 0 4px" }, _("무슨 일을 하세요?", "What do you do?")),
-      el("div.btns", null, near.map(j => btn("", `${j.emoji} ${j.name}`, () => got(j))), btn(".main", _("다른 직업 찾기 · 직접 적기", "Search all jobs or type yours"), () => chooser(_("직업 찾기", "Find a job"), got, base))));
-  }
+  /* ── 직업 맞히기: 화면은 quiz.js ── */
+  Quiz.create({
+    home: intro, done: job => begin(job, "quiz"), yes: _("맞아요! 이 직업 키우기", "Yes! Raise this job"),
+    own: (name, base) => ({ label: _(`‘${name}’${ro(name)} 키우기`, `Play as “${name}”`), note: _(`업무는 가장 비슷한 ‘${base.name}’에서 빌려 올게요.`, `We'll borrow tasks from the closest match: ${base.name}.`) }),
+    badge: j => { const r = save.jobs[j.id]; return r && { crown: r.rank > 4, rank: r.rank, note: _(`최고 ${rankName(j, r.rank)}`, `Best: ${rankName(j, r.rank)}`) }; },
+    extra: (j, n) => btn(".plain", _("친구에게 결과 보내기", "Send this to a friend"), e => share(_(`내 직업을 질문 ${n}개로 맞혔어요: ${j.name}\n${j.tell}`, `This thing guessed my job in ${n} questions: ${j.name}\n${j.tell}`), { j: j.id }, e.currentTarget, "quiz"))
+  });
 
   /* ── 키우기 ── */
   function begin(job, source, opt = {}) {
-    quizLive = null;
+    Quiz.leave();
     const g = opt.from || Forge.fresh(opt.date ? 0 : starCount()); if (opt.date) Object.assign(g, { date: opt.date, left: Forge.DAILY });
     track("game_start", { job_id: job.custom ? "custom" : job.id, source, mode: g.date ? "daily" : "forge" }); forge(job, g);
   }
@@ -407,7 +262,7 @@
       confetti(); Sound.play("legend"); Sound.buzz("legend"); track("game_end", { job_id: job.custom ? "custom" : job.id, rank: 5, survived: true, burnouts: g.burns, mode: "forge" });
       const sn = recap(g), card = { job, total: g.money, state: "win", today: 0 }, img = el("img", { alt: _(`전설이 된 ${job.name}. ${sn}`, `Legendary ${job.name}. ${sn}`), width: 800, height: 1000 });
       show("end", false, img, el("p", { style: "text-align:center;font-weight:700;margin:12px 0;font-size:17px" }, _(`전설 ${starCount()}명째! 다음 직업은 성공률이 ${Math.min(10, starCount())}% 올라가요.`, `Legend no. ${starCount()}! Your next job gets +${Math.min(10, starCount())}% luck.`)), earned(g),
-        el("div.btns", null, btn(".main", _("다른 직업도 전설로", "Raise another legend"), () => chooser(_("직업 고르기", "Pick a job"), j => begin(j, "pick"))),
+        el("div.btns", null, btn(".main", _("다른 직업도 전설로", "Raise another legend"), () => Quiz.chooser(_("직업 고르기", "Pick a job"), j => begin(j, "pick"))),
           btn("", _("친구에게 자랑하기", "Brag to a friend"), e => share(_(`${job.name} 20년 버티고 전설 달성!\n${sn}`, `${job.emoji} ${job.name}: 20 years and a Legend!\n${sn}`), { j: job.id, r: 5 }, e.currentTarget, "end", img.src)), btn("", _("카드 이미지 저장", "Save card image"), e => saveImage(img, card, e.currentTarget, "end")), btn(".plain", _("처음으로", "Home"), intro)));
       drawCard(card, { win: true, r: 5, title: job.legend, sn, sd: job.tell }).then(u => { img.src = u; }).catch(() => img.replaceWith(face(job, "good", true, 5)));
     }
@@ -456,7 +311,6 @@
   const dailyText = (date, j, m) => `${_("오늘의 직업", "Job of the day")} ${date}\n${j.emoji} ${j.name} · ${rankName(j, m.rank)} · ${cash(m.total)}\n${m.log || ""}`;
   /* data URL을 파일로. 직접 적은 직업 이름은 파일 이름에 넣지 않는다 */
   const toFile = src => { const b = atob(src.split(",")[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new File([u], "my-job-card.png", { type: "image/png" }); };
-  const flash = (b, t) => { const o = b.dataset.o || (b.dataset.o = b.textContent); b.textContent = t; setTimeout(() => { b.textContent = o; }, 2400); };
   async function saveImage(img, g, b, where) {
     if (!/^data:image/.test(img.src)) return flash(b, _("카드를 그리는 중이에요", "Still drawing the card"));
     track("card_save", { location: where, job_id: g.job.custom ? "custom" : g.job.id });

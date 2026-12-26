@@ -254,3 +254,9 @@ html[data-theme=dark] .forge .two small,html[data-theme=dark] .forge .odds .w{co
 @container(max-height:310px){.forge .year{flex-direction:row;justify-content:center;align-items:baseline;gap:8px;top:6px}.forge .year .lv{font-size:26px}.forge .scene::before{height:52px}.forge .toast{top:46px}}
 @container(max-height:210px){.forge .scene>svg{top:22px;height:calc(100% - 22px)}}
 .forge .hot{top:46px}@media(max-width:350px){.forge .hot{bottom:auto}}
+
+/* 직업 맞히기만 있는 판(quizonly.js)의 결과 화면 */
+.badge.small{display:grid;grid-template-columns:104px 1fr;gap:0 14px;align-items:center;text-align:left;padding:0 18px 16px}.badge.small .slot{grid-column:1/3;height:32px;margin:0 -18px 14px}
+.badge.small .face{width:104px;height:104px;margin:0}.badge.small h2{font-size:clamp(23px,7vw,30px);margin:0 0 5px}.badge.small .tell{font-size:15.5px;line-height:1.45}
+.result h3{font:400 22px/1.3 var(--head);margin:18px 0 8px}.oneday{list-style:none;margin:0;padding:0;display:grid;gap:7px}.oneday li{background:var(--card);border-radius:14px;padding:9px 14px;display:grid;grid-template-columns:34px 1fr;gap:0 10px;align-items:center;animation:enter .3s backwards}
+.oneday li:nth-child(2){animation-delay:.12s}.oneday li:nth-child(3){animation-delay:.24s}.oneday li:nth-child(4){animation-delay:.36s}.oneday span{grid-row:1/3;font-size:27px}.oneday small{color:var(--dim);font-size:14px;font-weight:600}.oneday b{font-size:16.5px;line-height:1.35}

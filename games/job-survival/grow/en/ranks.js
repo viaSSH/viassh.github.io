@@ -2,7 +2,7 @@
 "use strict";
 Object.assign(RANKS, `
 backend frontend mobile aieng embedded devops chipfw|Junior/Mid-level/Senior/Staff/Principal
-chipdesign chipdevice chippi chipprocess chipequip chiptest chippkg chipqa chipinfra mecheng|Associate/Engineer/Senior/Staff/Fellow
+chipdesign chipdevice chippi chiptd chipprocess chipequip chiptest chippkg chipqa chipinfra mecheng|Associate/Engineer/Senior/Staff/Fellow
 chipcs|Trainee/Field Tech/Field Lead/Site Manager/Director
 chipplan|Assistant/Planner/Senior/Manager/Director
 pm|Associate PM/PM/Senior PM/Group PM/CPO

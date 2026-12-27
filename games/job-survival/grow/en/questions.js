@@ -152,4 +152,5 @@ taxoffice|Do you go to work at the tax office?|I... I kept all my receipts, I pr
 schooloffice|Do you work at a school in administration, not teaching?|You're the one who really runs it.
 mail|Do you deliver letters and registered mail?|The dogs have a file on you.
 prisonq|Do you work in a prison or a jail?|In every morning, out every evening. Good.
+nextgen|Do you decide the structure and dimensions of next-generation chips?|You explain things that don't exist yet. For a living.
 `.trim().split("\n").forEach(l => { const [id, q, say] = l.split("|"); Object.assign(QUESTIONS.find(x => x.id === id), { q, say }); });

@@ -2,7 +2,7 @@
    승진 단계 칸이 좁으므로 하나에 다섯 글자까지. 같은 사다리를 쓰는 직업은 한 줄에 묶는다 */
 "use strict";
 const RANKS = `
-chipdesign chipdevice chippi chipprocess chipequip chiptest chippkg chipqa chipcs chipfw chipinfra chipplan mecheng pm marketer hr account sales trade assistant md|사원 대리 과장 차장 부장
+chipdesign chipdevice chippi chiptd chipprocess chipequip chiptest chippkg chipqa chipcs chipfw chipinfra chipplan mecheng pm marketer hr account sales trade assistant md|사원 대리 과장 차장 부장
 backend frontend mobile aieng embedded devops|신입 주니어 시니어 테크리드 CTO
 data|신입 주니어 시니어 데이터리드 CDO
 security|신입 담당자 선임 보안팀장 CISO

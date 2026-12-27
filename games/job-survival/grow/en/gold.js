@@ -100,6 +100,7 @@ factory|The line ran all day without a stop|Earplugs in?;Lunch time.
 chipdesign|First tapeout. It just works.|Timing, timing, timing.;No, it can't be bigger.
 chipdevice|Every measurement landed on the curve|It's leaking.;Looks better in log scale.
 chippi|Found the guilty step on the first split|Start with the flow.;Still investigating.
+chiptd|The new structure stood up on the first wafer|We'll do that next gen.;Show me the cross-section.
 chipprocess|All 25 wafers came out identical|Step back. Dust.;One more condition.
 chipequip|No alarms for a whole week|Let's try a reset.;I can hear the problem.
 chiptest|A whole wafer passed, edge to edge|Retest it.;Now THAT is a chip.

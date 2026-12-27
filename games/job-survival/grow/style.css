@@ -265,4 +265,5 @@ html[data-theme=dark] .forge .two small,html[data-theme=dark] .forge .odds .w{co
 .why{background:var(--card);border-radius:18px;padding:14px 16px;margin-top:10px}.why h3,.result .why h3{font:400 20px/1.3 var(--head);margin:0 0 9px}.why p{font-size:14.5px;line-height:1.5;color:var(--dim)}.why h3+p{margin:-3px 0 9px}
 .why ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.why li{display:grid;grid-template-columns:54px 1fr;gap:1px 10px;align-items:start}.why b{font-size:15.5px;line-height:1.4;font-weight:700}.why small{grid-column:2;font-size:14px;line-height:1.4;color:var(--dim)}
 .why em{font-style:normal;font-size:13.5px;font-weight:700;line-height:1.6;text-align:center;border-radius:7px;background:var(--track);color:var(--ink);white-space:nowrap}.why em.yes{background:#00854a;color:#fff}.why ul+p{border-top:1.5px dashed var(--track);margin-top:11px;padding-top:10px}
+.result .why{margin-top:14px}
 .verdict .badge:has(+.why) .face{width:128px;height:128px;margin:12px auto 8px}.verdict .badge:has(+.why){padding-bottom:14px}.verdict .badge:has(+.why) small{margin-top:6px}

@@ -7,7 +7,8 @@
      badge(직업)         직업 찾기 목록에 덧붙일 { crown, rank, note }
      extra(직업, 질문 수) 정답 화면 맨 아래에 더할 것
      tap()              답을 눌렀을 때
-     hint               질문 화면 맨 아래의 한 줄 */
+     hint               질문 화면 맨 아래의 한 줄
+     dock               true면 정답 화면의 버튼을 화면 아래에 붙여, 이유가 길어도 늘 보이게 한다 */
 "use strict";
 const Quiz = (() => {
   const { _, track, beacon, el, btn, show, modal, pick1, live } = Ui;
@@ -97,21 +98,20 @@ const Quiz = (() => {
     quizLive = null; back = () => undo(s); // 결과가 나왔으니 이탈이 아니다
     const best = Guess.top(s.post); if (best[0].p < .55) return shortlist(s, best.slice(0, 3).map(x => JOBS[x.i]));
     const t = best, j = JOBS[t[0].i], sure = Math.min(99, Math.round(t[0].p * 100)), tries = s.wrong.length;
+    const yes = btn(".main", opt.yes, () => { track("guess_result", { job_id: j.id, correct: true, tries: tries + 1, questions: s.log.length }); opt.done(j, { correct: true, questions: s.log.length, ...proof(s) }); });
+    const near = groupOf(j) && btn("", GROUPS[groupOf(j)].but, () => pickFrom(s, JOBS.filter(x => x !== j && groupOf(x) === groupOf(j)), j));
+    const nope = btn("", _("아니에요", "Nope"), () => {
+      s.wrong.push(j.id); replay(s);
+      if (s.wrong.length >= 3) return giveUp(s);
+      s.limit = s.log.length + 4; s.floor = s.log.length + 2; s.alive = null;
+      ask(s, tries ? _("이런, 자존심이 상하네요. 마지막 기회를 주세요.", "Ouch, my pride. One last chance, please.") : _("아, 아깝다! 몇 개만 더 물어볼게요.", "So close! Just a few more questions."));
+    });
+    const words = [el("p", null, tries ? _("그렇다면 혹시…", "Then maybe...") : _("당신은…", "You are...")), el("h2", null, j.name), el("p.tell", null, j.tell), el("small", null, _(`질문 ${s.log.length}개, 확신 ${sure}%`, `${s.log.length} questions, ${sure}% sure`))];
     show("verdict", false,
-      el("div.badge", { job: CATS[j.cat].color }, el("div.slot"), el("div.face", { html: faceOf(j, "good") + `<b>${j.emoji}</b>` }),
-        el("p", null, tries ? _("그렇다면 혹시…", "Then maybe...") : _("당신은…", "You are...")), el("h2", null, j.name), el("p.tell", null, j.tell),
-        el("small", null, _(`질문 ${s.log.length}개, 확신 ${sure}%`, `${s.log.length} questions, ${sure}% sure`))),
+      el(opt.dock ? "div.badge.small" : "div.badge", { job: CATS[j.cat].color }, el("div.slot"), el("div.face", { html: faceOf(j, "good") + `<b>${j.emoji}</b>` }), ...(opt.dock ? [el("div", null, words)] : words)),
       why(j, proof(s)),
-      el("div.btns", null,
-        btn(".main", opt.yes, () => { track("guess_result", { job_id: j.id, correct: true, tries: tries + 1, questions: s.log.length }); opt.done(j, { correct: true, questions: s.log.length, ...proof(s) }); }),
-        groupOf(j) && btn("", GROUPS[groupOf(j)].but, () => pickFrom(s, JOBS.filter(x => x !== j && groupOf(x) === groupOf(j)), j)),
-        btn("", _("아니에요", "Nope"), () => {
-          s.wrong.push(j.id); replay(s);
-          if (s.wrong.length >= 3) return giveUp(s);
-          s.limit = s.log.length + 4; s.floor = s.log.length + 2; s.alive = null;
-          ask(s, tries ? _("이런, 자존심이 상하네요. 마지막 기회를 주세요.", "Ouch, my pride. One last chance, please.") : _("아, 아깝다! 몇 개만 더 물어볼게요.", "So close! Just a few more questions."));
-        }),
-        opt.extra && opt.extra(j, s.log.length)));
+      opt.dock ? el("div.btns.dock", null, yes, near ? el("div.two", null, near, nope) : nope)
+        : el("div.btns", null, yes, near, nope, opt.extra && opt.extra(j, s.log.length)));
     live.textContent = _(`당신은 ${j.name}. ${j.tell}`, `You are: ${j.name}. ${j.tell}`);
   }
   /* 큰 갈래는 맞고 세부 직무만 틀렸을 때 */

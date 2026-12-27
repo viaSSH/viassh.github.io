@@ -267,3 +267,6 @@ html[data-theme=dark] .forge .two small,html[data-theme=dark] .forge .odds .w{co
 .why em{font-style:normal;font-size:13.5px;font-weight:700;line-height:1.6;text-align:center;border-radius:7px;background:var(--track);color:var(--ink);white-space:nowrap}.why em.yes{background:#00854a;color:#fff}.why ul+p{border-top:1.5px dashed var(--track);margin-top:11px;padding-top:10px}
 .result .why{margin-top:14px}
 .verdict .badge:has(+.why) .face{width:128px;height:128px;margin:12px auto 8px}.verdict .badge:has(+.why){padding-bottom:14px}.verdict .badge:has(+.why) small{margin-top:6px}
+/* 정답 화면의 버튼을 화면 아래에 붙인다 */
+.dock{position:sticky;bottom:var(--safe-bottom,0px);z-index:3;margin:4px -16px 0;padding:12px 16px;background:var(--bg);box-shadow:0 60px 0 var(--bg)}.dock::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:18px;background:linear-gradient(transparent,var(--bg));pointer-events:none}.dock .two .btn{font-size:15px;padding:6px 8px;min-height:48px}
+.verdict .badge.small:has(+.why){padding-bottom:12px}.verdict .badge.small:has(+.why) .slot{height:26px;margin-bottom:12px}.verdict .badge.small:has(+.why) .face{width:104px;height:104px;margin:0}.badge.small .face b{font-size:26px}.verdict .badge.small h2{margin:0 0 3px}.verdict .badge.small small{font-size:14px;margin-top:3px}

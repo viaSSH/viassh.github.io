@@ -9,7 +9,7 @@ const STORY = [
     ['dan', 'You found a piece already? It must belong to one of our friends!', 'happy'],
     ['dan', 'Linty scares easily, and Solo was always looking for someone.', 'worry'],
     ['dan', 'Take your time choosing who to wake first. They’ll both wait for you.', 'ok']] },
-  { id: 'dust', title: 'Dust with Nowhere to Sleep', when: s => s.stage >= 4, lines: [
+  { id: 'dust', title: 'Dust with Nowhere to Sleep', when: s => s.stage >= 2, lines: [
     ['dust', 'Zzz… zzz…', 'sleep'],
     ['dan', 'A dust bunny. They keep rolling in ever since that wind.', 'worry'],
     ['dust', 'Oh! Sorry… I had nowhere to sleep.', 'awake'],
@@ -23,11 +23,11 @@ const STORY = [
     ['dan', 'I couldn’t face our friends, so since then I’ve only pretended to sleep.', 'worry'],
     ['win', 'Mr. Button held out the Face piece he had been hiding.'],
     ['dan', 'My heart feels fluffy again now that I’ve told you. Thank you.', 'happy']] },
-  { id: 'snack', title: 'Midnight Snacks', when: s => s.stage >= 6, lines: [
+  { id: 'snack', title: 'Midnight Snacks', when: s => s.stage >= 2, lines: [
     ['dan', 'Say… aren’t you a little hungry?', 'happy'],
-    ['dan', 'The dust bunnies’ tummies were rumbling, so I packed a snack basket!', 'ok'],
+    ['dan', 'The dust bunnies’ tummies were rumbling, so I set up a snack cupboard!', 'ok'],
     ['dust', 'Snacks?! Where, where?', 'awake'],
-    ['dan', 'Two milks make a pudding. Check the orders and choose which basket to draw from.', 'wow']] },
+    ['dan', 'Merge two Milks to make a Pudding. Check the orders and pick where to draw from.', 'wow']] },
   { id: 'ring', title: 'Round and Round', when: s => s.stage >= 7, lines: [
     ['dan', 'I was tidying the shed and found more of our friends in pieces!', 'happy'],
     ['dan', 'I put them on a turntable so you can see each one. Give it a spin with your finger.', 'ok'],
@@ -65,16 +65,49 @@ const STORY = [
     ['byul', 'I’m a star who gathers wishes every night.', 'ok'],
     ['byul', 'Every wish I gathered that night was the same. “Please let us all be together again.”', 'worry'],
     ['byul', 'Look, it’s really coming true!', 'happy']] },
+  { id: 'case1', title: 'Case 1: The Missing Half', when: s => s.stage >= 7, lines: [
+    ['jjak', 'I found an old bag in the storeroom. It’s a detective bag!', 'wow'],
+    ['dan', 'There may still be clues left from that windy night.', 'worry'],
+    ['jjak', 'Let’s find out where my other half went.', 'happy'],
+    ['dan', 'Start by merging the scraps. Tell me as soon as you find a key!', 'ok']] },
+  { id: 'case2', title: 'Case 2: A Key to Nothing', when: s => s.meta?.items?.includes(63), lines: [
+    ['dan', 'This key doesn’t fit a single door in our village.', 'worry'],
+    ['dust', 'Sniff sniff… I know that smell. It’s a drawer!', 'awake'],
+    ['jjak', 'A drawer? The letter from my other half said it’s warm in the drawer!', 'wow'],
+    ['dan', 'There’s a tiny mark on the key. Could a magnifier tell us what it is?', 'ok']] },
+  { id: 'case3', title: 'Case 3: Yarn Footprints', when: s => s.meta?.items?.includes(64), lines: [
+    ['bopu', 'Eek, footprints! But… they’re fluffy?', 'wow'],
+    ['dan', 'Under the magnifier, they’re red yarn prints, all the way from the window to the wardrobe.', 'worry'],
+    ['jjak', 'My other half has red yarn around its ankle!', 'wow'],
+    ['dan', 'Then it wasn’t blown away. It walked to the wardrobe on its own.', 'ok']] },
+  { id: 'case4', title: 'Case 4: The Hat’s Deduction', when: s => s.meta?.items?.includes(66), lines: [
+    ['dan', 'This hat makes my mind sparkle. The culprit is… not the wind!', 'happy'],
+    ['dust', 'Actually… we saw it. We were shivering, and a sock hid us in the wardrobe.', 'awake'],
+    ['bopu', 'So your other half stayed behind to look after them.', 'happy'],
+    ['jjak', 'That’s my other half, all right. Now we just need to open that drawer.', 'happy']] },
+  { id: 'case5', title: 'Case 5: The Secret Box', when: s => s.meta?.items?.includes(67), lines: [
+    ['win', 'The secret box opened, and a little drawer slid out.'],
+    ['jjak', '…Found you! You really were here!', 'wow'],
+    ['dust', 'This sock kept us all warm. Thank you.', 'awake'],
+    ['dan', 'Case closed! Tonight will be the coziest night Blanket Village has ever had.', 'happy'],
+    ['shut', 'A pair at last, the socks fell asleep side by side that night.']] },
 ];
 const UNLOCK = {
   bag: { at: 2, name: 'Piece bag', text: 'Keep the pieces you find, then place or stack them on statues' },
   attend: { at: 2, name: 'Daily gift', text: 'Get a gift once a day' },
   tale: { at: 2, name: 'Stories', text: 'Read past stories again' },
   mission: { at: 3, name: 'Today’s tasks', text: 'Three small tasks a day for gold' },
-  shop: { at: 4, name: 'Mr. Button’s shop', text: 'Buy helpers with gold. Here’s one of each to start' },
+  shop: { at: 4, name: 'Mr. Button’s shop', text: 'Buy helpers with gold. You already have one of each' },
   gacha: { at: 4, name: 'Capsule machine', text: 'Spend gold on statue pieces. Spares let you upgrade' },
   decor: { at: 5, name: 'Decorate', text: 'Build new decorations with gold' },
-  snack: { at: 6, name: 'Snack basket', text: 'Draw new items, from milk to cake' },
+  snack: { at: 2, name: 'Snack Cupboard', text: 'Sweet items, from milk to a tiered cake', pic: 211 },
+  garden: { at: 3, name: 'Flower Pot', text: 'Grow a seed all the way to a flower cart', pic: 221 },
+  boost: { at: 6, name: 'Double energy', text: 'Spend 2 energy to draw items one level higher', pic: 82 },
+  teatime: { at: 4, name: 'Tea time items', text: 'The Snack Cupboard now gives tea leaves too', pic: 35 },
+  crate: { at: 5, name: 'Tinker Crate', text: 'Tinkering items, from screws to a robot', pic: 231 },
+  jewel: { at: 6, name: 'Jewels', text: 'The Tinker Crate now gives pebbles too. Polish them into a crown!', pic: 57 },
+  clue: { at: 7, name: 'Detective Bag', text: 'Merge clues to solve the mystery of the missing sock', pic: 241 },
+  night: { at: 8, name: 'Night sky items', text: 'The Detective Bag now gives stardust too', pic: 77 },
   album: { at: 6, name: 'Album', text: 'Collect the items and guests you meet' },
   goals: { at: 7, name: 'Achievements', text: 'Big gifts for keeping at it' },
 };

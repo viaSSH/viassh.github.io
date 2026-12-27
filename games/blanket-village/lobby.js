@@ -12,7 +12,7 @@ const Lobby = {
       $('left').innerHTML = one('attend', Art.icon.attend, 'Daily', b.attend) + one('mission', Art.icon.mission, 'Tasks', b.mission + (M.has('goals') ? b.goal : 0)) + one('gacha', Art.icon.gacha, 'Capsules', b.gacha);
       $('right').innerHTML = one('tale', Art.icon.tale, 'Stories', b.tale) + one('decor', Art.icon.decor, 'Decorate', b.decor) + one('album', Art.icon.album, 'Album', b.album);
       $('coins').innerHTML = `${Art.coin}<span>${M.s.coins}</span>`;
-      const s = M.s.streak, mul = G.total().value; $('streak').innerHTML = C.save.stage < 3 ? 'Help guests to find your friends’ pieces' : mul > 1 ? `Gold <b>×${mul}</b>${s ? ` · <b>${s} wins in a row!</b>` : ''}` : s ? `<b>${s} wins in a row!</b> Starting gift: Yarn ×${META.streak[Math.min(s, 3)]}` : 'Win in a row for a starting gift';
+      const mul = G.total().value; $('streak').innerHTML = mul > 1 ? `Your statues give gold <b>×${mul}</b>` : 'Help guests to find your friends’ pieces';
       Art.decor.forEach(([id, , art]) => Scene.fill(id, M.s.decor.includes(id) && art));
     };
     let tale = null, asked = '';
@@ -32,6 +32,10 @@ const Lobby = {
     function end() { clearInterval(tale.timer); const b = tale.back; tale = null; close(); village(); if (b) acts.tale(); }
     ui.after = () => {
       const t = M.nextTale(); if (t) return tell(t);
+      if (M.s.news === 'remake') {
+        M.s.news = ''; C.store();
+        return modal(`<h2>The shop is all new!</h2><div class="list">${[[Art.item(221), 'A wider board', `${CFG.cols} across, ${CFG.rows} down. It carries over between stages`], [Art.item(57), '8 kinds of items', 'Plants, china, jewels, clues and more, 7 levels each'], [Art.guest(1, 1, 'happy'), 'Easygoing guests', 'No more timers. Take as long as you like'], [Art.item(83), 'Energy', 'Drawing items uses it, and it refills over time']].map(([i, t, x]) => `<div class="item"><span class="pic">${i}</span><span class="grow">${t}<small>${x}</small></span></div>`).join('')}</div><p>Your statues and gold are safe</p>${btn('close', 'Great!', '', 'big')}`);
+      }
       if (M.s.news === 'growth') {
         M.s.news = ''; C.store();
         return modal(`<h2>What’s new</h2><div class="list">${[[Art.part('body', 4), 'Material upgrades', 'Stack spare pieces to go from Stone to Prism. Tap a name tag'], [Art.coin, 'Statue bonus', 'Your gold is multiplied after each stage'], [Art.icon.gacha, 'Capsule machine', 'Spend gold on pieces and upgrade the machine']].map(([i, t, x]) => `<div class="item"><span class="pic">${i}</span><span class="grow">${t}<small>${x}</small></span></div>`).join('')}</div>${btn('close', 'Great!', '', 'big')}`);
@@ -39,7 +43,7 @@ const Lobby = {
       const ids = M.nextUnlock();
       if (ids) {
         village(); Sound.play('prize'); burst($('app').clientWidth / 2, $('app').clientHeight * .3, 24, 200);
-        return modal(`<h2>Something new!</h2><div class="list">${ids.map(k => `<div class="item"><span class="pic">${Art.icon[k === 'goals' ? 'goal' : k]}</span><span class="grow">${UNLOCK[k].name}<small>${UNLOCK[k].text}</small></span></div>`).join('')}</div>${btn('close', 'Great!', '', 'big')}`);
+        return modal(`<h2>New feature unlocked!</h2><div class="list">${ids.map(k => `<div class="item"><span class="pic">${UNLOCK[k].pic ? Art.item(UNLOCK[k].pic) : Art.icon[k === 'goals' ? 'goal' : k]}</span><span class="grow">${UNLOCK[k].name}<small>${UNLOCK[k].text}</small></span></div>`).join('')}</div>${btn('close', 'Great!', '', 'big')}`);
       }
       const k = M.nextStatue();
       if (k) {
@@ -58,7 +62,6 @@ const Lobby = {
       burst($('app').clientWidth / 2, $('app').clientHeight * .4, 8 + best * 8, 220);
       if (ups) { const k = C.KINDS.find(k => G.ready(k)); Ring.face(k); }
     }
-
     Object.assign(acts, {
       next() { if (!tale) return; if (tale.typing) return tale.full(); if (++tale.i < tale.t.lines.length) show(); else end(); },
       skip() { if (tale) end(); },
@@ -135,24 +138,12 @@ const Lobby = {
       album() {
         const s = M.s, [coats, kinds] = META.guestNames, ids = kinds.flatMap((_, t) => coats.map((_, c) => t + '' + c)).concat('boss');
         s.newbies = 0; C.store(); ui.sides();
-        modal(`<h2>Album</h2><p>Items ${s.items.length} / ${CFG.chains.length * CFG.top} · Guests ${s.guests.length} / ${ids.length}</p><div class="book">${CFG.chains.flatMap((c, k) => c.items.map((n, i) => [n, k * 10 + i + 1])).map(([n, v]) => s.items.includes(v) ? `<div>${Art.item(v)}<span>${n}</span></div>` : '<div class="lock"><b>?</b><span>???</span></div>').join('')}${ids.map(id => {
+        const all = CFG.chains.flatMap((c, k) => c.items.map((_, i) => k * 10 + i + 1)), cell = v => s.items.includes(v) ? `<div>${Art.item(v)}<span>${CFG.name(v)}</span></div>` : '<div class="lock"><b>?</b><span>???</span></div>';
+        modal(`<h2>Album</h2><p>Items ${all.filter(v => s.items.includes(v)).length} / ${all.length} · Guests ${s.guests.length} / ${ids.length}</p><div class="book">${CFG.chains.map((c, k) => `<h3>${c.name}</h3>${all.filter(v => CFG.row(v) === k).map(cell).join('')}`).join('')}<h3>Guests</h3>${ids.map(id => {
           if (!s.guests.includes(id)) return '<div class="lock"><b>?</b><span>???</span></div>';
           return id === 'boss' ? `<div>${Art.boss('ok')}<span>Mr. Button</span></div>` : `<div>${Art.guest(+id[0], +id[1], 'ok')}<span>${coats[id[1]]} ${kinds[id[0]]}</span></div>`;
         }).join('')}</div><p class="note">Guests you meet for the first time tip ${CFG.settle.newGuest} extra</p>${back()}`, 'album');
       },
-      ready() {
-        if (C.save.stage < 3) return acts.play();
-        const s = C.save, m = M.s, dusty = CFG.dustBunnies(s.stage), tier = Math.min(m.streak, 3);
-        modal(`<h2>${C.isBoss() ? `Stage ${s.stage}: Mr. Button’s day` : `Stage ${s.stage}`}</h2><p>Guests ${CFG.guests(s.stage)}${dusty ? ` · Dust ${dusty}` : ''}</p>
-          <div class="win"><span>${m.streak ? `${m.streak}-win gift` : 'Win streak gift'}</span>${[1, 2, 3].map(i => `<i class="${i <= tier ? 'on' : ''}">${Art.item(2)}<b>${META.streak[i]}</b></i>`).join('')}</div>
-          ${!M.has('shop') ? '' : `<p>Pick helpers</p><div class="tiles three">${Object.keys(META.boosters).map(k => {
-          const b = META.boosters[k], n = m.boosters[k], on = n && m.equip[k];
-          return `<div class="${on ? 'has' : ''}">${n ? `<button class="pickme" data-act="toggle" data-k="${k}" aria-pressed="${!!on}" aria-label="${b.name} ${n}">${Art.booster[k]}<span>${b.name}</span><small>${b.text}</small><u>${on ? 'On' : n}</u></button>` : `${Art.booster[k]}<span>${b.name}</span><small>${b.text}</small>${buyBtn('quick', k, b.price, b.name)}`}</div>`;
-        }).join('')}</div>`}${btn('play', 'Start!', '', 'big')}${back()}`, 'ready');
-        $('modal').querySelector('[data-act=play]').focus({ preventScroll: true });
-      },
-      toggle(d) { M.s.equip[d.k] = !M.s.equip[d.k]; Sound.play('tap'); buzz(8); acts.ready(); },
-      quick(d, b) { if (!M.buy(d.id)) return need(); M.s.equip[d.id] = true; party(b, 10); village(); acts.ready(); },
     });
   },
 };

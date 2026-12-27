@@ -37,6 +37,20 @@ const Guess = {
   top: post => post.map((p, i) => ({ p, i })).sort((a, b) => b.p - a.p),
   /* 묶음(반도체 등) 전체의 확률이 충분히 높으면 그 묶음의 이름 */
   group(post, jobs, groups) { return Object.keys(groups).find(k => post.reduce((a, p, i) => a + (groups[k].ids.includes(jobs[i].id) ? p : 0), 0) > .9) || null; },
+  /* 왜 이 직업(me)인지: 답변 중에서 이 직업과 맞고, 다른 직업에서는 드문 답을 센 순서로 고른다. log는 [{ q, a }]
+     rows  { q, a, n(이 질문에 해당하는 직업 수), ex(아니라고 답해서 멀어진 직업) }
+     rival { i, q, a } 가장 비슷했던 다른 직업과, 그 직업보다 me에 가깝게 만든 답. 없으면 null */
+  why(log, table, jobs, me, wrong = []) {
+    const start = this.start(jobs), said = log.filter(l => l.a !== "skip"), post = said.reduce((p, l) => this.update(p, table[l.q], l.a), start);
+    const fits = { yes: p => p >= this.P.m, half: p => p === this.P.m, no: p => p <= this.P.l };
+    const rows = said.filter(l => fits[l.a](table[l.q][me])).map(({ q, a }) => {
+      const row = table[q], usual = start.reduce((x, p, i) => x + p * this.like(row[i], a), 0), out = row.map((p, i) => i).filter(i => row[i] >= this.P.m);
+      return { q, a, w: Math.log(this.like(row[me], a) / usual), n: out.length, ex: a === "no" ? out.sort((x, y) => post[y] / this.like(row[y], a) - post[x] / this.like(row[x], a))[0] : -1 };
+    }).sort((x, y) => y.w - x.w).slice(0, 3);
+    const next = this.top(post).find(x => x.i !== me && !wrong.includes(jobs[x.i].id)), gap = l => Math.log(this.like(table[l.q][me], l.a) / this.like(table[l.q][next.i], l.a));
+    const key = said.filter(l => fits[l.a](table[l.q][me])).sort((x, y) => gap(y) - gap(x))[0];
+    return { rows, rival: key && gap(key) > .5 ? { i: next.i, q: key.q, a: key.a } : null };
+  },
   /* 충분히 확실하면 맞히고, 질문을 다 썼어도 1등이 애매하면 네 개까지 더 묻는다 */
   ready(post, n, max) { const p = this.top(post)[0].p; return (n >= 6 && p > .92) || n >= max + 4 || (n >= max && p > .6); }
 };

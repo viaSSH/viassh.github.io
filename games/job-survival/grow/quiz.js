@@ -1,7 +1,7 @@
 /* 직업 맞히기: 질문하고, 좁히고, 정답을 말하는 화면. 전체 게임과 직업 맞히기만 있는 판이 같이 쓴다.
    추측 계산은 guess.js, 질문은 questions.js. 화면마다 다른 것은 Quiz.create에 넘긴다
      home()             첫 화면으로
-     done(직업, 정보)    직업을 알게 됐을 때. 정보는 { correct, questions }
+     done(직업, 정보)    직업을 알게 됐을 때. 정보는 { correct, questions, log, wrong }. log와 wrong은 Quiz.why에 넘기면 이유가 된다
      yes                정답 화면의 큰 버튼 글
      own(이름, 비슷한 직업)  직접 적었을 때의 { label, note }
      badge(직업)         직업 찾기 목록에 덧붙일 { crown, rank, note }
@@ -68,12 +68,27 @@ const Quiz = (() => {
   }
   /* 틀렸을 때만, 어떤 답이 오답으로 이어졌는지 남긴다: 질문 번호(36진수 두 자리) + 답 한 글자. 직접 적은 글은 넣지 않는다 */
   const trail = s => ({ q_version: QUESTIONS.length, answers: s.log.map(l => l.q.toString(36).padStart(2, "0") + l.a[0]).join("").slice(0, 99) });
+  /* 결과의 이유: 이 직업을 가리킨 답과, 가장 비슷한 직업과 갈린 답. log는 [[질문 id, 답]]이라 저장해 두었다가 다시 보여 줄 수 있다 */
+  const SAID = { yes: _("네", "Yes"), half: _("반반", "Half"), no: _("아니요", "No") }, proof = s => ({ log: s.log.map(l => [QUESTIONS[l.q].id, l.a]), wrong: s.wrong.slice() });
+  const reasons = (j, log, wrong) => Guess.why(log.map(([id, a]) => ({ q: QUESTIONS.findIndex(q => q.id === id), a })).filter(l => l.q >= 0), TABLE, JOBS, JOBS.findIndex(x => x.id === j.id), wrong);
+  function why(j, { log, wrong, picked }) {
+    const { rows, rival } = reasons(j, log, wrong), base = JOBS.find(x => x.id === j.id), all = JOBS.length, same = rival ? rows.findIndex(r => r.q === rival.q) : -1;
+    const note = ({ a, n, ex }) => a === "yes" ? n < 2 ? _(`직업 ${all}개 중 ${base.name}만 해당해요.`, `Out of ${all} jobs, this fits only one: ${base.name}.`) : _(`직업 ${all}개 중 ${base.name} 등 ${n}개${n < 40 ? "뿐이에요" : "가 해당해요"}.`, `${n < 40 ? "Only " : ""}${n} of ${all} jobs fit, including ${base.name}.`)
+      : a === "half" ? _(`${base.name}도 딱 반반인 직업이에요.`, `It's half and half for this job too: ${base.name}.`)
+      : n > 1 ? _(`${JOBS[ex].name} 같은 직업 ${n}개와 멀어졌어요.`, `That moved us away from ${n} jobs, like this one: ${JOBS[ex].name}.`) : _(`‘${JOBS[ex].name}’ 쪽과는 멀어졌어요.`, `That moved us away from this one: ${JOBS[ex].name}.`);
+    return el("section.why", null, el("h3", null, picked ? _("답변과 이어지는 점", "What your answers say") : _("왜 이 직업이 나왔을까요?", "Why this job?")),
+      picked && el("p", null, j.custom ? _(`직접 적으신 직업이에요. 가장 비슷한 ‘${base.name}’에 맞춰 답변을 살펴봤어요.`, `You typed this one in, so we checked your answers against the closest match: ${base.name}.`) : _("직접 고르신 직업이에요. 답변 중에서 이 직업과 맞는 것을 찾아봤어요.", "You picked this one. Here's what in your answers fits it.")),
+      rows.length ? el("ul", null, rows.map(r => el("li", null, el("em." + r.a, null, SAID[r.a]), el("b", null, QUESTIONS[r.q].q), el("small", null, note(r))))) : el("p", null, picked ? _("이 직업과 딱 맞는 답은 없었어요. 제가 못 맞힌 이유가 있었네요.", "None of your answers pointed here. No wonder I missed it.") : _("뚜렷한 답이 적어서, 그나마 가장 가까운 직업을 골랐어요.", "There wasn't much to go on, so this is the closest match.")),
+      !picked && rival && el("p", null, _(`가장 비슷한 후보는 ‘${JOBS[rival.i].name}’. 하지만 ${same < 0 ? `“${QUESTIONS[rival.q].q}”에 ‘${SAID[rival.a]}’${rival.a === "half" ? "이" : ""}라고 하셔서` : `위의 ${["첫", "두", "세"][same]} 번째 답 덕분에`} ${base.name}에 더 가까웠어요.`, `The runner-up was “${JOBS[rival.i].name}”. But ${same < 0 ? `you said “${SAID[rival.a]}” to “${QUESTIONS[rival.q].q}”, so` : `thanks to your ${["first", "second", "third"][same]} answer above,`} this one fits better.`)));
+  }
   /* 1등이 애매하면 억지로 찍지 않고 셋을 내민다 */
   function shortlist(s, three) {
+    const { log, wrong } = proof(s), r = reasons(three[0], log, wrong).rows[0];
     back = () => undo(s);
-    const hit = j => { track("guess_result", { job_id: j.id, correct: true, shortlist: true, tries: s.wrong.length + 1, questions: s.log.length }); opt.done(j, { correct: true, questions: s.log.length }); };
+    const hit = j => { track("guess_result", { job_id: j.id, correct: true, shortlist: true, tries: s.wrong.length + 1, questions: s.log.length }); opt.done(j, { correct: true, questions: s.log.length, ...proof(s) }); };
     show("give", false, el("div.say", { style: "margin-top:14px" }, el("span", { html: interviewer() }), el("p", null, _("거의 다 왔는데… 이 셋 중에 있어요. 제 촉을 걸게요.", "So close... It's one of these three. I'd bet my chair on it."))),
       el("h2", { style: "font-size:32px;margin:16px 0 4px" }, _("혹시 이 중에 있나요?", "Is it one of these?")),
+      r && el("p.note", null, _(`“${QUESTIONS[r.q].q}”에 ‘${SAID[r.a]}’${r.a === "half" ? "이" : ""}라고 하신 답을 가장 크게 봤어요.`, `Your biggest clue: you said “${SAID[r.a]}” to “${QUESTIONS[r.q].q}”`)),
       el("div.btns", null, three.map(j => el("button.pickjob", { type: "button", onclick: () => hit(j) }, el("span", { html: faceOf(j, "good") }), el("b", null, j.name), el("small", null, j.tell))),
         btn("", _("셋 다 아니에요", "None of these"), () => { s.wrong.push(...three.map(j => j.id)); replay(s); giveUp(s); }), btn(".plain.goback", _("이전 질문으로", "Previous question"), () => undo(s))));
     live.textContent = _("이 중에 있나요? ", "Is it one of these? ") + three.map(j => j.name).join(", ");
@@ -86,8 +101,9 @@ const Quiz = (() => {
       el("div.badge", { job: CATS[j.cat].color }, el("div.slot"), el("div.face", { html: faceOf(j, "good") + `<b>${j.emoji}</b>` }),
         el("p", null, tries ? _("그렇다면 혹시…", "Then maybe...") : _("당신은…", "You are...")), el("h2", null, j.name), el("p.tell", null, j.tell),
         el("small", null, _(`질문 ${s.log.length}개, 확신 ${sure}%`, `${s.log.length} questions, ${sure}% sure`))),
+      why(j, proof(s)),
       el("div.btns", null,
-        btn(".main", opt.yes, () => { track("guess_result", { job_id: j.id, correct: true, tries: tries + 1, questions: s.log.length }); opt.done(j, { correct: true, questions: s.log.length }); }),
+        btn(".main", opt.yes, () => { track("guess_result", { job_id: j.id, correct: true, tries: tries + 1, questions: s.log.length }); opt.done(j, { correct: true, questions: s.log.length, ...proof(s) }); }),
         groupOf(j) && btn("", GROUPS[groupOf(j)].but, () => pickFrom(s, JOBS.filter(x => x !== j && groupOf(x) === groupOf(j)), j)),
         btn("", _("아니에요", "Nope"), () => {
           s.wrong.push(j.id); replay(s);
@@ -101,14 +117,14 @@ const Quiz = (() => {
   /* 큰 갈래는 맞고 세부 직무만 틀렸을 때 */
   function pickFrom(s, list, guessed) {
     back = () => verdict(s);
-    const got = j => { track("guess_result", { job_id: j.custom ? "custom" : j.id, correct: false, group_correct: true, tries: s.wrong.length + 1, questions: s.log.length, guessed: guessed.id, ...trail(s) }); opt.done(j, { correct: false, questions: s.log.length }); };
+    const got = j => { track("guess_result", { job_id: j.custom ? "custom" : j.id, correct: false, group_correct: true, tries: s.wrong.length + 1, questions: s.log.length, guessed: guessed.id, ...trail(s) }); opt.done(j, { correct: false, questions: s.log.length, ...proof(s) }); };
     show("give", false, el("h2", { style: "font-size:32px;margin:14px 0 4px" }, _("정확히 어떤 일을 하세요?", "Which one exactly?")),
       el("div.btns", null, list.map(j => btn("", `${j.emoji} ${j.name.replace(GROUPS[groupOf(guessed)].cut || "", "")}`, () => got(j))), btn(".plain", _("여기에 없어요. 직접 적기", "Not here. Let me type it"), () => chooser(_("직업 찾기", "Find a job"), got, guessed))));
   }
   function giveUp(s) {
     quizLive = null; back = () => { s.wrong = []; undo(s); };
     const base = JOBS[Guess.top(s.post)[0].i], near = Guess.top(s.post).slice(0, 5).map(x => JOBS[x.i]);
-    const got = j => { track("guess_result", { job_id: j.custom ? "custom" : j.id, correct: false, tries: 3, questions: s.log.length, guessed: s.wrong.join(",").slice(0, 99), ...trail(s) }); opt.done(j, { correct: false, questions: s.log.length }); };
+    const got = j => { track("guess_result", { job_id: j.custom ? "custom" : j.id, correct: false, tries: 3, questions: s.log.length, guessed: s.wrong.join(",").slice(0, 99), ...trail(s) }); opt.done(j, { correct: false, questions: s.log.length, ...proof(s) }); };
     show("give", false, el("div.say", { style: "margin-top:14px" }, el("span", { html: faceOf({ id: "xx", look: { hair: "comb", top: "suit", topColor: "#24334d", extras: ["glasses"] } }, "tired") }), el("p", null, _("제가 졌어요. 정답을 알려 주시겠어요?", "You win. So, what is it?"))),
       el("h2", { style: "font-size:32px;margin:16px 0 4px" }, _("무슨 일을 하세요?", "What do you do?")),
       el("div.btns", null, near.map(j => btn("", `${j.emoji} ${j.name}`, () => got(j))), btn(".main", _("다른 직업 찾기 · 직접 적기", "Search all jobs or type yours"), () => chooser(_("직업 찾기", "Find a job"), got, base))));
@@ -133,7 +149,7 @@ const Quiz = (() => {
   }
   return {
     create(o) { opt = o; },
-    start, chooser,
+    start, chooser, why,
     /* 결과를 말한 뒤의 화면에서 앱의 뒤로가기를 눌렀을 때 */
     back: () => back(),
     leave() { quizLive = null; }

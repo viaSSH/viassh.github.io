@@ -52,9 +52,24 @@ const Core = (() => {
   // 저장된 보드가 없거나 크기가 다르면 새로 만듦
   function ready() {
     const p = save.play;
+    if (p?.board && p.board.length < SIZE && p.board.length % CFG.rows === 0) widen(p);
     if (p?.board?.length !== SIZE) save.play = fresh();
     else { p.guests = Array.from({ length: CFG.slots }, (_, i) => p.guests[i] || null); p.wait = Array.from({ length: CFG.slots }, (_, i) => p.wait[i] || 0); }
     grantGens(); drain();
+  }
+  // 칸을 닫아 둠. 가까울수록 먼저 만나는 재료, 멀수록 나중 재료와 높은 단계. 일부는 이불만 덮은 채로 보임
+  const MID = [(CFG.open[0] + CFG.open[1]) / 2, (CFG.open[2] + CFG.open[3]) / 2];
+  function lock(p, i) {
+    const far = Math.max(Math.abs(Math.floor(i / CFG.cols) - MID[0]) - 2, Math.abs(i % CFG.cols - MID[1]) - 2, 1);
+    const v = rnd(far < 2 ? [0, 0, 1, 2] : [1, 2, 3, 4, 5]) * 10 + rnd(far < 2 ? [1, 2, 2, 3] : [2, 3, 3, 4]);
+    if (Math.random() < CFG.asleep) { p.board[i] = v; p.cover[i] = 1; }
+    else { p.board[i] = DUST; p.hide[i] = Math.random() < CFG.dustHide ? v : 0; }
+  }
+  // 칸이 더 좁던 때의 보드: 놓인 것은 그대로 두고, 오른쪽에 닫힌 칸을 덧붙임
+  function widen(p) {
+    const old = p.board.length / CFG.rows, was = { board: p.board, hide: p.hide, cover: p.cover };
+    for (const k in was) p[k] = Array.from({ length: SIZE }, (_, i) => i % CFG.cols < old ? was[k][Math.floor(i / CFG.cols) * old + i % CFG.cols] || 0 : 0);
+    for (let i = 0; i < SIZE; i++) if (i % CFG.cols >= old) lock(p, i);
   }
   function fresh() {
     const p = {
@@ -62,17 +77,12 @@ const Core = (() => {
       served: 0, total: CFG.guests(save.stage), bossDone: false, tips: { guest: 0, newGuest: 0, win: 0 }, bill: null,
       energy: CFG.energy.max, at: Date.now(), boost: 0, bag: [], bagSize: CFG.bag.start, mail: [], refill: { day: '', n: 0, free: false },
     };
-    const [top, bottom, left, right] = CFG.open, mid = [(top + bottom) / 2, (left + right) / 2];
+    const [top, bottom, left, right] = CFG.open;
     for (let i = 0; i < SIZE; i++) {
       const r = Math.floor(i / CFG.cols), c = i % CFG.cols;
-      if (r >= top && r <= bottom && c >= left && c <= right) continue;
-      // 가까울수록 먼저 만나는 재료, 멀수록 나중 재료와 높은 단계. 일부는 이불만 덮은 채로 보임
-      const far = Math.max(Math.abs(r - mid[0]) - 2, Math.abs(c - mid[1]) - 2, 1);
-      const v = rnd(far < 2 ? [0, 0, 1, 2] : [1, 2, 3, 4, 5]) * 10 + rnd(far < 2 ? [1, 2, 2, 3] : [2, 3, 3, 4]);
-      if (Math.random() < CFG.asleep) { p.board[i] = v; p.cover[i] = 1; }
-      else { p.board[i] = DUST; p.hide[i] = Math.random() < CFG.dustHide ? v : 0; }
+      if (r < top || r > bottom || c < left || c > right) lock(p, i);
     }
-    const at = Math.round(mid[0]) * CFG.cols + Math.round(mid[1]);
+    const at = Math.round(MID[0]) * CFG.cols + Math.round(MID[1]);
     p.board[at] = 201; p.board[at - 1] = p.board[at + 1] = 1;
     return p;
   }

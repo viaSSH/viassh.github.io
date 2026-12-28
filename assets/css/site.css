@@ -36,6 +36,8 @@ h2{line-height:1.35}
 .job .en{color:#fff;line-height:44px}
 .job.couple{background:var(--sun);color:var(--ink)}
 .job.couple .play{background:var(--ink);color:#fff;box-shadow:0 5px 0 #b98516}.job.couple .play:active{box-shadow:0 1px 0 #b98516}
+.job.algo{background:#ff9cc0;color:var(--ink)}
+.job.algo .play{background:var(--ink);color:#fff;box-shadow:0 5px 0 #c9628a}.job.algo .play:active{box-shadow:0 1px 0 #c9628a}
 .job img{display:block;width:100%;max-width:900px;margin:20px auto 0}
 .home{max-width:1080px;margin:0 auto;padding:32px 20px 64px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:44px 48px;align-items:start}
 .home h2,.after h2,.page h2{margin:0 0 10px;font-size:22px;font-weight:600}

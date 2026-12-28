@@ -1,5 +1,5 @@
 const CFG = {
-  cols: 7, rows: 9, slots: 4,
+  cols: 8, rows: 9, slots: 4,
   chains: [
     { name: 'Laundry', items: ['Fluff', 'Yarn', 'Button', 'Sock', 'Cushion', 'Blanket', 'Cozy Bed'] },
     { name: 'Snacks', items: ['Milk', 'Pudding', 'Macaron', 'Pancakes', 'Cake', 'Parfait', 'Tiered Cake'], from: 2 },
@@ -39,10 +39,10 @@ const CFG = {
   mergeGift: .06,
   giftOdds: .34, gifts: [[81, 45], [91, 30], [101, 14], [111, 11]],
   guestTypes: 5,
-  open: [2, 6, 1, 5],
+  open: [2, 6, 1, 6],
   asleep: .38,
   dustHide: .75,
-  dustNew: s => s < 4 ? 0 : 3, dustRoom: 22,
+  dustNew: s => s < 4 ? 0 : 3, dustRoom: 26,
   bossEvery: 5,
   guests: s => s < 3 ? 2 + s : s % 5 === 0 ? 5 : 6,
   levels: s => s < 2 ? [2, 3] : s < 4 ? [3, 3, 4] : s < 7 ? [3, 4, 4, 5] : s < 12 ? [4, 4, 5, 5, 6] : s < 20 ? [4, 5, 5, 6] : [4, 5, 5, 6, 6, 7],

@@ -74,9 +74,12 @@
     if (C.isBoss() && !C.run.bossDone) tip('마지막에 단추씨가 큰 주문을 들고 와요!', 4000);
   }
   let shown = [];
+  // 칸을 되도록 화면 폭에 꽉 채움. 높이가 모자라면 옆으로, 남으면 위아래로 조금 늘림
   function fit() {
     const f = $('fit'); if (!f.clientWidth) return;
-    $('board').style.setProperty('--c', Math.floor(Math.max(26, Math.min((f.clientWidth - 10 - 3 * (CFG.cols - 1)) / CFG.cols, (f.clientHeight - 10 - 3 * (CFG.rows - 1)) / CFG.rows, 74))) + 'px');
+    const w = (f.clientWidth - 10 - 3 * (CFG.cols - 1)) / CFG.cols, h = (f.clientHeight - 10 - 3 * (CFG.rows - 1)) / CFG.rows;
+    const tall = Math.floor(Math.max(24, Math.min(w * 1.14, h, 92)));
+    $('board').style.setProperty('--h', tall + 'px'); $('board').style.setProperty('--c', Math.floor(Math.max(24, Math.min(w, tall * 1.3))) + 'px');
   }
   const label = (v, i) => v === C.DUST ? '먼지 뭉치' : !v ? '빈칸' : `${CFG.name(v)}${CFG.isItem(v) || CFG.isGen(v) ? ` ${CFG.lv(v)}단계` : ''}${C.run.cover[i] ? ', 이불에 덮임' : ''}`;
   function board(pop = -1) {
@@ -158,11 +161,11 @@
   const JOIN = ['merge', 'magic', 'snip'];
   // 손가락이 살짝 빗나가도 가장 그럴듯한 곳을 찾음: 합칠 수 있는 칸을 먼저 봄
   function target(from, x, y) {
-    const B = C.run.board, cells = [...$('board').children], r0 = $('board').getBoundingClientRect(), w = cells[0].offsetWidth;
+    const B = C.run.board, cells = [...$('board').children], r0 = $('board').getBoundingClientRect(), w = cells[0].offsetWidth, h = cells[0].offsetHeight;
     const s = $('store').getBoundingClientRect(); if (x > s.left - 8 && x < s.right + 8 && y > s.top - 4 && y < s.bottom + 12) return { el: $('store'), store: true };
     if (x > r0.left - 24 && x < r0.right + 24 && y > r0.top - 6 && y < r0.bottom + 10) {
       const ox = r0.left - $('board').offsetLeft, oy = r0.top - $('board').offsetTop;   // 흔들리는 중이어도 원래 칸 위치로 잼
-      const near = cells.map((c, i) => [i, Math.hypot(x - ox - c.offsetLeft - w / 2, y - oy - c.offsetTop - w / 2)]).sort((a, b) => a[1] - b[1]);
+      const near = cells.map((c, i) => [i, Math.hypot(x - ox - c.offsetLeft - w / 2, (y - oy - c.offsetTop - h / 2) * w / h)]).sort((a, b) => a[1] - b[1]);
       const own = near[0][0] === from && near[0][1] < w * .5;
       // 빈칸 한가운데에 또렷하게 놓았을 때만 옮기고, 애매하면 한 칸 안의 짝에게 붙임
       const clear = !B[near[0][0]] && near[0][1] < w * .25, reach = clear ? .5 : 1.05;
@@ -170,8 +173,8 @@
       const i = mate ? mate[0] : near[0][0];
       return { el: cells[i], cell: i, fit: JOIN.includes(C.plan(from, i)) };
     }
-    const g = $('guests').getBoundingClientRect();
-    if (y < r0.top && y > g.top - 30) { const i = Math.max(0, Math.min(CFG.slots - 1, Math.floor((x - g.left) / g.width * CFG.slots))); return { el: $('guests').children[i], seat: i }; }
+    const seat = [...$('guests').children].findIndex(e => { const r = e.getBoundingClientRect(); return x > r.left - 3 && x < r.right + 3 && y > r.top - 12 && y < r.bottom + 6; });
+    if (seat >= 0) return { el: $('guests').children[seat], seat };
     return null;
   }
   function aim(t) {
@@ -251,7 +254,7 @@
     if (!drag || e.pointerId !== drag.id) return;
     if (!drag.live) {
       if (held || !C.free(drag.from) || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
-      release(); drag.live = true; sel = -1; unsold(); $('ghost').innerHTML = Art.item(C.run.board[drag.from]); drag.size = $('board').children[0].offsetWidth * 1.3; Object.assign($('ghost').style, { display: 'block', width: drag.size + 'px', height: drag.size + 'px' }); S('tap'); board(); guests();
+      release(); drag.live = true; sel = -1; unsold(); $('ghost').innerHTML = Art.item(C.run.board[drag.from]); drag.size = $('board').children[0].offsetHeight * 1.35; Object.assign($('ghost').style, { display: 'block', width: drag.size + 'px', height: drag.size + 'px' }); S('tap'); board(); guests();
     }
     $('ghost').style.transform = `translate(${e.clientX - drag.size / 2}px,${e.clientY - drag.size * .8}px) rotate(${drag.lean = Math.max(-16, Math.min(16, (drag.lean || 0) * .75 + (e.clientX - (drag.px ?? e.clientX)) * .9))}deg)`; drag.px = e.clientX; aim(target(drag.from, e.clientX, e.clientY));
   });

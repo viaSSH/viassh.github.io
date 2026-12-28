@@ -21,13 +21,11 @@ const Growth = (() => {
     return { ok: true, part: part(k, p), before, after: total().value };
   }
   const ready = k => PARTS.filter(p => !why(k, p)).length;
-  function settle(tips, { win = false, streak = 0, perfect = false } = {}) {
-    const T = CFG.settle, base = tips.guest + tips.newGuest + tips.win, st = win ? T.streak[Math.min(streak, T.streak.length - 1)] : 1, ht = win && perfect ? T.perfect : 1, all = total();
-    const bonus = round(st * ht), a = round(base * bonus), final = Math.round(a * all.value);
+  function settle(tips) {
+    const base = tips.guest + tips.newGuest + tips.win, all = total(), final = Math.round(base * all.value);
     return {
       final, base, steps: [
         { id: 'base', label: 'Base tips', value: base, detail: [`Guests ${tips.guest}`, tips.newGuest && `New friends ${tips.newGuest}`, tips.win && `Clear ${tips.win}`].filter(Boolean) },
-        { id: 'streak', label: 'Streak · Hearts', mult: bonus, value: Math.round(a), detail: !win ? ['Only when you win'] : bonus === 1 ? ['Grows with streaks and full hearts'] : [st > 1 && `${streak}-win streak ×${st}`, ht > 1 && `Hearts kept ×${ht}`].filter(Boolean) },
         { id: 'statue', label: 'Statue bonus', mult: all.value, value: final, detail: all.value > 1 ? [`Lead: ${CFG.statues[all.lead].name} ×${all.mult}`, all.support && `Cheers +${all.support}`].filter(Boolean) : ['Grows as you upgrade pieces'] },
         { id: 'final', label: 'Gold earned', value: final },
       ],

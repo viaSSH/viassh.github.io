@@ -30,13 +30,11 @@ const Growth = (() => {
   const ready = k => PARTS.filter(p => !why(k, p)).length;       // 지금 올릴 수 있는 자리 수
 
   // ---- 정산 ---- 계산만 하고 화면에 보여줄 단계를 돌려줌
-  function settle(tips, { win = false, streak = 0, perfect = false } = {}) {
-    const T = CFG.settle, base = tips.guest + tips.newGuest + tips.win, st = win ? T.streak[Math.min(streak, T.streak.length - 1)] : 1, ht = win && perfect ? T.perfect : 1, all = total();
-    const bonus = round(st * ht), a = round(base * bonus), final = Math.round(a * all.value);
+  function settle(tips) {
+    const base = tips.guest + tips.newGuest + tips.win, all = total(), final = Math.round(base * all.value);
     return {
       final, base, steps: [
         { id: 'base', label: '기본 팁', value: base, detail: [`손님 ${tips.guest}`, tips.newGuest && `첫 만남 ${tips.newGuest}`, tips.win && `클리어 ${tips.win}`].filter(Boolean) },
-        { id: 'streak', label: '연승 · 하트', mult: bonus, value: Math.round(a), detail: !win ? ['판을 깨면 붙어요'] : bonus === 1 ? ['연승하거나 하트를 지키면 커져요'] : [st > 1 && `${streak}연승 ×${st}`, ht > 1 && `하트 지킴 ×${ht}`].filter(Boolean) },
         { id: 'statue', label: '동상 배수', mult: all.value, value: final, detail: all.value > 1 ? [`대표 ${CFG.statues[all.lead].name} ×${all.mult}`, all.support && `응원 +${all.support}`].filter(Boolean) : ['재질을 올리면 커져요'] },
         { id: 'final', label: '받은 금단추', value: final },
       ],

@@ -1,20 +1,19 @@
-// 판 바깥의 성장: 재화, 출석, 미션, 연승, 도우미, 꾸미기, 도감, 업적. 화면은 모릅니다.
+// 판 바깥의 성장: 재화, 출석, 미션, 도우미, 꾸미기, 도감, 업적. 화면은 모릅니다.
 const META = {
-  streak: [0, 1, 2, 4],            // 연승 수별 시작 선물(실타래 개수)
   boosters: {
-    basket: { name: '포근 바구니', text: '실타래 3개로 시작', price: 60 },
-    heart: { name: '하트 주머니', text: '하트 1개 추가', price: 80 },
-    tea: { name: '느긋한 차', text: '손님 인내심 +20%', price: 80 },
+    basket: { name: '포근 바구니', text: '지금 나오는 재료 3단계를 3개 받아요', price: 60 },
+    heart: { name: '기운 하트', text: '기운 +40', price: 60, energy: 40 },
+    tea: { name: '요술 차', text: '요술 단추를 하나 받아요', price: 90 },
   },
   shop: { dust: { n: 30, price: 120 } },
   attend: [{ coins: 50 }, { dust: 10 }, { booster: 'basket' }, { coins: 100 }, { dust: 20 }, { booster: 'heart' }, { box: 3 }],
   missions: {
-    merge: { text: n => `재료 ${n}번 합치기`, n: 40 },
-    serve: { text: n => `손님 ${n}명 맞이하기`, n: 12 },
-    win: { text: n => `${n}판 깨기`, n: 2 },
-    high: { text: n => `양말이나 쿠션 ${n}개 만들기`, n: 4 },
-    perfect: { text: n => `하트 다 지키고 ${n}판 깨기`, n: 1 },
-    dust: { text: n => `먼지 ${n}마리 치우기`, n: 12, from: 4 },
+    merge: { text: n => `재료 ${n}번 합치기`, n: 50 },
+    serve: { text: n => `손님 ${n}명 맞이하기`, n: 6 },
+    draw: { text: n => `바구니에서 재료 ${n}개 꺼내기`, n: 70 },
+    win: { text: n => `${n}판 깨기`, n: 1 },
+    high: { text: n => `4단계 이상 재료 ${n}개 만들기`, n: 6 },
+    dust: { text: n => `먼지 ${n}마리 치우기`, n: 6, room: true },
   },
   missionCoins: 40,
   goals: {
@@ -23,7 +22,7 @@ const META = {
     win: { name: '이불마을 단골', unit: '판', steps: [5, 20, 60] },
     dust: { name: '먼지 청소부', unit: '마리', steps: [30, 150, 600] },
     combo: { name: '콤보 장인', unit: '콤보', steps: [5, 10, 20] },
-    best: { name: '연승 행진', unit: '연승', steps: [3, 7, 15] },
+big: { name: '명품 장인', unit: '개', steps: [5, 25, 100] },
   },
   goalCoins: [50, 120, 300],
   decor: [
@@ -35,13 +34,15 @@ const META = {
 };
 const Meta = (() => {
   const C = Core, S = () => C.save.meta;
-  const fresh = () => ({ coins: 100, streak: 0, boosters: { basket: 1, heart: 1, tea: 1 }, equip: {}, attend: { day: 0, last: '' }, daily: { date: '', list: [], bonus: false }, stats: {}, got: {}, decor: [], items: [1], guests: [], newbies: 0 });
+  const fresh = () => ({ coins: 100, boosters: { basket: 1, heart: 1, tea: 1 }, attend: { day: 0, last: '' }, daily: { date: '', list: [], bonus: false }, stats: {}, got: {}, decor: [], items: [1], guests: [], newbies: 0 });
   const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-'); };
   function ready() {
     const had = C.save.meta || {}, old = C.save.stage > 1;
     C.save.meta = { ...fresh(), ...had };
     if (had.open === undefined) S().open = C.save.stage;              // 이미 하던 사람은 모두 열린 채로
     if (had.news === undefined) S().news = old && C.save.stage >= UNLOCK.gacha.at ? 'growth' : '';   // 하던 사람에게 새 기능을 한 번 알림
+    if (!had.remake) { S().remake = 1; if (old) S().news = 'remake'; }    // 하던 사람에게 달라진 점을 한 번 알림
+    if (!S().daily.list.every(m => META.missions[m.id])) S().daily = { date: '', list: [], bonus: false };
     if (!had.kinds) S().kinds = [...C.KINDS];                         // 이미 만난 동상
     if (!had.story) {
       S().story = { open: [], read: [] };
@@ -60,7 +61,7 @@ const Meta = (() => {
   const read = id => { if (!S().story.read.includes(id)) { S().story.read.push(id); C.store(); } };
   function daily() {
     const d = S().daily; if (d.date === today()) return;
-    const ids = Object.keys(META.missions).filter(k => (META.missions[k].from || 0) <= C.save.stage);
+    const ids = Object.keys(META.missions).filter(k => !META.missions[k].room || C.run.board.filter(v => v === C.DUST).length >= META.missions[k].n);
     let seed = [...today()].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
     const list = []; while (list.length < 3) { seed = (seed * 1103515245 + 12345) >>> 0; list.push({ id: ids.splice((seed >>> 8) % ids.length, 1)[0], n: 0, got: false }); }
     S().daily = { date: today(), list, bonus: false };
@@ -70,41 +71,33 @@ const Meta = (() => {
   const pay = p => { if (S().coins < p) return false; S().coins -= p; return true; };
 
   // ---- 판에서 오는 소식 ----
-  C.on('start', run => {
-    const s = S(), n = META.streak[Math.min(s.streak, META.streak.length - 1)], use = k => s.equip[k] && s.boosters[k] > 0 && (s.boosters[k]--, true);
-    run.gift = { streak: n, used: [] };
-    for (const k of Object.keys(META.boosters)) if (use(k)) run.gift.used.push(k);
-    s.equip = {};
-    for (let i = n + (run.gift.used.includes('basket') ? 3 : 0); i > 0; i--) C.put(2);
-    if (run.gift.used.includes('heart')) run.hearts++;
-    if (run.gift.used.includes('tea')) run.calm = 1.2;
-    run.maxHearts = run.hearts; run.tips = { guest: 0, newGuest: 0, win: 0 };
-    C.store();
-  });
-  // 판 중에는 팁만 모으고, 금단추는 끝날 때 한 번에 정산
-  const tip = (kind, n) => { (C.run.tips ??= { guest: 0, newGuest: 0, win: 0 })[kind] += n; };
-  function cashOut(how) { const run = C.run; if (!run || run.bill) return; run.bill = Growth.settle(run.tips || { guest: 0, newGuest: 0, win: 0 }, how); S().coins += run.bill.final; }
+  // 판 중에는 팁만 모으고, 금단추는 판이 끝날 때 한 번에 정산
+  const tip = (kind, n) => { C.run.tips[kind] += n; };
+  const seen = v => { if (v > 0 && S() && !S().items.includes(v) && !CFG.isGen(v)) S().items.push(v); };
   C.on('merge', m => {
-    add('merge'); if (m.level >= 4) add('high'); if (m.dust.length) add('dust', m.dust.length);
-    seen(m.value);
+    seen(m.value); m.dust.forEach(i => seen(C.run.board[i])); if (m.dust.length) add('dust', m.dust.length);
+    if (!CFG.isItem(m.value)) return;
+    add('merge'); if (m.level >= 4) add('high'); if (m.level >= 6) add('big');
   });
-  const seen = v => { if (v > 0 && !S().items.includes(v)) S().items.push(v); };
-  C.on('draw', i => seen(C.run.board[i]));
+  C.on('snip', s => seen(s.value));
+  C.on('mail', at => at.forEach(i => seen(C.run.board[i])));
+  C.on('draw', d => { add('draw'); seen(C.run.board[d.at]); });
   C.on('serve', g => {
-    add('serve'); tip('guest', CFG.settle.guest + C.perk('hoho', 1, 1));
+    add('serve'); tip('guest', g.tip);
     const id = g.boss ? 'boss' : g.type + '' + g.coat;
     if (!S().guests.includes(id)) { S().guests.push(id); S().newbies++; tip('newGuest', CFG.settle.newGuest); }
   });
-  C.on('win', () => { const s = S(); add('win'); s.streak++; top('best', s.streak); tip('win', CFG.settle.win); const perfect = C.save.reward.perfect; if (perfect) add('perfect'); cashOut({ win: true, streak: s.streak, perfect }); C.store(); });
-  const lost = () => { cashOut(); S().streak = 0; C.store(); };
-  C.on('lose', lost);
+  C.on('win', () => {
+    add('win'); tip('win', CFG.settle.win);
+    C.run.bill = Growth.settle(C.run.tips); S().coins += C.run.bill.final; C.run.tips = { guest: 0, newGuest: 0, win: 0 };
+  });
 
   // ---- 받기와 사기 ----
   function grant(r) {
     if (r.coins) S().coins += r.coins;
     if (r.dust) C.save.dust += r.dust;
     if (r.booster) S().boosters[r.booster]++;
-    if (r.box) C.save.reward = { boss: false, perfect: false, rare: r.box === 3 ? 3 : 0, title: r.title };
+    if (r.box) C.save.reward = { boss: false, rare: r.box === 3 ? 3 : 0, title: r.title };
     C.store();
   }
   const canAttend = () => S().attend.last !== today();
@@ -119,6 +112,15 @@ const Meta = (() => {
     if (!pay(b ? b.price : META.shop[id].price)) return false;
     grant(b ? { booster: id } : { dust: META.shop.dust.n }); return true;
   }
+  // 도우미를 써서 보드에 재료를 보내거나 기운을 채움
+  function help(id) {
+    const s = S(); if (!(s.boosters[id] > 0)) return false;
+    s.boosters[id]--;
+    if (id === 'heart') C.feed(META.boosters.heart.energy);
+    else if (id === 'tea') C.post(101);
+    else { const lines = [...new Set([...C.wanted()].map(CFG.row))]; for (let i = 0; i < 3; i++) C.post((lines[0] ?? 0) * 10 + 3); }
+    C.drain(); C.store(); return true;
+  }
   function build(id) { const d = META.decor.find(d => d.id === id); if (!d || S().decor.includes(id) || !pay(d.price)) return false; S().decor.push(id); C.store(); return true; }
   // 로비 버튼에 띄울 빨간 숫자
   const badges = () => daily() || ({
@@ -130,5 +132,5 @@ const Meta = (() => {
     tale: S().story.open.filter(t => !S().story.read.includes(t)).length,
     decor: META.decor.some(d => !S().decor.includes(d.id) && d.price <= S().coins) ? 1 : 0,
   });
-  return { get s() { return S(); }, has, nextTale, nextUnlock, nextStatue, read, ready, today, canAttend, attend, mDone, claim, bonus, goal, claimGoal, buy, build, badges, lost, top };
+  return { get s() { return S(); }, has, nextTale, nextUnlock, nextStatue, read, ready, today, canAttend, attend, mDone, claim, bonus, goal, claimGoal, buy, help, build, badges, top };
 })();

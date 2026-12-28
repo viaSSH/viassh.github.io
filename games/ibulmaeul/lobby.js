@@ -15,7 +15,7 @@ const Lobby = {
       $('left').innerHTML = one('attend', Art.icon.attend, '출석', b.attend) + one('mission', Art.icon.mission, '미션', b.mission + (M.has('goals') ? b.goal : 0)) + one('gacha', Art.icon.gacha, '뽑기', b.gacha);
       $('right').innerHTML = one('tale', Art.icon.tale, '이야기', b.tale) + one('decor', Art.icon.decor, '꾸미기', b.decor) + one('album', Art.icon.album, '도감', b.album);
       $('coins').innerHTML = `${Art.coin}<span>${M.s.coins}</span>`;
-      const s = M.s.streak, mul = G.total().value; $('streak').innerHTML = C.save.stage < 3 ? '손님을 도와 친구들의 조각을 찾아요' : mul > 1 ? `금단추 <b>×${mul}</b>${s ? ` · <b>${s}연승 중!</b>` : ''}` : s ? `<b>${s}연승 중!</b> 시작 선물 실타래 ${META.streak[Math.min(s, 3)]}개` : '연승하면 시작 선물을 받아요';
+      const mul = G.total().value; $('streak').innerHTML = mul > 1 ? `동상 덕분에 금단추 <b>×${mul}</b>` : '손님을 도와 친구들의 조각을 찾아요';
       Art.decor.forEach(([id, , art]) => Scene.fill(id, M.s.decor.includes(id) && art));
     };
 
@@ -38,6 +38,10 @@ const Lobby = {
     // 마을이 조용할 때 차례로: 이야기 → 새 기능 → 출석
     ui.after = () => {
       const t = M.nextTale(); if (t) return tell(t);
+      if (M.s.news === 'remake') {
+        M.s.news = ''; C.store();
+        return modal(`<h2>가게가 새로워졌어요!</h2><div class="list">${[[Art.item(221), '넓어진 보드', `가로 ${CFG.cols}칸, 세로 ${CFG.rows}칸. 판이 끝나도 그대로 이어져요`], [Art.item(57), '재료 8종류', '식물, 도자기, 보석, 단서까지 7단계씩 있어요'], [Art.guest(1, 1, 'happy'), '느긋한 손님', '시간 제한이 사라졌어요. 천천히 만들어요'], [Art.item(83), '기운', '재료를 꺼낼 때 쓰고, 시간이 지나면 차요']].map(([i, t, x]) => `<div class="item"><span class="pic">${i}</span><span class="grow">${t}<small>${x}</small></span></div>`).join('')}</div><p>모은 동상과 금단추는 그대로예요</p>${btn('close', '좋아요!', '', 'big')}`);
+      }
       if (M.s.news === 'growth') {
         M.s.news = ''; C.store();
         return modal(`<h2>더 강해졌어요!</h2><div class="list">${[[Art.part('body', 4), '재질 업그레이드', '겹친 조각을 모아 돌에서 프리즘까지 올려요. 이름표를 눌러 보세요'], [Art.coin, '동상 배수', '판이 끝나면 금단추에 동상 배수가 곱해져요'], [Art.icon.gacha, '뽑기 자판기', '금단추로 조각을 뽑고, 자판기도 키워요']].map(([i, t, x]) => `<div class="item"><span class="pic">${i}</span><span class="grow">${t}<small>${x}</small></span></div>`).join('')}</div>${btn('close', '좋아요!', '', 'big')}`);
@@ -45,7 +49,7 @@ const Lobby = {
       const ids = M.nextUnlock();
       if (ids) {
         village(); Sound.play('prize'); burst($('app').clientWidth / 2, $('app').clientHeight * .3, 24, 200);
-        return modal(`<h2>새 기능이 열렸어요!</h2><div class="list">${ids.map(k => `<div class="item"><span class="pic">${Art.icon[k === 'goals' ? 'goal' : k]}</span><span class="grow">${UNLOCK[k].name}<small>${UNLOCK[k].text}</small></span></div>`).join('')}</div>${btn('close', '좋아요!', '', 'big')}`);
+        return modal(`<h2>새 기능이 열렸어요!</h2><div class="list">${ids.map(k => `<div class="item"><span class="pic">${UNLOCK[k].pic ? Art.item(UNLOCK[k].pic) : Art.icon[k === 'goals' ? 'goal' : k]}</span><span class="grow">${UNLOCK[k].name}<small>${UNLOCK[k].text}</small></span></div>`).join('')}</div>${btn('close', '좋아요!', '', 'big')}`);
       }
       const k = M.nextStatue();
       if (k) {
@@ -144,25 +148,12 @@ const Lobby = {
       album() {
         const s = M.s, [coats, kinds] = META.guestNames, ids = kinds.flatMap((_, t) => coats.map((_, c) => t + '' + c)).concat('boss');
         s.newbies = 0; C.store(); ui.sides();
-        modal(`<h2>도감</h2><p>재료 ${s.items.length} / ${CFG.chains.length * CFG.top} · 손님 ${s.guests.length} / ${ids.length}</p><div class="book">${CFG.chains.flatMap((c, k) => c.items.map((n, i) => [n, k * 10 + i + 1])).map(([n, v]) => s.items.includes(v) ? `<div>${Art.item(v)}<span>${n}</span></div>` : '<div class="lock"><b>?</b><span>???</span></div>').join('')}${ids.map(id => {
+        const all = CFG.chains.flatMap((c, k) => c.items.map((_, i) => k * 10 + i + 1)), cell = v => s.items.includes(v) ? `<div>${Art.item(v)}<span>${CFG.name(v)}</span></div>` : '<div class="lock"><b>?</b><span>???</span></div>';
+        modal(`<h2>도감</h2><p>재료 ${all.filter(v => s.items.includes(v)).length} / ${all.length} · 손님 ${s.guests.length} / ${ids.length}</p><div class="book">${CFG.chains.map((c, k) => `<h3>${c.name}</h3>${all.filter(v => CFG.row(v) === k).map(cell).join('')}`).join('')}<h3>손님</h3>${ids.map(id => {
           if (!s.guests.includes(id)) return '<div class="lock"><b>?</b><span>???</span></div>';
           return id === 'boss' ? `<div>${Art.boss('ok')}<span>단추씨</span></div>` : `<div>${Art.guest(+id[0], +id[1], 'ok')}<span>${coats[id[1]]} ${kinds[id[0]]}</span></div>`;
         }).join('')}</div><p class="note">처음 만난 손님은 기본 팁 ${CFG.settle.newGuest}개를 더 줘요</p>${back()}`, 'album');
       },
-      // 시작 전 준비
-      ready() {
-        if (C.save.stage < 3) return acts.play();
-        const s = C.save, m = M.s, dusty = CFG.dustBunnies(s.stage), tier = Math.min(m.streak, 3);
-        modal(`<h2>${C.isBoss() ? `${s.stage}판 단추씨의 날` : `${s.stage}판 준비`}</h2><p>손님 ${CFG.guests(s.stage)}명${dusty ? ` · 먼지 ${dusty}마리` : ''}</p>
-          <div class="win"><span>${m.streak ? `${m.streak}연승 선물` : '연승 선물'}</span>${[1, 2, 3].map(i => `<i class="${i <= tier ? 'on' : ''}">${Art.item(2)}<b>${META.streak[i]}</b></i>`).join('')}</div>
-          ${!M.has('shop') ? '' : `<p>도우미를 골라요</p><div class="tiles three">${Object.keys(META.boosters).map(k => {
-          const b = META.boosters[k], n = m.boosters[k], on = n && m.equip[k];
-          return `<div class="${on ? 'has' : ''}">${n ? `<button class="pickme" data-act="toggle" data-k="${k}" aria-pressed="${!!on}" aria-label="${b.name} ${n}개">${Art.booster[k]}<span>${b.name}</span><small>${b.text}</small><u>${on ? '선택' : n}</u></button>` : `${Art.booster[k]}<span>${b.name}</span><small>${b.text}</small>${buyBtn('quick', k, b.price, b.name)}`}</div>`;
-        }).join('')}</div>`}${btn('play', '시작!', '', 'big')}${back()}`, 'ready');
-        $('modal').querySelector('[data-act=play]').focus({ preventScroll: true });
-      },
-      toggle(d) { M.s.equip[d.k] = !M.s.equip[d.k]; Sound.play('tap'); buzz(8); acts.ready(); },
-      quick(d, b) { if (!M.buy(d.id)) return need(); M.s.equip[d.id] = true; party(b, 10); village(); acts.ready(); },
     });
   },
 };

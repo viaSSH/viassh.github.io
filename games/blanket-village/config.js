@@ -1,28 +1,56 @@
 const CFG = {
-  cols: 5, rows: 6, hearts: 3, slots: 3,
+  cols: 7, rows: 9, slots: 4,
   chains: [
-    { name: 'Laundry', items: ['Fluff', 'Yarn', 'Button', 'Sock', 'Cushion'] },
-    { name: 'Snacks', items: ['Milk', 'Pudding', 'Macaron', 'Pancakes', 'Cake'], from: 6 },
+    { name: 'Laundry', items: ['Fluff', 'Yarn', 'Button', 'Sock', 'Cushion', 'Blanket', 'Cozy Bed'] },
+    { name: 'Snacks', items: ['Milk', 'Pudding', 'Macaron', 'Pancakes', 'Cake', 'Parfait', 'Tiered Cake'], from: 2 },
+    { name: 'Garden', items: ['Seed', 'Sprout', 'Bud', 'Tulip', 'Bouquet', 'Citrus Tree', 'Flower Cart'], from: 3 },
+    { name: 'Tea time', items: ['Tea Leaf', 'Tea Bag', 'Sugar Cube', 'Teacup', 'Teapot', 'Tea Set', 'Tea Stand'], from: 4 },
+    { name: 'Workshop', items: ['Screw', 'Gear', 'Hammer', 'Toolbox', 'Alarm Clock', 'Music Box', 'Robot'], from: 5 },
+    { name: 'Jewels', items: ['Pebble', 'Marble', 'Crystal', 'Ring', 'Necklace', 'Brooch', 'Crown'], from: 6 },
+    { name: 'Clues', items: ['Scrap', 'Letter', 'Key', 'Magnifier', 'Notebook', 'Sleuth Hat', 'Secret Box'], from: 7 },
+    { name: 'Night sky', items: ['Stardust', 'Star', 'Moon', 'Star Jar', 'Lantern', 'Telescope', 'Sky Globe'], from: 8 },
   ],
-  top: 5,
-  snackOrder: 0.45,
+  top: 7,
+  extras: {
+    8: { name: 'Energy', items: ['Pep Candy', 'Pep Juice', 'Pep Snack Tub'], use: [8, 20, 48], what: 'energy' },
+    9: { name: 'Gold', items: ['Gold Button', 'Gold Pile', 'Gold Purse'], use: [6, 15, 38], what: 'coins' },
+    10: { name: 'Magic', items: ['Magic Button'], tell: 'Drop it on any item to raise it one level' },
+    11: { name: 'Scissors', items: ['Scissors'], tell: 'Drop on an item to split it into two of the level below' },
+  },
+  extraTop: 3,
+  gens: [
+    { name: 'Laundry Basket', chains: [0], from: 1 },
+    { name: 'Snack Cupboard', chains: [1, 3], from: 2 },
+    { name: 'Flower Pot', chains: [2], from: 3 },
+    { name: 'Tinker Crate', chains: [4, 5], from: 5 },
+    { name: 'Detective Bag', chains: [6, 7], from: 7 },
+  ],
+  genLevels: [null,
+    { cost: 0, odds: [.88, .12, 0] },
+    { cost: 80, odds: [.74, .24, .02] },
+    { cost: 200, odds: [.6, .33, .07] },
+    { cost: 480, odds: [.46, .4, .14] },
+    { cost: 1100, odds: [.32, .44, .24] },
+  ],
+  energy: { max: 100, every: 12, stage: 40, free: 60, buy: 60, prices: [40, 80, 160] },
+  boost: [{ n: 1, up: 0 }, { n: 2, up: 1, from: 6 }, { n: 4, up: 2, from: 12 }],
+  bag: { start: 6, max: 15, price: n => 60 + (n - 6) * 40 },
+  sell: [0, 0, 1, 2, 4, 8, 16, 32],
+  mergeGift: .06,
+  giftOdds: .34, gifts: [[81, 45], [91, 30], [101, 14], [111, 11]],
   guestTypes: 5,
-  luckyDraw: 0.15,
-  startItems: 4,
-  dustBunnies: s => s < 4 ? 0 : s < 6 ? 6 : s < 8 ? 7 : 8,
-  dustHide: 2, dustHideLevels: [2, 3],
-  dustRoll: s => s < 4 ? 0 : 20,
-  dustMax: 12,
+  open: [2, 6, 1, 5],
+  asleep: .38,
+  dustHide: .75,
+  dustNew: s => s < 4 ? 0 : 3, dustRoom: 22,
   bossEvery: 5,
-  guests: s => s % 5 === 0 ? 6 : Math.min(8, 4 + s),
-  levels: s => s < 3 ? [2, 3] : s < 5 ? [2, 3, 3, 4] : [2, 3, 3, 4, 4, 5],
-  doubleOrder: s => s < 3 ? 0 : 0.3,
-  bossOrder: s => s < 6 ? [3, 4, 4] : [4, 13, 14],
-  patience: (cost, s) => 52 + cost * 3 - Math.min(12, s),
-  bossPatience: 130,
-  arriveDelay: 1.2,
-  dustLose: 10, dustGrind: 10, dustCraft: 30, pity: 2,
-  box: { normal: [.68, .25, .07], perfect: [.5, .35, .15], names: ['', 'cloth box', 'shiny box', 'golden box'], dust: 10, grade: [0, 1, 2, 3] },
+  guests: s => s < 3 ? 2 + s : s % 5 === 0 ? 5 : 6,
+  levels: s => s < 2 ? [2, 3] : s < 4 ? [3, 3, 4] : s < 7 ? [3, 4, 4, 5] : s < 12 ? [4, 4, 5, 5, 6] : s < 20 ? [4, 5, 5, 6] : [4, 5, 5, 6, 6, 7],
+  doubleOrder: s => s < 2 ? 0 : 0.35,
+  bossOrder: s => s < 10 ? [4, 4, 3] : s < 20 ? [5, 4, 4] : [6, 5, 5],
+  tip: cost => Math.round(4 + cost * .55),
+  dustGrind: 10, dustCraft: 30, pity: 2,
+  box: { odds: [.6, .29, .11], names: ['', 'cloth box', 'shiny box', 'golden box'], dust: 10, grade: [0, 1, 2, 3] },
   parts: { feet: 'Feet', body: 'Body', hands: 'Hands', tail: 'Tail', face: 'Face' },
   materials: [null,
     { id: 'stone', name: 'Stone', mult: 1, worth: 1, need: 2, cost: 120 },
@@ -33,11 +61,7 @@ const CFG = {
   ],
   support: .1,
   bonusGrade: 3,
-  settle: {
-    guest: 5, newGuest: 10, win: 20,
-    streak: [1, 1, 1.1, 1.2, 1.3, 1.5],
-    perfect: 1.2,
-  },
+  settle: { newGuest: 10, win: 20 },
   machine: {
     levels: [null,
       { cost: 0, odds: [80, 17, 2.8, .2, 0], fresh: 1.5, batch: [1] },
@@ -51,15 +75,21 @@ const CFG = {
     refund: 8,
   },
   statues: {
-    bopu: { name: 'Linty', to: 'Linty', line: 'A ball of lint that goes flat when startled', bonus: n => `Starting items +${2 + n}` },
-    jjak: { name: 'Solo', to: 'Solo', line: 'A sock looking for its lost half', bonus: n => `Guest patience +${10 + 2 * n}%` },
-    kkul: { name: 'Snoozy', to: 'Snoozy', from: 7, line: 'A pillow that dozes off the moment it lies down', bonus: n => `Dust bunnies arrive ${8 + 2 * n}s later` },
-    dal: { name: 'Maca', to: 'Maca', from: 11, line: 'A macaron who shares everything in halves', bonus: n => `Chance to draw level 2 +${5 + n}%` },
+    bopu: { name: 'Linty', to: 'Linty', line: 'A ball of lint that goes flat when startled', bonus: n => `Max energy +${10 + 5 * n}` },
+    jjak: { name: 'Solo', to: 'Solo', line: 'A sock looking for its lost half', bonus: n => `Guest tips +${10 + 2 * n}%` },
+    kkul: { name: 'Snoozy', to: 'Snoozy', from: 7, line: 'A pillow that dozes off the moment it lies down', bonus: n => `Energy refills ${10 + 3 * n}% faster` },
+    dal: { name: 'Maca', to: 'Maca', from: 11, line: 'A macaron who shares everything in halves', bonus: n => `Chance of a higher-level item +${5 + n}%` },
     hoho: { name: 'Hoho', to: 'Hoho', from: 16, line: 'A teapot with only warm words', bonus: n => `Gold per guest +${1 + n}` },
     byul: { name: 'Wishy', to: 'Wishy', from: 21, line: 'A star cushion that gathers wishes', bonus: n => `Golden box chance +${5 + n}%` },
   },
 };
 CFG.grades = CFG.materials.map(m => m ? m.name : '');
 CFG.lv = v => v % 10;
-CFG.name = v => CFG.chains[Math.floor(v / 10)].items[v % 10 - 1];
-CFG.open = s => CFG.chains.map((_, i) => i).filter(i => s >= (CFG.chains[i].from || 0));
+CFG.row = v => Math.floor(v / 10);
+CFG.isGen = v => v >= 200;
+CFG.gen = v => CFG.gens[CFG.row(v) - 20];
+CFG.isItem = v => v > 0 && v < 80;
+CFG.line = v => CFG.chains[CFG.row(v)] || CFG.extras[CFG.row(v)];
+CFG.topOf = v => CFG.isItem(v) ? CFG.top : v < 100 ? CFG.extraTop : 0;
+CFG.name = v => CFG.isGen(v) ? CFG.gen(v).name : CFG.line(v).items[v % 10 - 1];
+CFG.openLines = s => CFG.gens.filter(g => s >= g.from).flatMap(g => g.chains).filter(c => s >= (CFG.chains[c].from || 0));

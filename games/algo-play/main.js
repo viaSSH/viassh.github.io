@@ -1,6 +1,6 @@
 /* 원본은 비공개 저장소 viaSSH/algo-play. 여기서 고치지 말고 원본에서 고친 뒤 npm run build:web으로 다시 만드세요 */
 /* 블로그에서 토스 기능을 대신한다. 토스용은 src/host.js */
-import { startGame } from "./game.js?v=6ac7a396bf";
+import { startGame } from "./game.js?v=8bca22829b";
 
 const KEY = "algo-play:v1", URL_ = document.querySelector("link[rel=canonical]").href, back = document.getElementById("back");
 const toast = text => { document.querySelector(".toast")?.remove(); const e = document.createElement("div"); e.className = "toast"; e.setAttribute("role", "status"); e.textContent = text; document.body.append(e); setTimeout(() => e.remove(), 2800); };

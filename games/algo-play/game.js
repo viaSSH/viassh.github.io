@@ -1103,7 +1103,7 @@ function kind() {
 }
 function end() {
   stamp(); const n = streak(), filled = (n - 1) % 7 + 1;
-  const [name, text, hair] = TYPES[kind()], f = FOLK.find(x => x[2] === hair);
+  const [name, text, hair] = TYPES[kind()]; host.track("result", { type: name }); const f = FOLK.find(x => x[2] === hair);
   app.innerHTML = `<div class="scene" style="background:#ffe04a">${svg(`<g fill="#ffd000">${Array.from({ length: 12 }, (_, i) => `<path d="M180 150L150-420H210Z" transform="rotate(${i * 30} 180 150)"/>`).join("")}</g><g transform="translate(180 268) scale(1.7)" >${person(f[0], 138, hair)}</g>`, name)}</div>
   <section class="panel"><div class="rise"><p style="font-weight:700;font-size:17px">당신은</p><h2 class="name">${name}</h2></div><p style="font-size:17px">${text}</p>
   <ul class="why">${S.list.map(k => `<li>${TILE[k][0]}<b>${PROOF[k]()}</b></li>`).join("")}</ul>

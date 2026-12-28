@@ -20,16 +20,16 @@ jobs:
       - name: 원본을 읽을 권한이 있는지 확인
         id: key
         env:
-          GH_TOKEN: ${{ secrets.JOB_GUESS_TOKEN }}
+          GH_TOKEN: ${{ secrets.COUPLE_BALANCE_TOKEN || secrets.JOB_GUESS_TOKEN }}
         run: |
           if [ -n "$GH_TOKEN" ] && gh api repos/viaSSH/couple-balance-game/contents/package.json --silent; then
             echo "ok=1" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::JOB_GUESS_TOKEN으로 viaSSH/couple-balance-game을 읽을 수 없어서 건너뜁니다. 토큰의 저장소 목록에 추가하고 Contents 읽기 권한을 주세요."
+            echo "::warning::viaSSH/couple-balance-game을 읽을 수 없어서 건너뜁니다. 이 저장소의 Contents 읽기 권한이 있는 토큰을 COUPLE_BALANCE_TOKEN 비밀값으로 저장하세요."
           fi
       - if: steps.key.outputs.ok
         uses: actions/checkout@v5
-        with: { path: game, repository: viaSSH/couple-balance-game, token: "${{ secrets.JOB_GUESS_TOKEN }}", persist-credentials: false }
+        with: { path: game, repository: viaSSH/couple-balance-game, token: "${{ secrets.COUPLE_BALANCE_TOKEN || secrets.JOB_GUESS_TOKEN }}", persist-credentials: false }
       - if: steps.key.outputs.ok
         uses: actions/setup-node@v5
         with: { node-version: 24 }

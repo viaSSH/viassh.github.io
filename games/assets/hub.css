@@ -32,7 +32,7 @@ h2{margin:clamp(32px,5vw,52px) 0 16px;font-size:27px;line-height:1.25}
 /* Original games: one poster each, in that game's own colours */
 .posters{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .poster{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;color:#2b1740;isolation:isolate}
-.wide{grid-column:span 2;min-height:372px}
+.wide{grid-column:span 2;min-height:360px}
 .say{padding:22px 22px 0;position:relative;z-index:1}
 .poster h3{margin:0;font-size:25px;line-height:1.18;text-wrap:balance}
 .poster h3[lang=ko]{word-break:keep-all}
@@ -41,13 +41,16 @@ h2{margin:clamp(32px,5vw,52px) 0 16px;font-size:27px;line-height:1.25}
 .poster h3 a::after{content:"";position:absolute;inset:0 0 -999px}
 .poster p{margin:8px 0 0;font-size:16px;line-height:1.45}
 .wide p{font-size:17px;max-width:27em}
-.alt{position:relative;z-index:2;display:inline-block;color:inherit;font-size:16px;line-height:44px}
+.go{display:flex;align-items:center;gap:18px;margin-top:14px}
+.play{background:var(--sun);color:#2b1740;font:400 20px/46px Jua,"IBM Plex Sans KR",sans-serif;padding:0 26px;border-radius:23px;box-shadow:0 4px 0 #b98516}
+.job .play{box-shadow:0 4px 0 #123f85}.poster:hover .play{background:#ffdc66}
+.alt{position:relative;z-index:2;color:inherit;font-size:16px;line-height:46px}
 .pic{margin-top:auto;padding-top:18px}
 .pic svg,.pic img{display:block;width:100%;height:auto}
 .poster:focus-within{outline:3px solid #c98a00;outline-offset:3px}.poster h3 a:focus-visible{outline:0}
 .village{background:#3b2168;color:#fff}.village .sky{position:absolute;top:0;left:0;z-index:-1}
 .village .hill{position:absolute;bottom:0;left:0;height:24%;z-index:-1}
-.village .pic img{width:88%;margin:0 auto 18px}
+.village .pic img{width:94%;margin:0 auto 18px}
 .job{background:#1f5fbf;color:#fff}
 .job .pic{position:relative;overflow:hidden}
 .job .pic img{width:168%;max-width:none;margin-left:-3%}
@@ -83,5 +86,6 @@ summary{cursor:pointer;font-weight:600;padding:12px 0;line-height:1.5}
 @media(max-width:480px){
 .in{padding-inline:16px}.posters,.tiles{column-gap:12px}.posters{row-gap:12px}
 .say{padding:16px 16px 0}.poster:not(.wide) h3{font-size:21px}.poster:not(.wide) p,.tile .d,.best{font-size:15px}
-.wide .say{padding:20px 20px 0}.poster{border-radius:18px}.board{border-radius:14px}.tile b{font-size:19px}}
+.wide .say{padding:20px 20px 0}.wide .pic{padding-top:14px}.village .pic img{width:98%;margin-bottom:12px}
+.poster{border-radius:18px}.board{border-radius:14px}.tile b{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

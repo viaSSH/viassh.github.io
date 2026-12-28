@@ -4,7 +4,7 @@
 export function startGame(host) {
 const app = document.getElementById("app"), live = document.getElementById("live");
 const $ = s => app.querySelector(s), rnd = n => Math.floor(Math.random() * n);
-const fresh = () => ({ at: "home", before: "", after: "", miss: 0, cmp: 0, tries: 0, mid: 0, one: 0, early: 0, steps: 0, greedy: false, list: [], solo: false, moves: 0, crash: 0, cross: 0, late: false, heavy: false, lost: 0, trips: 0, burst: 0, wrong: 0, slip: 0, few: 0, slow: 0, fights: 0, short: 0 });
+const fresh = () => ({ at: "home", before: "", after: "", miss: 0, cmp: 0, tries: 0, mid: 0, one: 0, early: 0, steps: 0, greedy: false, list: [], solo: false, moves: 0, crash: 0, cross: 0, late: false, heavy: false, lost: 0, trips: 0, burst: 0, wrong: 0, slip: 0, few: 0, slow: 0, fights: 0, short: 0, trek: 0, scans: 0, jam: 0, mixup: 0, hops: 0, squash: 0, tears: 0, botch: 0, over: 0 });
 let S = fresh(), run = 0; // run: 화면이 바뀌면 늘어나서 늦게 도착한 타이머를 버린다
 const later = (ms, fn) => { const r = run; setTimeout(() => { if (r === run) fn(); }, ms); };
 const jolt = () => { const e = $(".scene"); e.classList.remove("shake"); void e.offsetWidth; e.classList.add("shake"); host.haptic("hard"); };
@@ -27,14 +27,15 @@ const FOLK = [["#ffd23f", 72, 2], ["#6fd3f2", 98, 1], ["#ffb48a", 124, 3], ["#c9
 const svg = (inner, label) => `<svg viewBox="0 0 360 270" role="img" aria-label="${label}">${inner}</svg>`;
 const wide = (y, h, c) => `<rect x="-500" y="${y}" width="1360" height="${h}" fill="${c}"/>`;
 const key = (id, t, sub = "", cls = "") => `<button class="key ${cls}" id="${id}">${t}${sub ? `<small>${sub}</small>` : ""}</button>`;
-const PACKS = [["sort", "chat", "maze", "coin"], ["stack", "boat", "road", "bag"], ["cache", "lb", "bug", "mutex"], ["show", "yawn", "cat", "step"]], PACK = ["1탄 기본기", "2탄 응용", "3탄 실무", "4탄 코딩테스트 단골"];
+const PACKS = [["sort", "chat", "maze", "coin"], ["stack", "boat", "road", "bag"], ["cache", "lb", "bug", "mutex"], ["show", "yawn", "cat", "step"], ["shop", "lib", "bank", "join"], ["hanoi", "ride", "kimjang", "isles"]], PACK = ["1탄 기본기", "2탄 응용", "3탄 실무", "4탄 코딩테스트 단골", "5탄 데이터베이스", "6탄 고수의 길"];
 const dots = n => S.solo ? "" : `<div class="dots" role="img" aria-label="4문제 중 ${n + 1}번째">${S.list.map((_, i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div>`;
 function stage(scene, title, say, keys, cols) {
   app.innerHTML = `<div class="scene">${scene}</div><section class="panel">${dots(S.list.indexOf(S.at))}<h2>${title}</h2>${idea()}<p class="say">${say}</p><div class="aid" role="status" hidden></div><div class="keys" style="--n:${cols}">${keys}</div></section>`;
   aid = null;
 }
-/* 3탄은 개발자가 매일 하는 일이다. 무엇을 흉내 낸 놀이인지 문제 위에 적어 둔다 */
-const IDEA = { cache: ["캐시 체험", "작업대 = 캐시, 창고 = 느린 저장소"], lb: ["로드 밸런서 체험", "계산대 = 서버, 손님 = 접속"], bug: ["디버깅 체험", "맛보기 = 로그 확인, 고장 = 버그"], mutex: ["뮤텍스 체험", "화장실 = 같이 쓰는 데이터, 문 잠금 = 락"] };
+/* 3탄과 5탄은 개발자가 매일 하는 일이다. 무엇을 흉내 낸 놀이인지 문제 위에 적어 둔다 */
+const IDEA = { cache: ["캐시 체험", "작업대 = 캐시, 창고 = 느린 저장소"], lb: ["로드 밸런서 체험", "계산대 = 서버, 손님 = 접속"], bug: ["디버깅 체험", "맛보기 = 로그 확인, 고장 = 버그"], mutex: ["뮤텍스 체험", "화장실 = 같이 쓰는 데이터, 문 잠금 = 락"],
+  shop: ["N+1 체험", "편의점 = 디비, 다녀오기 = 쿼리"], lib: ["인덱스 체험", "책장 = 디비, 색인 카드 = 인덱스"], bank: ["트랜잭션 체험", "빼기와 넣기 = 한 묶음"], join: ["조인 체험", "표 = 테이블, 번호 = 잇는 열쇠"] };
 const idea = () => IDEA[S.at] ? `<p class="idea"><b>${IDEA[S.at][0]}</b>${IDEA[S.at][1]}</p>` : "";
 const say = t => { $(".say").textContent = t; live.textContent = t; };
 /* 힌트. 한 번 틀리면 힌트 버튼이 생기고, 계속 틀리면 저절로 더 자세한 힌트가 열린다. 마지막 힌트는 누를 곳을 짚어 준다.
@@ -547,9 +548,267 @@ function step() {
   $("#j1").onclick = () => jump(1); $("#j2").onclick = () => jump(2); $("#redo").onclick = () => { path = []; draw(); say("처음부터 다시! 한 칸이나 두 칸씩 뛰어요."); }; draw();
 }
 
+/* 그림을 누르게 한다. 키보드로도 누를 수 있다 */
+const press = (q, fn) => { const g = $(q); g.onclick = fn; g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); $(q)?.focus(); } }; };
+/* 목표와 지금 상태를 적는 띠. 가운데가 x */
+const badge = (id, x, y, w) => `<rect x="${x - w / 2}" y="${y}" width="${w}" height="28" rx="14" fill="#1d1638"/><text id="${id}" x="${x}" y="${y + 19.5}" font-size="15" text-anchor="middle" fill="#ffe04a"></text>`;
+const redo = key("redo", "처음부터 다시", "", "w wide low");
+
+/* ───── 5탄 데이터베이스 ───── */
+/* 17. N+1: 부탁을 다 듣고 한 번에 다녀온다. 부탁이 두 개인 친구가 둘 있다 */
+const SNACK = k => k === "ramen" ? ["라면", GOODS[3][3]] : FOOD[k];
+const WANTS = [[["ramen", "“나는 라면!”"], ["milk", "“아, 매우니까 우유도!”"]], [["bean", "“커피 부탁해!”"], ["ice", "“얼음도 있어야 시원하지.”"]], [["choco", "“나는 초코!”"]], [["ramen", "“나도 라면!”"]], [["milk", "“우유 하나만!”"]]];
+const PALS = [["#ffd23f", 60, 2], ["#6fd3f2", 68, 1], ["#ffb48a", 74, 3], ["#c9a6ff", 64, 0], ["#fff3dc", 70, 4]];
+const LIVING = `${wide(-300, 490, "#bfe3c0")}<path d="M-500 104H860" stroke="#a9d4aa" stroke-width="6"/>${wide(186, 400, "#e9b06f")}${wide(186, 7, "#c98a4b")}`;
+function shop() {
+  S.trek = 0; let asked = [0, 0, 0, 0, 0], got = [0, 0, 0, 0, 0], trips = 0, busy = false;
+  stage(svg(`${LIVING}${badge("cnt", 180, 5, 200)}<g id="pals"></g><rect x="82" y="200" width="268" height="60" rx="10" fill="#fff"/><g id="memo"></g><g id="me" class="walk"><g>${person("#ff9cc0", 52, 2)}</g><g id="load"></g></g>`, "거실에 친구 다섯 명이 있고, 아래에 심부름 메모가 있다"), "편의점 심부름", "친구를 누르면 부탁을 들어요. 편의점은 왕복 10분! 딱 1번만 다녀와서 모두 챙겨 주세요.", key("go", "편의점 다녀오기", "메모한 것을 한꺼번에 사 와요", "wide") + redo, 1);
+  const all = WANTS.reduce((n, w) => n + w.length, 0), sum = a => a.reduce((x, y) => x + y, 0), open = i => asked[i] < WANTS[i].length;
+  const draw = () => {
+    $("#cnt").textContent = `다녀온 횟수 ${trips}번 / 목표 1번`;
+    $("#pals").innerHTML = PALS.map((f, i) => { const x = 40 + i * 70, heard = WANTS[i].slice(0, asked[i]), n = heard.length + (heard.length && open(i) ? 1 : 0);
+      return `<g id="f${i}" ${open(i) && !busy ? `class="hit" role="button" tabindex="0"` : ""} aria-label="${i + 1}번째 친구 부탁 듣기"><rect x="${x - 34}" y="38" width="68" height="148" fill="transparent"/><path d="M${x - 24} 40H${x + 24}q9 0 9 9V87q0 9-9 9H${x + 6}L${x} 105L${x - 6} 96H${x - 24}q-9 0-9-9V49q0-9 9-9Z" fill="${open(i) ? "#ffe04a" : "#fff"}"/>${!heard.length ? `<text x="${x}" y="78" font-size="26" text-anchor="middle" fill="#1d1638">?</text>` : heard.map(([k], j) => `<g transform="translate(${x + (j - (n - 1) / 2) * 30} 68) scale(${n > 1 ? .68 : .95})" opacity="${j < got[i] ? .35 : 1}">${SNACK(k)[1]}</g>`).join("") + (open(i) ? `<text x="${x + 15}" y="72" font-size="22" text-anchor="middle" fill="#1d1638">...</text>` : "")}<g transform="translate(${x} 186)">${person(...f, got[i] === WANTS[i].length ? "wow" : "ok")}</g></g>`; }).join("");
+    const list = WANTS.flatMap((w, i) => w.slice(got[i], asked[i]).map(x => x[0]));
+    $("#memo").innerHTML = list.length ? list.map((k, j) => `<g transform="translate(${106 + j * 36} 230) scale(.8)">${SNACK(k)[1]}</g>`).join("") : `<text x="216" y="236" font-size="15" text-anchor="middle" fill="#5c5570">${sum(got) === all ? "모두 전달했어요" : "메모가 비어 있어요"}</text>`;
+    const late = !busy && trips > 0 && sum(got) === all; $("#go").disabled = busy || !list.length; $("#go").hidden = late; $("#redo").classList.toggle("w", !late); $("#redo").disabled = busy || !(sum(asked) || trips);
+    if (!busy) PALS.forEach((_, i) => { if (open(i)) press("#f" + i, () => ask(i)); });
+  };
+  const ask = i => { const [k, words] = WANTS[i][asked[i]++]; host.haptic("tap"); draw(); say(`${words} ${SNACK(k)[0]}, 메모했어요.${open(i) ? " 그런데 할 말이 더 있나 봐요." : ""}`); };
+  $("#go").onclick = () => {
+    const n = sum(asked) - sum(got); trips++; busy = true; host.haptic("tap"); draw(); say(`${n}개를 사러 가는 중... 왕복 10분이에요.`); at("#me", 410, 262);
+    later(1300, () => { $("#load").innerHTML = `<g transform="translate(24 -16)"><path d="M-13-12H13L16 14H-16Z" fill="#fff" stroke="#1d1638" stroke-width="2"/><path d="M-6-12V-18H6V-12" fill="none" stroke="#1d1638" stroke-width="2.5"/></g>`; at("#me", 42, 262); });
+    later(2500, () => {
+      $("#load").innerHTML = ""; got = [...asked]; busy = false; draw(); const left = all - sum(got);
+      if (left) { say(`${n}개를 나눠 줬어요. 아직 못 받은 게 ${left}개 있어요. 또 다녀와야겠네요.`); return; }
+      if (trips === 1) { busy = true; draw(); say("한 번에 전부! 친구들이 박수를 쳐요. 디비에도 이렇게 묶어서 다녀와야 빨라요."); later(2800, () => reveal("shop")); return; }
+      S.trek++; jolt(); say(`다 챙겼지만 ${trips}번, ${trips * 10}분이나 걸렸어요. 1번 만에 되는지 처음부터 다시 해 볼까요?`); miss();
+    });
+  };
+  $("#redo").onclick = () => { asked = [0, 0, 0, 0, 0]; got = [0, 0, 0, 0, 0]; trips = 0; draw(); say("다시 거실이에요. 나가기 전에 누구 부탁부터 들을까요?"); };
+  help(["한 명 부탁만 듣고 나가면 사람 수만큼 다녀와야 해요. 나가기 전에 모두에게 물어보세요.", "말풍선이 노란색이면 할 말이 남은 거예요. 한 번 더 눌러 보세요.", "노란 표시를 따라 눌러 보세요."], () => { const more = PALS.flatMap((_, i) => open(i) ? ["#f" + i] : []); return busy || trips === 1 && sum(got) === all ? [] : trips ? ["#redo"] : more.length ? more : ["#go"]; });
+  at("#me", 42, 262); draw();
+}
+
+/* 18. 인덱스: 찾기는 빨라지고 새 책 꽂기는 느려진다. 제목 카드만 만들 때가 29분으로 가장 빠르다 */
+const CARDS = ["제목", "지은이", "색깔"], FINDS = [6, 1, 0], NEWBOOKS = 4, CLOSE = 30;
+const libTime = on => [on.size * 6, ...FINDS.map((n, i) => n * (on.has(i) ? 1 : 5)), NEWBOOKS * (1 + 2 * on.size)];
+const spine = (n, x, y) => { const c = ["#e0452b", "#2747f0", "#ffd23f", "#8ccf6a", "#ff9cc0", "#6fd3f2", "#c9a6ff"][n * 5 % 7], h = 30 + n * 7 % 9; return `<rect x="${x}" y="${y - h}" width="15" height="${h}" rx="2" fill="${c}"/><path d="M${x + 4} ${y - h + 7}H${x + 11}" stroke="#fff" stroke-width="2.5"/>`; };
+const SHELF = `${wide(-300, 900, "#f3dcb8")}<rect x="10" y="8" width="180" height="138" rx="6" fill="#a8683a"/>${[0, 1, 2].map(r => `<rect x="17" y="${14 + r * 44}" width="166" height="40" fill="#7a4a2a"/>${Array.from({ length: 9 }, (_, k) => spine(r * 9 + k, 21 + k * 18, 54 + r * 44)).join("")}`).join("")}`;
+const drawer = (n, on, hot) => `<g transform="translate(206 ${8 + n * 47})"><rect width="144" height="43" rx="7" fill="${on ? hot ? "#ffe04a" : "#fff" : "#dcc198"}" ${on ? 'stroke="#1d1638" stroke-width="2.5"' : ""}/><rect x="52" y="31" width="40" height="6" rx="3" fill="#a8683a"/><text x="72" y="23" font-size="15" text-anchor="middle" fill="${on ? "#1d1638" : "#8a6a44"}">${CARDS[n]} 카드${on ? "" : " 없음"}</text></g>`;
+function lib() {
+  S.scans = 0; const on = new Set(); let step = -1, over = false, busy = false;
+  const JOBS = ["카드 만들기", ...["제목으로", "지은이로", "색깔로"].map((c, i) => `${c} 찾기 ${FINDS[i]}번`), `새 책 꽂기 ${NEWBOOKS}번`];
+  stage(svg(`${SHELF}<g id="cards"></g><circle id="eye" class="walk" r="19" fill="none" stroke="#ffe04a" stroke-width="6" opacity="0"/><rect x="10" y="152" width="340" height="114" rx="12" fill="#fff"/><g id="plan"></g>`, "책장과 색인 카드 서랍, 오늘 할 일 표"), "도서관 책 찾기", `색인 카드가 있으면 책을 1분에 찾고, 없으면 책장을 뒤지느라 5분 걸려요. 카드를 골라 ${CLOSE}분 안에 끝내 보세요.`, "", 3);
+  const list = () => libTime(on).map((t, i) => [i, t]).filter(x => x[1]);
+  const spent = () => step < 0 ? 0 : list().slice(0, step).reduce((n, x) => n + x[1], 0);
+  const draw = (hot = -1) => {
+    $("#cards").innerHTML = CARDS.map((_, n) => drawer(n, on.has(n), n === hot)).join(""); const jobs = list(), ran = jobs.slice(0, Math.max(step, 0)).map(j => j[0]);
+    $("#plan").innerHTML = `<text x="24" y="171" font-size="14.5" fill="#1d1638">오늘 할 일</text><text x="336" y="171" font-size="14.5" text-anchor="end" fill="${spent() > CLOSE ? "#e0452b" : "#2747f0"}">${spent()}분 / 목표 ${CLOSE}분</text>` + JOBS.map((t, i) => `<g opacity="${jobs.some(j => j[0] === i) || i === 0 ? 1 : .45}"><text x="24" y="${190 + i * 17.5}" font-size="13.5" fill="#5c5570">${i ? t : `카드 만들기 ${on.size}개`}</text><text x="336" y="${190 + i * 17.5}" font-size="13.5" text-anchor="end" fill="#1d1638">${ran.includes(i) ? libTime(on)[i] + "분" : i === 0 ? "하나에 6분" : i === 4 ? "카드마다 2분씩 더" : ""}</text></g>`).join("");
+  };
+  const choose = () => {
+    step = -1; over = false; draw();
+    $(".keys").innerHTML = CARDS.map((c, n) => key("d" + n, c + " 카드", "", "w low")).join("") + key("go", "도서관 열기", "", "wide");
+    CARDS.forEach((_, n) => { const b = $("#d" + n); b.setAttribute("aria-pressed", on.has(n)); b.onclick = () => { on.has(n) ? on.delete(n) : on.add(n); b.setAttribute("aria-pressed", on.has(n)); host.haptic("tap"); draw(); say(on.has(n) ? `${CARDS[n]} 카드를 만들기로 했어요. ${n < 2 ? `오늘 ${CARDS[n]}${n ? "로" : "으로"} 찾는 손님은 ${FINDS[n]}명이에요.` : "그런데 오늘 색깔로 찾는 손님이 있나요?"}` : `${CARDS[n]} 카드는 안 만들게요.`); }; });
+    $("#go").onclick = () => { step = 0; draw(); say(on.size ? "문을 열었어요. 카드부터 만들게요." : "카드 없이 문을 열었어요. 첫 손님이 와요."); ready(); };
+  };
+  const ready = () => { const [i] = list()[step]; $(".keys").innerHTML = key("job", JOBS[i], "눌러서 하기", "wide"); $("#job").onclick = work; };
+  const work = () => {
+    const [i, t] = list()[step], byCard = i > 0 && i < 4 && on.has(i - 1), eye = $("#eye"); busy = true; lock(true); host.haptic("tap");
+    if (i > 0 && i < 4) { eye.setAttribute("opacity", 1); if (byCard) { draw(i - 1); at("#eye", 132, 78); } else [0, 1, 2].forEach(r => { later(r * 520, () => at("#eye", r % 2 ? 30 : 170, 34 + r * 44)); }); }
+    say(i === 0 ? "카드에 책 위치를 하나하나 적는 중..." : i === 4 ? on.size ? "새 책을 꽂고, 카드에도 적는 중..." : "새 책을 꽂는 중..." : byCard ? "카드를 보고 바로 책장으로!" : "처음부터 끝까지 책장을 뒤지는 중...");
+    later(1700, () => {
+      eye.setAttribute("opacity", 0); at("#eye", 30, 34); step++; busy = false; draw(); const done = step >= list().length;
+      if (!done) { say(`${JOBS[i]}에 ${t}분 걸렸어요. 지금까지 ${spent()}분.`); ready(); return; }
+      if (spent() <= CLOSE) { $(".keys").innerHTML = ""; over = true; say(`${spent()}분, 칼퇴근! 자주 찾는 것에만 카드를 만드는 게 비결이에요.`); later(2800, () => reveal("lib")); return; }
+      S.scans++; over = true; jolt(); say(`${spent()}분이나 걸렸어요. ${on.has(0) ? "안 쓰는 카드를 만들고 고쳐 적느라 늦었네요." : `제목으로 ${FINDS[0]}번 찾을 때마다 책장을 다 뒤졌거든요.`}`);
+      $(".keys").innerHTML = key("again", "카드 다시 고르기", "", "wide"); $("#again").onclick = () => { choose(); say("오늘 할 일을 보고, 카드를 다시 골라 보세요."); }; miss();
+    });
+  };
+  help(["오늘 제일 많이 하는 일이 뭔지 보세요.", "한 번만 찾는 것은 카드 만드는 시간이 더 아까워요.", "노란 버튼을 따라 눌러 보세요. 이미 고른 카드에 불이 들어오면 빼면 돼요."], () => { if (busy) return []; if (step >= 0) return [over ? "#again" : "#job"]; const fix = CARDS.flatMap((_, n) => on.has(n) !== (n === 0) ? ["#d" + n] : []); return fix.length ? fix : ["#go"]; });
+  at("#eye", 30, 34); choose();
+}
+
+/* 19. 트랜잭션: 송금하다 정전. 완료 도장이 없으면 통째로 되돌린다. [누가, 누구에게, 얼마, 빼기, 넣기, 도장] */
+const LEDGER = [["나", "친구", "5만", 1, 0, 0], ["지수", "엄마", "3만", 1, 1, 1], ["민호", "집주인", "40만", 1, 1, 0]];
+const account = (x, name, won, who, id) => `<g transform="translate(${x} 214)">${person(...who)}</g><rect x="${x - 58}" y="36" width="116" height="62" rx="12" fill="#fff"/><text x="${x}" y="58" font-size="14" text-anchor="middle" fill="#5c5570">${name} 통장</text><text id="${id}" x="${x}" y="84" font-size="21" text-anchor="middle" fill="#1d1638">${won}만 원</text>`;
+const BANK = `${wide(-300, 900, "#cfe3ff")}${wide(214, 400, "#8fb4ea")}`, BILL = `<rect x="-24" y="-14" width="48" height="28" rx="5" fill="#5fb87a"/><circle r="8" fill="#d8f3df"/><path d="M12-14H19q5 0 5 5V9q0 5-5 5H12Z" fill="#1d1638" opacity=".14"/>`;
+const DARK = `<rect x="-500" y="-300" width="1360" height="1000" fill="#0e0b2c" opacity=".8"/><path d="M190 74L154 142H180L166 196L212 122H184Z" fill="#ffe04a"/>`;
+function bank() {
+  S.jam = 0; let row = -1;
+  stage(svg(`${BANK}${account(84, "내", 10, ["#ffd23f", 92, 2], "a1")}${account(276, "친구", 3, ["#c9a6ff", 104, 0], "a2")}<g id="bill" class="walk"></g><g id="dark"></g><g id="book"></g>`, "나와 친구의 통장"), "송금하다 정전", "친구에게 5만 원을 보내요. 송금은 두 단계예요. 내 통장에서 빼고, 친구 통장에 넣기!", key("one", "1단계: 내 통장에서 빼기", "", "wide"), 1);
+  $("#bill").style.transform = "translate(84px,120px)";
+  const only = (id, t, fn) => { $(".keys").innerHTML = key(id, t, "", "wide"); $("#" + id).onclick = fn; };
+  const book = () => {
+    $("#book").innerHTML = `${wide(-300, 900, "#cfe3ff")}<rect x="10" y="8" width="340" height="254" rx="14" fill="#fff"/><text x="24" y="34" font-size="16" fill="#1d1638">은행 장부</text><text x="336" y="34" font-size="15" text-anchor="end" fill="#2747f0">정리한 송금 ${Math.max(row, 0)} / 목표 3</text>${LEDGER.map(([a, b, won, out, into, seal], n) => { const y = 46 + n * 71; return `<rect x="18" y="${y}" width="324" height="65" rx="10" fill="${n === row ? "#ffe04a" : "#ececf3"}"/><text x="30" y="${y + 24}" font-size="15.5" fill="#1d1638">${a}, ${b}에게 ${won} 원</text>${[["빼기", out], ["넣기", into]].map(([t, ok], k) => `<g transform="translate(${42 + k * 84} ${y + 45})"><circle r="9" fill="${ok ? "#2f8f4e" : "#e0452b"}"/><path d="${ok ? "M-4 0l3 4 6-7" : "M-4-4l8 8m0-8l-8 8"}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text x="15" y="5" font-size="14" fill="#1d1638">${t}</text></g>`).join("")}${n < row ? `<text x="288" y="${y + 40}" font-size="16" text-anchor="middle" fill="#2747f0">${seal ? "그대로 둠" : "되돌림"}</text>` : seal ? `<g transform="translate(290 ${y + 33}) rotate(-10)"><circle r="25" fill="none" stroke="#e0452b" stroke-width="4"/><text y="6" font-size="17" text-anchor="middle" fill="#e0452b">완료</text></g>` : `<circle cx="290" cy="${y + 33}" r="25" fill="none" stroke="#a9a5ba" stroke-width="2.5" stroke-dasharray="5 5"/><text font-size="13" text-anchor="middle" fill="#7d74a8"><tspan x="290" y="${y + 30}">도장</tspan><tspan x="290" y="${y + 46}">없음</tspan></text>`}`; }).join("")}`;
+  };
+  const OOPS2 = ["그대로 두면 내 5만 원만 사라져요! 친구는 한 푼도 못 받았는데요.", "벌써 다 끝난 송금이에요. 되돌리면 엄마가 받은 돈이 갑자기 사라져요!", "완료 문자를 못 받은 민호가 한 번 더 보냈어요. 월세를 두 번 냈네요!"];
+  const NICE = ["없던 일로! 내 통장이 다시 10만 원이 됐어요. 이제 처음부터 다시 보내면 돼요.", "끝까지 마친 송금이니 그대로 두면 돼요.", "도장이 없으면 통째로 되돌리기! 이렇게 전부 하거나 전부 안 하는 묶음이 트랜잭션이에요."];
+  const judge = back => {
+    if (back === !!LEDGER[row][5]) { S.jam++; jolt(); say(OOPS2[row]); miss(); return; }
+    host.haptic("tap"); const n = row++; book(); say(NICE[n]);
+    if (row === 3) { $(".keys").innerHTML = ""; later(3600, () => reveal("bank")); return; }
+    only("next", "다음 송금 보기", turn);
+  };
+  const turn = () => { const [a, b, won, , into, seal] = LEDGER[row]; say(`${a}, ${b}에게 ${won} 원. ${into ? seal ? "빼고 넣고 완료 도장까지 찍혔어요." : "빼고 넣었는데 도장을 찍기 전에 정전됐어요." : "빼기만 하고 정전됐어요."} 어떻게 할까요?`); $(".keys").style.setProperty("--n", 2); $(".keys").innerHTML = key("keep", "그대로 두기", "", "w") + key("roll", "통째로 되돌리기"); $("#keep").onclick = () => judge(false); $("#roll").onclick = () => judge(true); };
+  $("#one").onclick = () => { lock(true); host.haptic("tap"); $("#a1").textContent = "5만 원"; $("#bill").innerHTML = BILL; say("5만 원을 뺐어요."); later(300, () => at("#bill", 180, 150)); later(1300, () => { say("돈이 가는 중이에요. 이제 친구 통장에 넣으면 끝!"); only("two", "2단계: 친구 통장에 넣기", dark); }); };
+  const dark = () => { $("#dark").innerHTML = DARK; jolt(); say("앗, 정전! 내 돈은 빠졌는데 친구는 못 받았어요. 5만 원은 어디로 갔을까요?"); only("light", "불 켜고 은행 장부 보기", () => { row = 0; book(); turn(); }); };
+  help(["완료 도장을 보세요. 빼기와 넣기가 모두 끝나야 도장이 찍혀요.", "도장이 있으면 그대로 두고, 없으면 어디까지 했든 처음으로 되돌려요.", "노란 버튼을 따라 눌러 보세요."], () => row < 0 || row > 2 ? [] : $("#next") ? ["#next"] : [LEDGER[row][5] ? "#keep" : "#roll"]);
+}
+
+/* 20. 조인: 이름표와 취미표를 번호로 잇는다. 지우가 두 명이고, 2번은 이름표에 없다 */
+const NAMES = [[3, "지우"], [7, "하준"], [5, "서연"], [8, "지우"]], HOBBY = [[5, "등산"], [8, "보드게임"], [3, "등산"], [2, "낚시"], [7, "보드게임"]];
+const NY = n => 62 + n * 52, HY = n => 54 + n * 45, JOINBG = wide(-300, 900, "#ffd9e6");
+const nameCard = (n, on, mood = "ok") => `<rect x="10" y="${NY(n) - 22}" width="140" height="44" rx="11" fill="${on ? "#ffe04a" : "#fff"}"/><g transform="translate(34 ${NY(n) + 18}) scale(.5)">${person(...[["#ffd23f", 66, 2], ["#6fd3f2", 66, 1], ["#ffb48a", 66, 3], ["#c9a6ff", 66, 0]][n], mood)}</g><circle cx="70" cy="${NY(n)}" r="13" fill="#1d1638"/><text x="70" y="${NY(n) + 5}" font-size="15" text-anchor="middle" fill="#fff">${NAMES[n][0]}</text><text x="92" y="${NY(n) + 6}" font-size="17" fill="#1d1638">${NAMES[n][1]}</text>`;
+const hobbyCard = (n, on) => `<rect x="222" y="${HY(n) - 19}" width="128" height="38" rx="11" fill="${on ? "#ffe04a" : "#fff"}"/><circle cx="243" cy="${HY(n)}" r="13" fill="#1d1638"/><text x="243" y="${HY(n) + 5}" font-size="15" text-anchor="middle" fill="#fff">${HOBBY[n][0]}</text><text x="264" y="${HY(n) + 6}" font-size="16" fill="#1d1638">${HOBBY[n][1]}</text>`;
+const tie = (a, b, c = "#e0452b") => `<path d="M150 ${NY(a)}C186 ${NY(a)} 186 ${HY(b)} 222 ${HY(b)}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`;
+const mate = n => HOBBY.findIndex(h => h[0] === NAMES[n][0]);
+function join() {
+  S.mixup = 0; let link = {}, sel = -1, pair = [];
+  stage(svg(`${JOINBG}<text x="80" y="24" font-size="15" text-anchor="middle" fill="#1d1638">이름표</text><text x="286" y="24" font-size="15" text-anchor="middle" fill="#1d1638">취미표</text><text id="cnt" x="183" y="24" font-size="14" text-anchor="middle" fill="#2747f0"></text><g id="tab"></g>`, "번호와 이름이 적힌 표, 번호와 취미가 적힌 표"), "소개팅 짝 맞추기", "이름과 취미가 다른 표에 있어요. 이름표를 누르고, 그 사람의 취미를 눌러 이어 주세요.", redo, 1);
+  const all = () => Object.keys(link).length === 4;
+  const draw = () => {
+    $("#cnt").textContent = all() ? `짝 ${pair.length} / 2` : `이음 ${Object.keys(link).length} / 4`; $("#redo").disabled = !Object.keys(link).length && sel < 0;
+    $("#tab").innerHTML = Object.entries(link).map(([a, b]) => tie(a, b)).join("") + NAMES.map((_, n) => `<g id="n${n}" class="hit" role="button" tabindex="0" aria-label="${NAMES[n][0]}번 ${NAMES[n][1]}">${nameCard(n, n === sel || pair.includes(n), pair.length === 2 && pair.includes(n) ? "wow" : "ok")}</g>`).join("") + HOBBY.map((_, n) => `<g id="h${n}" class="hit" role="button" tabindex="0" aria-label="${HOBBY[n][0]}번 ${HOBBY[n][1]}">${hobbyCard(n)}</g>`).join("");
+    if (pair.length === 2) return; NAMES.forEach((_, n) => press("#n" + n, () => name(n))); HOBBY.forEach((_, n) => press("#h" + n, () => hobby(n)));
+  };
+  const name = n => {
+    if (all()) {
+      if (pair.includes(n)) return; const like = HOBBY[link[n]][1];
+      if (like !== "등산") { S.mixup++; jolt(); say(`${NAMES[n][0]}번 ${NAMES[n][1]} 님은 ${like}을 좋아해요. 선을 따라가 보세요.`); miss(); return; }
+      pair.push(n); host.haptic("tap"); draw(); if (pair.length < 2) { say(`${NAMES[n][1]} 님, 등산 좋아요! 한 명 더 골라 주세요.`); return; }
+      lock(true); say("3번 지우 님과 5번 서연 님, 산에서 만나요! 이렇게 표를 번호로 잇는 게 조인이에요."); later(3000, () => reveal("join")); return;
+    }
+    if (n in link) { say(`${NAMES[n][1]} 님은 벌써 이었어요. 다른 이름표를 눌러 주세요.`); return; } sel = n; host.haptic("tap"); draw(); say(`${NAMES[n][0]}번 ${NAMES[n][1]} 님의 취미는 어느 걸까요?`);
+  };
+  const hobby = n => {
+    if (all()) { say("이제 이름표에서 등산을 좋아하는 두 사람을 눌러 주세요."); return; } if (sel < 0) { say("이름표부터 눌러 주세요."); return; }
+    if (HOBBY[n][0] !== NAMES[sel][0]) { S.mixup++; jolt(); say(HOBBY[n][0] === 2 ? "2번은 이름표에 없어요. 벌써 탈퇴한 사람이래요!" : `${NAMES[sel][0]}번 ${NAMES[sel][1]} 님인데 ${HOBBY[n][0]}번 취미를 붙였어요. 다른 사람 거예요!`); miss(); return; }
+    link[sel] = n; const who = NAMES[sel]; sel = -1; host.haptic("tap"); draw(); say(all() ? "다 이었어요! 이제 등산을 좋아하는 두 사람을 이름표에서 골라 소개해 주세요." : `${who[0]}번 ${who[1]} 님은 ${HOBBY[n][1]}! 다음 이름표를 눌러 주세요.`);
+  };
+  $("#redo").onclick = () => { link = {}; sel = -1; pair = []; draw(); say("다시 이어 볼까요? 이름표부터 눌러 주세요."); };
+  help(["지우가 두 명이에요! 이름 말고 번호를 보세요.", "이름표의 번호와 똑같은 번호를 취미표에서 찾아 이으면 돼요.", "노란 테두리를 따라 눌러 보세요."], () => all() ? pair.length === 2 ? [] : NAMES.flatMap((_, n) => HOBBY[link[n]][1] === "등산" && !pair.includes(n) ? ["#n" + n] : []) : sel >= 0 ? ["#h" + mate(sel)] : NAMES.flatMap((_, n) => n in link ? [] : ["#n" + n]).slice(0, 1));
+  draw();
+}
+
+/* ───── 6탄 고수의 길 ───── */
+/* 21. 재귀: 팬케이크 세 장을 오른쪽 접시로. 최소 7번 */
+const HX = i => 64 + i * 116;
+const KITCHEN = `${wide(-300, 520, "#ffe7a8")}<path d="M-500 60H860M-500 110H860M-500 160H860" stroke="#f7d880" stroke-width="4"/>${wide(214, 400, "#e07a5f")}${wide(214, 8, "#b9543c")}`;
+const plate = (i, on, goal) => `<rect x="${HX(i) - 55}" y="40" width="110" height="204" rx="16" fill="${on ? "#ffe04a" : "#fff"}" opacity="${on ? .55 : .3}"/><ellipse cx="${HX(i)}" cy="226" rx="52" ry="11" fill="${goal ? "#2747f0" : "#a9b4cf"}"/><ellipse cx="${HX(i)}" cy="222" rx="52" ry="11" fill="#fff"/>`;
+const pancake = (s, x, y) => { const w = 25 + s * 10; return `<g transform="translate(${x} ${y})"><rect x="${-w}" y="-12" width="${w * 2}" height="25" rx="12" fill="#c9742f"/><rect x="${-w}" y="-13" width="${w * 2}" height="18" rx="9" fill="#f2b45a"/>${s ? "" : `<rect x="-9" y="-20" width="18" height="10" rx="2" fill="#ffe98a"/>`}<circle cx="-6" cy="-3" r="2" fill="#1d1638"/><circle cx="6" cy="-3" r="2" fill="#1d1638"/></g>`; };
+const tower = p => p.map((a, i) => a.map((s, k) => pancake(s, HX(i), 208 - k * 27)).join("")).join("");
+function hanoi() {
+  S.hops = S.squash = 0; let on = [[2, 1, 0], [], []], from = -1;
+  stage(svg(`${KITCHEN}${badge("cnt", 180, 6, 176)}<g id="cakes"></g>`, "접시 세 개, 왼쪽 접시에 팬케이크 세 장"), "하노이 팬케이크", "세 장을 모두 오른쪽 파란 접시로 옮겨 주세요. 한 번에 한 장씩! 큰 팬케이크를 작은 것 위에 놓으면 찌부러져요.", redo, 1);
+  const done = p => p[2].length === 3, moves = p => p.flatMap((a, i) => a.length ? p.flatMap((b, j) => i !== j && (!b.length || b.at(-1) > a.at(-1)) ? [[[i, j], p.map((q, k) => k === i ? q.slice(0, -1) : k === j ? [...q, a.at(-1)] : q)]] : []) : []);
+  const draw = () => {
+    $("#cnt").textContent = `${S.hops}번 옮김 / 최소 7번`; $("#redo").disabled = !S.hops && from < 0;
+    $("#cakes").innerHTML = on.map((a, i) => `<g id="p${i}" class="hit" role="button" tabindex="0" aria-label="${["왼쪽", "가운데", "오른쪽"][i]} 접시, 팬케이크 ${a.length}장">${plate(i, i === from, i === 2)}${a.map((s, k) => pancake(s, HX(i), i === from && k === a.length - 1 ? 62 : 208 - k * 27)).join("")}</g>`).join("");
+    if (!done(on)) on.forEach((_, i) => press("#p" + i, () => tap(i)));
+  };
+  const tap = i => {
+    if (from < 0) { if (!on[i].length) { say("빈 접시예요. 팬케이크가 있는 접시부터 누르세요."); return; } from = i; host.haptic("tap"); draw(); say("어느 접시에 놓을까요?"); return; }
+    if (from === i) { from = -1; draw(); say("다시 내려놨어요."); return; }
+    if (on[i].length && on[i].at(-1) < on[from].at(-1)) { S.squash++; jolt(); say("찌부! 큰 팬케이크는 작은 것 위에 못 올라가요. 다른 접시로요."); miss(); return; }
+    on[i].push(on[from].pop()); from = -1; S.hops++; host.haptic("tap"); draw();
+    if (done(on)) { lock(true); say(`${S.hops}번 만에 성공! ${S.hops === 7 ? "더 적게는 못 해요." : "제일 적으면 7번이에요."} 시럽 뿌릴 시간이에요.`); later(2800, () => reveal("hanoi")); return; }
+    say(`${S.hops}번 옮겼어요.`); if (S.hops > 9 && S.hops % 4 === 2) miss();
+  };
+  $("#redo").onclick = () => { on = [[2, 1, 0], [], []]; from = -1; S.hops = 0; draw(); say("다시 왼쪽에 세 장! 어디부터 옮길까요?"); };
+  help(["맨 아래 큰 것을 오른쪽으로 보내려면, 위의 두 장이 가운데 접시에 비켜 있어야 해요.", "작은 두 장을 가운데로 옮기는 것도 똑같은 문제예요. 제일 작은 것부터 오른쪽으로 보내 보세요.", "노란 테두리를 따라 눌러 보세요."], () => { const go = firstStep(on, moves, done); return go ? ["#p" + (from < 0 ? go[0] : from === go[0] ? go[1] : from)] : []; }, 2);
+  draw();
+}
+
+/* 22. 우선순위 큐: 한 번 태울 때마다 모두 10분씩 줄어든다. 숫자는 10분 단위. 급한 손님부터 태우면 여덟 명 모두 탄다 */
+const FIRST = [3, 1, 5], LATER = [1, 4, 2, 3, 4], WHO = [["#ffd23f", 72, 2], ["#6fd3f2", 84, 1], ["#ffb48a", 96, 3], ["#c9a6ff", 90, 0], ["#fff3dc", 100, 4]];
+const PARK = `${wide(-300, 520, "#a8dcff")}<path d="M-60 90Q30-40 110 60T270 40T460 90" fill="none" stroke="#fff" stroke-width="13"/><path d="M-60 90Q30-40 110 60T270 40T460 90" fill="none" stroke="#e0452b" stroke-width="5"/><path d="M20 60V214M110 62V214M200 62V214M290 40V214" stroke="#fff" stroke-width="6"/>${wide(214, 400, "#8ccf6a")}`;
+const COACH = `<path d="M-34-22H26q10 0 10 11V0q0 6-6 6H-30q-6 0-6-6Z" fill="#2747f0"/><circle cx="-20" cy="8" r="7" fill="#1d1638"/><circle cx="20" cy="8" r="7" fill="#1d1638"/>`;
+const guestAt = (g, x, mood) => `<g transform="translate(${x} 226)">${person(...WHO[g.who % 5], mood || (g.t < 2 ? "no" : "ok"))}</g><rect x="${x - 38}" y="90" width="76" height="30" rx="10" fill="${g.t < 2 ? "#e0452b" : g.t < 3 ? "#ffb02e" : "#fff"}"/><text x="${x}" y="111" font-size="16" text-anchor="middle" fill="${g.t < 2 ? "#fff" : "#1d1638"}">${g.t * 10}분</text>`;
+function ride() {
+  S.tears = 0; let line, come, rode, busy, dead;
+  const reset = () => { line = FIRST.map((t, who) => ({ t, who })); come = [...LATER]; rode = 0; busy = dead = false; };
+  stage(svg(`${PARK}${badge("cnt", 180, 5, 178)}<g id="line"></g><g id="cart" class="walk"></g>`, "롤러코스터 앞에 손님들이 서 있다"), "놀이공원 우선 탑승", "머리 위 숫자는 집에 가기까지 남은 시간이에요. 한 명 태우는 데 10분! 8명 모두 태워 주세요.", redo, 1);
+  const X = i => 72 + i * 108;
+  const draw = () => { $("#cnt").textContent = `태운 손님 ${rode}명 / 목표 8명`; $("#redo").disabled = busy || !rode && !dead; $("#redo").classList.toggle("w", !dead); $("#line").innerHTML = line.map((g, i) => `<g id="g${i}" ${busy || dead ? "" : `class="hit" role="button" tabindex="0"`} aria-label="${g.t * 10}분 남은 손님 태우기"><rect x="${X(i) - 50}" y="86" width="100" height="146" fill="transparent"/>${guestAt(g, X(i), g.t < 1 ? "wow" : "")}</g>`).join(""); if (!busy && !dead) line.forEach((_, i) => press("#g" + i, () => board(i))); };
+  const board = i => {
+    const g = line[i]; busy = true; host.haptic("tap"); line.splice(i, 1); draw(); $("#cart").innerHTML = `<g transform="translate(-4 -14) scale(.62)">${person(...WHO[g.who % 5], "wow")}</g>${COACH}`; at("#cart", 430, 60); say("출발! 꺄아아악! 10분이 지나요.");
+    later(1500, () => {
+      $("#cart").innerHTML = ""; at("#cart", -70, 60); rode++; line.forEach(x => x.t--); busy = false; const gone = line.find(x => x.t < 1);
+      if (gone) { dead = true; S.tears++; draw(); jolt(); say("한 손님이 기다리다 문 닫을 시간이 돼서 집에 갔어요. 누가 제일 급했을까요? 처음부터 다시 해 봐요."); miss(); return; }
+      if (come.length) line.push({ t: come.shift(), who: 8 - come.length - 1 });
+      if (!line.length) { draw(); lock(true); say("8명 모두 탑승! 새 손님이 와도 늘 제일 급한 사람부터, 이게 우선순위 큐예요."); later(3000, () => reveal("ride")); return; }
+      draw(); say(rode <= LATER.length ? "남은 시간이 모두 10분씩 줄고, 새 손님이 왔어요. 다음은 누구를 태울까요?" : "남은 시간이 10분씩 줄었어요. 다음은 누구를 태울까요?");
+    });
+  };
+  $("#redo").onclick = () => { reset(); draw(); say("다시 문을 열었어요. 숫자를 보고 태워 주세요."); };
+  help(["먼저 온 순서가 아니라, 머리 위 숫자를 보세요. 빨간 숫자는 이번에 못 타면 집에 가요.", "새 손님이 올 때마다 숫자를 다시 비교해서 제일 작은 손님을 태우세요.", "노란 표시를 따라 눌러 보세요."], () => dead ? ["#redo"] : busy || !line.length ? [] : ["#g" + line.reduce((m, g, i) => g.t < line[m].t ? i : m, 0)]);
+  at("#cart", -70, 60); reset(); draw();
+}
+
+/* 23. 위상 정렬: 먼저 끝나야 하는 일이 있다. [이름, 먼저 할 일들, 그림, 지도에서 자리] */
+const LEAF = `<path d="M-17 15Q-25-10 0-21Q25-10 17 15Q0 23-17 15Z" fill="#8ccf6a"/><path d="M-9 17Q-13-4 0-15Q13-4 9 17Q0 20-9 17Z" fill="#f4f8d8"/>`;
+const CHORES = [["배추 절이기", [], LEAF + `<g fill="#fff" stroke="#7d86a3" stroke-width="1"><circle cx="-16" cy="-15" r="3.5"/><circle cx="-5" cy="-22" r="3.5"/><circle cx="8" cy="-21" r="3.5"/><circle cx="17" cy="-13" r="3.5"/></g>`, [47, 66]], ["배추 헹구기", [0], LEAF + `<path d="M-20-20q7 9 0 11q-7-2 0-11ZM20-20q7 9 0 11q-7-2 0-11ZM0-10q9 12 0 15q-9-3 0-15Z" fill="#3f8cff"/>`, [136, 66]],
+  ["풀 쑤기", [], `<path d="M-19-6H19V10q0 9-9 9H-10q-9 0-9-9Z" fill="#7d86a3"/><ellipse cy="-6" rx="19" ry="6" fill="#fff3dc"/><path d="M-26-2h7M19-2h7" stroke="#46435a" stroke-width="5" stroke-linecap="round"/>`, [47, 142]], ["무 썰기", [], `<path d="M-14-6Q-16 14 0 21Q16 14 14-6Q0-14-14-6Z" fill="#fff" stroke="#c5d6e0" stroke-width="2"/><path d="M0-9Q-14-14-12-24Q-3-20 0-9Q3-22 13-23Q13-13 0-9Z" fill="#5aa03c"/>`, [47, 218]],
+  ["양념 버무리기", [2, 3], `<ellipse cy="-4" rx="23" ry="8" fill="#e0452b"/><path d="M-24-4H24Q20 19 0 19T-24-4Z" fill="#3f8cff"/><path d="M-12-6h8M2-3h9M-3-8h7" stroke="#ffb48a" stroke-width="3" stroke-linecap="round"/>`, [136, 180]], ["속 넣기", [1, 4], LEAF + `<path d="M-9 10Q0 4 9 10M-9 2Q0-4 9 2M-6-6Q0-10 6-6" fill="none" stroke="#e0452b" stroke-width="4.5" stroke-linecap="round"/>`, [225, 123]], ["통에 담기", [5], `<rect x="-20" y="-10" width="40" height="29" rx="5" fill="#ff7a4a"/><rect x="-23" y="-18" width="46" height="10" rx="4" fill="#2747f0"/><path d="M-12 2H12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`, [314, 123]]];
+const GRIDXY = n => n < 4 ? [47 + n * 89, 88] : [91 + (n - 4) * 89, 186];
+const chore = (n, no, bad) => `<rect x="-50" y="-43" width="100" height="88" fill="transparent"/><rect x="-41" y="-34" width="82" height="70" rx="12" fill="${bad ? "#ffb0a4" : no ? "#ffe04a" : "#fff"}"/><g transform="translate(0 -7)">${CHORES[n][2]}</g><text y="30" font-size="12.5" text-anchor="middle" fill="#1d1638">${CHORES[n][0]}</text>${no ? `<circle cx="34" cy="-28" r="12" fill="#2747f0"/><text x="34" y="-23" font-size="14.5" text-anchor="middle" fill="#fff">${no}</text>` : ""}`;
+/* 지도에서는 카드를 줄이고 먼저 할 일에서 다음 일로 화살표를 긋는다 */
+const arrows = CHORES.map(([, before, , [x, y]]) => before.map(k => { const [a, b] = CHORES[k][3], x1 = a + 35, x2 = x - 36, turn = Math.atan2(y - b, x2 - x1) * 180 / Math.PI; return `<path d="M${x1} ${b}L${x2 - 5} ${y - (y - b) * 5 / (x2 - x1)}" stroke="#1d1638" stroke-width="3.5"/><path d="M0 0L-11-6V6Z" transform="translate(${x2} ${y}) rotate(${turn})" fill="#1d1638"/>`; }).join("")).join("");
+const YARD = `${wide(-300, 900, "#ffd0b8")}<path d="M-500 40H860M-500 246H860" stroke="#ffbd9e" stroke-width="6"/>`;
+function kimjang() {
+  S.botch = 0; let done = [], map = false; const mix = CHORES.map((_, n) => n).sort(() => Math.random() - .5);
+  stage(svg(`${YARD}${badge("cnt", 180, 4, 176)}<g id="arrow"></g>${CHORES.map((_, n) => `<g id="k${n}" class="hit mv" role="button" tabindex="0" aria-label="${CHORES[n][0]}"></g>`).join("")}`, "김장할 때 할 일 일곱 가지 카드"), "김장 순서 정하기", "먼저 끝나야 하는 일이 있어요. 할 수 있는 일부터 차례로 눌러 김치를 완성해 주세요.", redo, 1);
+  const ready = n => !done.includes(n) && CHORES[n][1].every(k => done.includes(k));
+  const draw = () => { $("#cnt").textContent = `끝낸 일 ${done.length} / 목표 7`; $("#redo").disabled = !done.length; $("#arrow").innerHTML = map ? arrows : ""; CHORES.forEach((c, n) => { const [x, y] = map ? c[3] : GRIDXY(mix.indexOf(n)); $("#k" + n).innerHTML = chore(n, done.indexOf(n) + 1); at("#k" + n, x, y); if (map) $("#k" + n).style.transform += " scale(.84)"; }); };
+  const why = n => { const no = k => !done.includes(k); return n === 1 ? "아직 절이지도 않은 배추예요. 헹궈 봐야 뻣뻣해요!" : n === 4 ? no(2) ? "풀이 없으니 고춧가루가 안 붙고 겉돌아요." : "버무릴 무가 아직 없어요. 빈 그릇만 젓고 있어요." : n === 5 ? no(0) ? "생배추라 뻣뻣해서 속이 안 들어가요!" : no(1) ? "소금물이 뚝뚝! 헹구지 않으면 너무 짜요." : "넣을 양념이 아직 없어요." : "빈 통만 냉장고에 들어갔어요. 김치가 아직 없어요!"; };
+  const tap = n => {
+    if (done.includes(n)) { say("벌써 끝낸 일이에요. 다음 일을 골라 주세요."); return; }
+    if (!ready(n)) { S.botch++; $("#k" + n).innerHTML = chore(n, 0, 1); jolt(); say(why(n)); miss(); later(1300, draw); return; }
+    done.push(n); host.haptic("tap"); draw(); if (done.length === 7) { CHORES.forEach((_, k) => { $("#k" + k).onclick = null; }); lock(true); say("김치 완성! 먼저 끝나야 할 일을 지켜서 줄 세우는 것, 이게 위상 정렬이에요."); later(3000, () => reveal("kimjang")); return; } say(`${done.length}번째, ${CHORES[n][0]} 끝! 이제 할 수 있는 일은 뭘까요?`);
+  };
+  CHORES.forEach((_, n) => press("#k" + n, () => tap(n))); $("#redo").onclick = () => { done = []; draw(); say("재료를 다시 꺼냈어요. 무엇부터 할까요?"); };
+  help(["아무 준비 없이 바로 할 수 있는 일이 세 가지 있어요. 배추, 풀, 무부터 살펴보세요.", "카드를 화살표로 이어 뒀어요. 화살표가 들어오는 일은 앞의 일이 모두 끝나야 할 수 있어요.", "노란 테두리가 있는 일부터 하세요. 여러 개면 아무거나 먼저 해도 돼요."], () => CHORES.flatMap((_, n) => ready(n) ? ["#k" + n] : []), 2, n => { if (n > 1) { map = true; draw(); later(700, aim); } });
+  draw();
+}
+
+/* 24. 최소 신장 트리: 여섯 섬을 가장 싸게 잇는다. 다리 다섯 개, 15억 */
+const ISLES = [[50, 82], [168, 66], [308, 84], [66, 210], [196, 156], [306, 222]], SPANS = [[0, 1, 4], [1, 2, 6], [0, 3, 3], [1, 4, 2], [3, 4, 7], [4, 5, 5], [2, 5, 1], [2, 4, 8], [0, 4, 9]], CHEAP = 15;
+const SEA = `${wide(-300, 900, "#4fb3e8")}<path d="M20 130h34M240 30h40M120 246h36M330 150h40M100 40h26" stroke="#9bdcf7" stroke-width="5" stroke-linecap="round"/>`;
+const isle = (n, near) => { const [x, y] = ISLES[n]; return `<g transform="translate(${x} ${y})"><ellipse cy="6" rx="32" ry="18" fill="#2f8fc4"/><ellipse rx="32" ry="18" fill="${near ? "#ffe04a" : "#ffe7a8"}"/><ellipse cy="-2" rx="23" ry="11" fill="#8ccf6a"/>${n % 2 ? `<path d="M-1-3Q-3-16 2-24" stroke="#a8683a" stroke-width="4" fill="none"/><path d="M2-24Q-12-32-15-20Q-6-26 2-24Q16-33 18-20Q9-26 2-24Z" fill="#3f9b4a"/>` : `<path d="M-9-3V-15H9V-3Z" fill="#fff"/><path d="M-13-14L0-26L13-14Z" fill="#e0452b"/>`}</g>`; };
+const span = ([a, b, w], on) => { const [x1, y1] = ISLES[a], [x2, y2] = ISLES[b], x = (x1 + x2) / 2, y = (y1 + y2) / 2; return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${on ? "#a8582a" : "#d5f0ff"}" stroke-width="${on ? 13 : 4}" ${on ? "" : 'stroke-dasharray="7 8"'}/>${on ? `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#ffc27a" stroke-width="8" stroke-dasharray="5 3"/>` : ""}<circle cx="${x}" cy="${y}" r="25" fill="transparent"/><circle cx="${x}" cy="${y}" r="17" pointer-events="none" fill="${on ? "#ffe04a" : "#fff"}" stroke="#1d1638" stroke-width="2.5"/><text x="${x}" y="${y + 5}" font-size="14.5" text-anchor="middle" fill="#1d1638" pointer-events="none">${w}억</text>`; };
+/* 첫 섬에서 갈 수 있는 섬들 */
+const reach = (on, from = 0) => { const seen = new Set([from]); for (let grew = true; grew;) { grew = false; for (const k of on) { const [a, b] = SPANS[k]; if (seen.has(a) !== seen.has(b)) { seen.add(a); seen.add(b); grew = true; } } } return seen; };
+const CHEAPEST = [...SPANS.keys()].sort((a, b) => SPANS[a][2] - SPANS[b][2]).reduce((on, k) => reach(on, SPANS[k][0]).has(SPANS[k][1]) ? on : [...on, k], []);
+function isles() {
+  S.over = 0; let on = [];
+  stage(svg(`${SEA}${badge("cnt", 180, 5, 250)}<g id="map"></g>`, "바다 위 섬 여섯 개"), "섬마을 다리 놓기", `점선을 누르면 다리가 놓여요. 다시 누르면 빼요. 여섯 섬이 모두 이어지게, 딱 ${CHEAP}억만 써 주세요.`, key("go", "다리 개통하기", "", "wide") + redo, 1);
+  const cost = () => on.reduce((n, k) => n + SPANS[k][2], 0);
+  const draw = () => { const near = reach(on); $("#cnt").textContent = `이은 섬 ${near.size > 1 ? near.size : 0} / 6, 돈 ${cost()} / ${CHEAP}억`; $("#map").innerHTML = SPANS.map((s, k) => `<g id="e${k}" class="hit" role="button" tabindex="0" aria-pressed="${on.includes(k)}" aria-label="${s[2]}억짜리 다리">${span(s, on.includes(k))}</g>`).join("") + ISLES.map((_, n) => `<g pointer-events="none">${isle(n, near.size > 1 && near.has(n))}</g>`).join(""); SPANS.forEach((_, k) => press("#e" + k, () => tap(k))); $("#go").disabled = $("#redo").disabled = !on.length; };
+  const tap = k => {
+    host.haptic("tap"); if (on.includes(k)) { on = on.filter(x => x !== k); draw(); say(`${SPANS[k][2]}억짜리 다리를 뺐어요. 지금 ${cost()}억.`); return; }
+    const loop = reach(on, SPANS[k][0]).has(SPANS[k][1]); on.push(k); draw(); say(loop ? "두 섬은 다른 다리로 이미 오갈 수 있어요. 굳이 또 놓아야 할까요?" : `${SPANS[k][2]}억짜리 다리를 놓았어요. 지금 ${cost()}억.`);
+  };
+  $("#go").onclick = () => {
+    const n = reach(on).size; if (n < 6) { S.over++; jolt(); say("아직 못 가는 섬이 있어요. 그 섬 주민들이 손을 흔들고 있어요!"); miss(); return; }
+    if (cost() > CHEAP) { S.over++; jolt(); say(`모두 이어졌지만 ${cost()}억! ${cost() - CHEAP}억이 넘쳤어요. 더 싼 다리로 바꿀 데가 없을까요?`); miss(); return; }
+    lock(true); SPANS.forEach((_, k) => { $("#e" + k).onclick = null; }); say("15억으로 여섯 섬 연결! 싼 다리부터, 이미 이어진 곳은 빼고. 이게 최소 신장 트리예요."); later(3000, () => reveal("isles"));
+  };
+  $("#redo").onclick = () => { on = []; draw(); say("다리를 모두 치웠어요. 어떤 다리부터 놓을까요?"); };
+  help(["제일 싼 다리부터 하나씩 놓아 보세요.", "이미 오갈 수 있는 섬 사이에는 놓지 마세요. 섬이 여섯 개면 다리는 다섯 개로 충분해요.", "노란 테두리를 따라 누르세요. 이미 놓은 다리에 테두리가 있으면 눌러서 빼 주세요."], () => { const bad = on.filter(k => !CHEAPEST.includes(k)), rest = bad.length ? bad : CHEAPEST.filter(k => !on.includes(k)); return rest.length ? [`#e${rest[0]}>circle`] : ["#go"]; });
+  draw();
+}
+
 /* 고르는 화면의 이름과 그림 */
 const art = (box, x) => `<svg viewBox="${box}" aria-hidden="true">${x}</svg>`;
 const TILE = {
+  shop: ["편의점 심부름", art("-46 -34 92 68", `<path d="M-30-14H30L36 32H-36Z" fill="#fff" stroke="#1d1638" stroke-width="3"/><path d="M-14-14V-26H14V-14" fill="none" stroke="#1d1638" stroke-width="3.5"/><g transform="translate(-13 8) scale(.72)">${GOODS[3][3]}</g><g transform="translate(15 9) scale(.72)">${FOOD.milk[1]}</g>`)],
+  lib: ["도서관 책 찾기", art("0 0 100 62", [0, 1, 2, 3, 4].map(k => spine(k + 1, 12 + k * 16, 54)).join("") + `<rect x="4" y="53" width="92" height="6" rx="3" fill="#a8683a"/>`)],
+  bank: ["송금하다 정전", art("-46 -32 92 64", `<g transform="translate(-12 6) scale(1.2)">${BILL}</g><path d="M26-28L6 4H20L12 28L38-6H24Z" fill="#ffe04a" stroke="#1d1638" stroke-width="3" stroke-linejoin="round"/>`)],
+  join: ["소개팅 짝", art("-50 -30 100 60", `<rect x="-46" y="-20" width="36" height="40" rx="8" fill="#6fd3f2"/><rect x="10" y="-20" width="36" height="40" rx="8" fill="#ff9cc0"/><path d="M-20 0H20" stroke="#e0452b" stroke-width="6" stroke-linecap="round"/><circle cx="-28" r="11" fill="#1d1638"/><circle cx="28" r="11" fill="#1d1638"/><text x="-28" y="5" font-size="14" text-anchor="middle" fill="#fff">3</text><text x="28" y="5" font-size="14" text-anchor="middle" fill="#fff">3</text>`)],
+  hanoi: ["하노이 팬케이크", art("-60 -72 120 84", `<ellipse cy="4" rx="54" ry="8" fill="#a9b4cf"/>${[2, 1, 0].map((s, k) => pancake(s, 0, -10 - k * 22)).join("")}`)],
+  ride: ["놀이공원 탑승", art("-46 -44 92 62", `<g transform="translate(-4 -14) scale(.5)">${person("#ffd23f", 62, 2, "wow")}</g>${COACH}<path d="M-46 17H46" stroke="#e0452b" stroke-width="4"/>`)],
+  kimjang: ["김장 순서", art("-34 -30 68 58", LEAF)],
+  isles: ["섬마을 다리", art("-60 -36 120 66", `<path d="M-30 8H32" stroke="#a8582a" stroke-width="9"/>${[[-34, 0], [34, 1]].map(([x, n]) => `<g transform="translate(${x - ISLES[n][0] * .8} ${8 - ISLES[n][1] * .8}) scale(.8)">${isle(n)}</g>`).join("")}`)],
   sort: ["키순 줄 세우기", art("-90 -112 180 116", [[-56, 0], [0, 1], [56, 3]].map(([x, i], k) => `<g transform="translate(${x} 0)">${person(FOLK[i][0], 58 + k * 20, FOLK[i][2])}</g>`).join(""))],
   chat: ["단톡방 뒤지기", art("-50 -32 100 64", `<path d="M-40-26H12q8 0 8 8V-4q0 8-8 8H-26l-10 9V4q-10 0-10-8V-18q0-8 6-8Z" fill="#ffe04a"/><path d="M-4 2H36q8 0 8 8V20q0 8-8 8l-1 0q0 0 0 0H-4q-8 0-8-8V10q0-8 8-8Z" fill="#4b5a78"/><path d="M6 15h2m7 0h2m7 0h2" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`)],
   maze: ["지하상가 탈출", art("-50 -32 100 64", `<path d="M-30 24L-6 4L-28-18M-6 4L22-14" fill="none" stroke="#2b2350" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M-34-24l12 12m0-12l-12 12" stroke="#e0452b" stroke-width="5" stroke-linecap="round"/><rect x="4" y="-28" width="42" height="26" rx="6" fill="#ffe04a"/><text x="25" y="-10" font-size="15" text-anchor="middle" fill="#1d1638">출구</text>`)],
@@ -571,6 +830,14 @@ const TILE = {
 
 /* 이름, 설명, [기본 프롬프트, 벌어진 일], [베스트 프롬프트, 벌어진 일, 좋은 이유] */
 const TELL = {
+  shop: () => ["N+1 문제", `목록을 1번 가져온 뒤, 하나마다 또 다녀와서 N번이 더해지는 실수예요. ${S.trek ? `${S.trek}번은 여러 번 왕복했네요.` : "처음부터 한 번에 끝냈어요!"} AI가 짠 코드에서도 자주 나와요.`, ["주문 목록이랑 손님 이름을 보여 줘", "주문마다 디비에 따로 다녀왔어요. 주문이 100개면 101번이에요."], ["주문 목록과 손님 이름을 보여 줘. N+1이 안 생기게 한 번에 묶어서 가져와.", "한 번만 다녀와서 모두 보여 줬어요.", "디비에 몇 번 다녀올지도 정해 줘요."]],
+  lib: () => ["인덱스", "책 뒤의 ‘찾아보기’처럼 위치를 따로 적어 두는 방법이에요. 찾기는 빨라지지만, 새로 넣을 때마다 인덱스도 고쳐야 해요.", ["검색이 느려. 인덱스 다 걸어 줘", "찾기는 빨라졌는데, 새 책 한 권 꽂는 데 7분이나 걸려요."], ["제목으로 제일 많이 찾아. 제목에만 인덱스를 걸고, 빨라졌는지 확인해 줘.", "찾기는 1분, 새 책 꽂기는 3분이에요.", "무엇으로 자주 찾는지 알려 줘요."]],
+  bank: () => ["트랜잭션", "여러 일을 한 묶음으로 만들어, 전부 되거나 전부 안 되게 하는 방법이에요. 중간에 멈추면 처음으로 되돌려요.", ["송금 기능 만들어 줘", "빼자마자 정전. 5만 원이 사라졌어요."], ["송금 기능을 만들어 줘. 빼기와 넣기를 트랜잭션으로 묶고, 실패하면 전부 되돌려 줘.", "정전되자 10만 원으로 되돌리고, 다시 안전하게 보냈어요.", "중간에 멈추면 어떻게 할지도 적어요."]],
+  join: () => ["조인", "나뉘어 있는 표를 같은 번호끼리 이어 붙이는 방법이에요. 이름은 겹칠 수 있어서 번호로 이어요.", ["이름표랑 취미표를 합쳐 줘", "위에서부터 순서대로 붙였어요. 8번 지우 님 취미가 낚시가 됐네요."], ["회원 번호로 조인해서 이름과 취미를 합쳐 줘. 이름은 겹칠 수 있어.", "네 명 모두 자기 취미를 찾았어요.", "무엇으로 이을지 알려 줘요."]],
+  hanoi: () => ["재귀", "큰 문제를 똑같이 생긴 작은 문제로 줄이는 방법이에요. 세 장을 옮기려면 두 장을, 두 장을 옮기려면 한 장을 먼저 옮겨요.", ["팬케이크를 오른쪽으로 옮겨 줘", "통째로 들다가 와르르 무너졌어요."], ["한 번에 한 장씩, 작은 것 위에 큰 건 안 돼. 재귀로 풀고, 한 장이면 바로 옮기고 끝내.", "7번 만에 모두 옮겼어요.", "언제 멈출지도 알려 줘요."]],
+  ride: () => ["우선순위 큐", "먼저 온 순서가 아니라 급한 순서로 꺼내는 줄이에요. 새로 와도 급하면 앞으로 가요. 응급실과 배달 배차도 이렇게 해요.", ["온 순서대로 태워 줘", "10분밖에 없던 손님이 못 타고 집에 갔어요."], ["남은 시간이 짧은 손님부터 태워 줘. 새 손님이 오면 다시 비교하게 우선순위 큐로.", "여덟 명 모두 탔어요.", "무엇이 급한지 기준을 알려 줘요."]],
+  kimjang: () => ["위상 정렬", "먼저 끝나야 하는 일을 지키며 순서를 정하는 방법이에요. 수강 신청이나 프로그램 설치 순서도 이렇게 정해요.", ["김장 좀 해 줘", "양념도 없이 속부터 넣으려다 멈췄어요."], ["헹구기와 양념이 끝나야 속을 넣을 수 있어. 먼저 할 일을 지켜서 위상 정렬로 순서를 짜 줘.", "일곱 가지 일을 막힘없이 끝냈어요.", "무엇이 먼저 끝나야 하는지 알려 줘요."]],
+  isles: () => ["최소 신장 트리", "모든 곳을 가장 적은 비용으로 잇는 방법이에요. 싼 것부터 놓되, 이미 이어진 곳은 건너뛰어요. 전깃줄이나 인터넷 선도 이렇게 깔아요.", ["섬을 다리로 이어 줘", "다리를 전부 놓느라 45억을 썼어요."], ["모든 섬이 이어지되 다리 값 합계가 최소가 되게 해 줘. 최소 신장 트리로.", "다리 다섯 개, 15억으로 끝냈어요.", "아껴야 할 것이 무엇인지 적어요."]],
   sort: () => ["버블 정렬", `옆 사람끼리 ${S.cmp}번 비교해서 줄을 다 세웠어요. 큰 사람이 거품처럼 뒤로 밀려가죠.`, ["사람들 줄 좀 세워 줘", "이름순으로 세웠대요. 단체사진이 들쭉날쭉이에요."], ["키 작은 순으로 세워 줘. 1만 명이라 빨라야 하니까 병합 정렬로.", "반씩 나눠 세우고 합쳤어요. 1만 명도 비교 13만 번쯤이면 돼요.", "무엇을 기준으로 할지와 얼마나 많은지를 같이 말해요."]],
   chat: () => ["이진 탐색", `32개를 ${S.tries}번 열고 찾았어요. ${S.mid === S.tries ? "매번 절반을 버린 덕분이에요." : "매번 한가운데를 열면 5번이면 돼요."}`, ["싸해진 메시지 찾아 줘", "1번부터 하나씩, 23번이나 열었어요. 배터리가 빨간불이에요."], ["메시지는 번호순이야. 싸해진 첫 번호를 이진 탐색으로 찾아 줘.", "5번 만에 찾았어요. 10억 개여도 30번이면 돼요.", "이미 순서대로라는 걸 알려 주면 AI가 지름길을 써요."]],
   maze: () => ["DFS", `한 길을 끝까지 가 보고, 막히면 가까운 갈림길로 돌아오기. ${S.early ? `끝을 보기 전에 돌아선 건 ${S.early}번이에요.` : "한 번도 중간에 포기하지 않았네요."}`, ["출구 좀 찾아 줘", "분식집만 다섯 번째예요. 간 데를 또 가고 있어요."], ["DFS로 출구를 찾아 줘. 간 곳은 표시하고 다시 가지 마.", "막힌 길은 한 번씩만 보고 출구를 찾았어요.", "할 일만큼 하지 말아야 할 일도 적어요."]],
@@ -688,6 +955,53 @@ const ACT = {
     begin() { face(1, 46); at("#ai", 14, 216); $("#sweets").innerHTML = sweets([]); $("#cnt").textContent = "사탕 0개"; }, ms: () => 750,
     run(ok) { const row = ok ? [0, 1, 3, 5, 6] : [1, 3, 5, 6]; return row.map((n, i) => () => { const p = row.slice(0, i + 1); at("#ai", JX(n), JY(n) + 4); $("#sweets").innerHTML = sweets(p); $("#cnt").textContent = `사탕 ${p.reduce((a, k) => a + CANDY[k], 0)}개`; }); }
   },
+  shop: {
+    draw: () => `${LIVING}${badge("cnt", 180, 8, 190)}${PALS.map((f, i) => `<g transform="translate(${36 + i * 42} 186) scale(.8)">${person(...f)}</g>`).join("")}<rect x="262" y="84" width="92" height="102" rx="6" fill="#fff"/><rect x="262" y="70" width="92" height="28" rx="6" fill="#2f8f4e"/><text x="308" y="90" font-size="16" text-anchor="middle" fill="#fff">편의점</text><rect x="288" y="120" width="40" height="66" fill="#8fd8f7"/><g id="bags"></g>${AI}`,
+    begin() { face(1, 52); at("#ai", 60, 256); $("#cnt").textContent = "다녀온 횟수 0번"; $("#bags").innerHTML = ""; }, ms: ok => ok ? 1300 : 520,
+    run: ok => Array.from({ length: ok ? 2 : 10 }, (_, i) => () => { at("#ai", i % 2 ? 60 : 306, 256); if (i % 2) { $("#cnt").textContent = `다녀온 횟수 ${(i + 1) / 2}번`; $("#bags").innerHTML = ok ? ["ramen", "bean", "choco", "ice", "milk"].map((k, j) => `<g transform="translate(${112 + j * 38} 232)">${SNACK(k)[1]}</g>`).join("") : Array.from({ length: (i + 1) / 2 }, (_, j) => `<g transform="translate(${112 + j * 38} 232)">${SNACK(["ramen", "bean", "choco", "ice", "milk"][j])[1]}</g>`).join(""); } })
+  },
+  lib: {
+    draw: () => `${SHELF}<g id="cards"></g><rect x="106" y="172" width="236" height="72" rx="14" fill="#fff"/><text id="cnt" x="224" y="215" font-size="18" text-anchor="middle" fill="#1d1638"></text>${AI}`,
+    begin() { face(1, 72); at("#ai", 56, 250); this.put([], "인덱스 만들기 전"); }, ms: () => 1300,
+    put(on, t) { $("#cards").innerHTML = CARDS.map((_, n) => drawer(n, on.includes(n))).join(""); $("#cnt").textContent = t; },
+    run(ok) { return ok ? [() => this.put([0], "제목 카드만 만들기"), () => this.put([0], "제목으로 찾기 1분"), () => this.put([0], "새 책 꽂기 3분")] : [() => this.put([0, 1, 2], "카드를 전부 만들기"), () => this.put([0, 1, 2], "제목으로 찾기 1분"), () => this.put([0, 1, 2], "새 책 한 권에 7분!")]; }
+  },
+  bank: {
+    draw: () => `${BANK}${account(84, "내", 10, ["#ffd23f", 92, 2], "a1")}${account(276, "친구", 3, ["#c9a6ff", 104, 0], "a2")}<g id="dark"></g><g id="tell"></g>${AI}`,
+    begin() { face(1, 56); at("#ai", 180, 230); $("#dark").innerHTML = ""; this.put(10, 3); }, ms: () => 1150,
+    put(a, b, t = "") { $("#a1").textContent = a + "만 원"; $("#a2").textContent = b + "만 원"; $("#tell").innerHTML = t && `<rect x="82" y="238" width="196" height="28" rx="14" fill="#1d1638"/><text x="180" y="257" font-size="14.5" text-anchor="middle" fill="#ffe04a">${t}</text>`; },
+    run(ok) { const dark = on => { $("#dark").innerHTML = on ? DARK : ""; }; return [() => this.put(5, 3, "빼기 완료"), () => dark(1), ...(ok ? [() => { dark(0); this.put(10, 3, "통째로 되돌리기"); }, () => this.put(5, 8, "다시 보내서 완료")] : [() => { dark(0); this.put(5, 3, "5만 원이 사라졌다!"); }])]; }
+  },
+  join: {
+    draw: () => `${JOINBG}<text x="80" y="24" font-size="15" text-anchor="middle" fill="#1d1638">이름표</text><text x="286" y="24" font-size="15" text-anchor="middle" fill="#1d1638">취미표</text><g id="tab"></g>${AI}`,
+    begin() { face(1, 46); at("#ai", 184, 266); this.put(0, 1); }, ms: () => 750,
+    put(n, ok) { $("#tab").innerHTML = NAMES.slice(0, n).map((_, k) => { const b = ok ? mate(k) : k; return tie(k, b, b === mate(k) ? "#2747f0" : "#e0452b"); }).join("") + NAMES.map((_, k) => nameCard(k, k < n)).join("") + HOBBY.map((_, k) => hobbyCard(k)).join(""); },
+    run(ok) { return [1, 2, 3, 4].map(n => () => this.put(n, ok)); }
+  },
+  hanoi: {
+    draw: () => `${KITCHEN}${[0, 1, 2].map(i => plate(i, 0, i === 2)).join("")}<g id="cakes"></g>${badge("cnt", 180, 6, 120)}${AI}`,
+    begin() { face(1, 46); at("#ai", 34, 50); $("#cakes").innerHTML = tower([[2, 1, 0], [], []]); $("#cnt").textContent = "0번 옮김"; }, ms: ok => ok ? 750 : 1100,
+    run(ok) { if (!ok) return [() => { $("#cakes").innerHTML = `<g transform="translate(116 -60)">${tower([[2, 1, 0], [], []])}</g>`; $("#cnt").textContent = "통째로 들기"; }, () => { $("#cakes").innerHTML = `<g transform="rotate(24 150 200)">${pancake(2, 168, 206)}</g><g transform="rotate(-50 220 120)">${pancake(1, 220, 128)}</g><g transform="rotate(80 260 200)">${pancake(0, 262, 200)}</g>`; $("#cnt").textContent = "와르르!"; }];
+      const p = [[2, 1, 0], [], []]; return [[0, 2], [0, 1], [2, 1], [0, 2], [1, 0], [1, 2], [0, 2]].map(([a, b], i) => { p[b].push(p[a].pop()); const now = tower(p); return () => { $("#cakes").innerHTML = now; $("#cnt").textContent = `${i + 1}번 옮김`; }; }); }
+  },
+  ride: {
+    draw: () => `${PARK}${badge("cnt", 180, 5, 150)}<g id="line"></g>${AI}`,
+    begin() { face(1, 46); at("#ai", 338, 262); this.put([[0, 3], [1, 1], [2, 5]], 0); }, ms: () => 1200,
+    put(row, n) { $("#line").innerHTML = row.map(([who, t], i) => guestAt({ who, t }, 60 + i * 100, t < 1 ? "wow" : "")).join(""); $("#cnt").textContent = `태운 손님 ${n}명`; },
+    run(ok) { return (ok ? [[[0, 2], [2, 4], [3, 1]], [[0, 1], [2, 3], [4, 4]], [[2, 2], [4, 3], [0, 2]], [[2, 1], [4, 2], [1, 3]], [[4, 1], [1, 2], [2, 4]], [[1, 1], [2, 3]], [[2, 2]], []] : [[[1, 0], [2, 4], [3, 1]]]).map((row, i) => () => this.put(row, i + 1)); }
+  },
+  kimjang: {
+    draw: () => `${YARD}${arrows}${CHORES.map((c, n) => `<g id="k${n}" transform="translate(${c[3][0]} ${c[3][1]}) scale(.84)"></g>`).join("")}<g id="tell"></g>${AI}`,
+    begin() { face(1, 50); at("#ai", 314, 232); this.put([]); }, ms: ok => ok ? 750 : 1100,
+    put(done, bad = -1) { CHORES.forEach((_, n) => { $("#k" + n).innerHTML = chore(n, done.indexOf(n) + 1, n === bad); }); },
+    run(ok) { return ok ? [0, 1, 2, 3, 4, 5, 6].map((_, i, a) => () => this.put(a.slice(0, i + 1))) : [() => this.put([0]), () => this.put([0], 5), () => { $("#tell").innerHTML = `<rect x="176" y="6" width="176" height="60" rx="12" fill="#fff"/><text x="264" y="31" font-size="14.5" text-anchor="middle" fill="#1d1638">양념도 없이</text><text x="264" y="52" font-size="14.5" text-anchor="middle" fill="#1d1638">속부터 넣는 중!</text>`; }]; }
+  },
+  isles: {
+    draw: () => `${SEA}<g id="map"></g>${badge("cnt", 180, 5, 150)}${AI}`,
+    begin() { face(1, 44); at("#ai", 186, 254); this.put([]); }, ms: ok => ok ? 850 : 420,
+    put(on) { const near = reach(on); $("#map").innerHTML = SPANS.map((s, k) => span(s, on.includes(k))).join("") + ISLES.map((_, n) => isle(n, near.size > 1 && near.has(n))).join(""); $("#cnt").textContent = `다리 값 ${on.reduce((n, k) => n + SPANS[k][2], 0)}억`; },
+    run(ok) { const row = ok ? CHEAPEST : [...SPANS.keys()]; return row.map((_, i) => () => this.put(row.slice(0, i + 1))); }
+  },
   nim: {
     draw: () => `${wide(-300, 440, "#cbbcff")}${wide(126, 400, "#fff3dc")}${wide(126, 8, "#c98a4b")}<text x="84" y="26" text-anchor="middle" font-size="15" fill="#1d1638">내 로봇</text><text x="276" y="26" text-anchor="middle" font-size="15" fill="#1d1638">상대 로봇</text><text id="cnt" x="180" y="90" text-anchor="middle" font-size="30" fill="#1d1638">15</text><g id="ai"></g><g id="foe"></g><g id="pz"></g>`,
     begin() { face(1, 80); at("#ai", 84, 122); at("#foe", 276, 122); $("#foe").innerHTML = robot(1, 80).replace("#2747f0", "#e0452b"); this.left(15); }, ms: () => 750,
@@ -696,6 +1010,8 @@ const ACT = {
   }
 };
 const PROOF = {
+  shop: () => S.trek ? `${S.trek}번 헛걸음` : "한 번에 심부름 끝", lib: () => S.scans ? `${S.scans}번 야근` : "한 번에 칼퇴근", bank: () => S.jam ? `${S.jam}번 돈 꼬임` : "1원도 안 잃음", join: () => S.mixup ? `${S.mixup}번 엇갈림` : "한 번에 짝 맞춤",
+  hanoi: () => S.hops <= 7 ? "7번, 최소로 끝" : `${S.hops}번 옮김`, ride: () => S.tears ? `${S.tears}명 놓침` : "모두 탑승", kimjang: () => S.botch ? `${S.botch}번 순서 꼬임` : "한 번에 김치 완성", isles: () => S.over ? `${S.over}번 다시 설계` : "한 번에 15억",
   sort: () => S.miss ? `${S.miss}번 헷갈림` : "한 번도 안 틀림", chat: () => `${S.tries}번 만에 검거`, maze: () => S.early ? `${S.early}번 일찍 돌아섬` : "끝까지 가 봄", coin: () => S.greedy ? "큰 것부터 집음" : "안 속음",
   stack: () => S.moves <= 7 ? "7번, 최소로 끝" : `${S.moves}번 옮김`, boat: () => S.crash ? `${S.crash}번 사고 남` : "아무도 안 먹힘", road: () => S.late ? "한 번 지각" : "한 번에 지름길", bag: () => S.heavy ? "다시 쌈" : "한 번에 꽉 채움",
   cache: () => `창고 ${S.trips}번`, lb: () => S.burst ? `${S.burst}번 터짐` : "한 번도 안 터짐", bug: () => S.wrong ? `${S.wrong}대 누명` : "한 번에 검거", mutex: () => S.slip ? `${S.slip}번 사고` : "사고 없음",
@@ -724,7 +1040,7 @@ function reveal(id) {
   $("#basic").onclick = () => { scrollTo({ top: 0, behavior: "smooth" }); play(false); }; $("#best").onclick = () => { scrollTo({ top: 0, behavior: "smooth" }); play(true); };
   ["basic", "best"].forEach(k => { $("#" + k + " i").textContent = "다시 보기"; }); later(500, () => play(false, () => play(true)));
 }
-const SIZE = { sort: 50, chat: 60, maze: 40, coin: 72, stack: 74, boat: 50, road: 42, bag: 72, nim: 80, cache: 78, lb: 44, bug: 46, mutex: 54, show: 46, yawn: 40, cat: 44, step: 46 };
+const SIZE = { sort: 50, chat: 60, maze: 40, coin: 72, stack: 74, boat: 50, road: 42, bag: 72, nim: 80, cache: 78, lb: 44, bug: 46, mutex: 54, show: 46, yawn: 40, cat: 44, step: 46, shop: 52, lib: 72, bank: 56, join: 46, hanoi: 46, ride: 46, kimjang: 50, isles: 44 };
 
 /* 연속 도전: 이 기기에만 저장한다. days는 끝까지 푼 날짜(현지 시각) */
 const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -737,6 +1053,10 @@ const streak = () => { let n = days.includes(day(0)) ? 0 : 1, c = 0; while (days
 
 /* 결과: 실제로 누른 것만 보고 정한다 */
 const TYPES = {
+  index: ["인간 인덱스", "뭐가 어디 있는지 다 알아요. 리모컨부터 여권까지, 가족이 물건을 찾으면 이 사람에게 물어봐요.", 0],
+  commit: ["인간 트랜잭션", "할 거면 끝까지, 아니면 없던 일로. 애매하게 걸쳐 두는 걸 못 참는 사람이에요.", 4],
+  urgent: ["인간 우선순위 큐", "급한 일을 귀신같이 알아채요. 안 급한 일은 내년에도 안 급한 사람이에요.", 3],
+  order: ["인간 위상 정렬", "순서가 틀리면 잠이 안 와요. 라면 물을 올리기 전에 젓가락부터 꺼내는 사람이에요.", 1],
   loop: ["인간 무한 루프", "생각은 나중에, 손가락은 지금. 틀려도 계속 누르면 언젠가 끝난다는 걸 아는 사람이에요.", 2],
   best: ["인간 최적화", "헛손질이 하나도 없었어요. AI가 짠 코드를 보고 “이거 왜 두 번 돌아?”라고 할 사람이에요.", 4],
   bfs: ["인간 BFS", "한 길만 파기엔 세상이 넓죠. 이쪽저쪽 조금씩 찔러 보고 정하는 사람이에요.", 1],
@@ -768,6 +1088,14 @@ function kind() {
     const oops = S.few + S.slow + S.fights + S.short;
     return oops >= 9 ? "loop" : !oops ? "best" : !S.short ? "dp" : S.fights >= 3 ? "back" : !S.slow ? "spread" : S.few || S.short ? "greedy" : "dfs";
   }
+  if (S.list.includes("shop")) {
+    const oops = S.trek + S.scans + S.jam + S.mixup;
+    return oops >= 7 ? "loop" : !oops ? "best" : !S.scans ? "index" : !S.jam ? "commit" : "back";
+  }
+  if (S.list.includes("hanoi")) {
+    const oops = S.tears + S.botch + S.over + S.squash + Math.max(0, S.hops - 7) / 2;
+    return oops >= 9 ? "loop" : !oops ? "best" : !S.tears ? "urgent" : !S.botch ? "order" : S.over ? "greedy" : "back";
+  }
   const mids = S.mid / Math.max(S.tries, 1);
   if (S.miss + S.early >= 4 || S.one >= 6) return "loop";
   if (!S.miss && !S.early && !S.greedy && mids === 1) return "best";
@@ -775,7 +1103,7 @@ function kind() {
 }
 function end() {
   stamp(); const n = streak(), filled = (n - 1) % 7 + 1;
-  const [name, text, hair] = TYPES[kind()], f = FOLK.find(x => x[2] === hair);
+  const [name, text, hair] = TYPES[kind()]; host.track("result", { type: name }); const f = FOLK.find(x => x[2] === hair);
   app.innerHTML = `<div class="scene" style="background:#ffe04a">${svg(`<g fill="#ffd000">${Array.from({ length: 12 }, (_, i) => `<path d="M180 150L150-420H210Z" transform="rotate(${i * 30} 180 150)"/>`).join("")}</g><g transform="translate(180 268) scale(1.7)" >${person(f[0], 138, hair)}</g>`, name)}</div>
   <section class="panel"><div class="rise"><p style="font-weight:700;font-size:17px">당신은</p><h2 class="name">${name}</h2></div><p style="font-size:17px">${text}</p>
   <ul class="why">${S.list.map(k => `<li>${TILE[k][0]}<b>${PROOF[k]()}</b></li>`).join("")}</ul>
@@ -794,8 +1122,8 @@ function end() {
   ["몰라도 된다", "알아야 한다"].forEach((t, i) => $("#v" + i).onclick = () => done(t)); if (S.after) done(S.after);
 }
 
-const VIEW = { home, sort, chat, maze, coin, stack, boat, road, bag, cache, lb, bug, mutex, show, yawn, cat, step, nim, end };
-function go(to) { run++; S.at = to; VIEW[to](); scrollTo(0, 0); app.focus({ preventScroll: true }); }
+const VIEW = { home, sort, chat, maze, coin, stack, boat, road, bag, cache, lb, bug, mutex, show, yawn, cat, step, shop, lib, bank, join, hanoi, ride, kimjang, isles, nim, end };
+function go(to) { run++; S.at = to; if (TILE[to]) host.track("play", { stage: to }); VIEW[to](); scrollTo(0, 0); app.focus({ preventScroll: true }); }
 addEventListener("keydown", () => app.classList.add("kb")); addEventListener("pointerdown", () => app.classList.remove("kb"));
 host.onBack(() => S.at === "home" ? host.close() : go("home"));
 host.keep(() => S); // 미리보기가 새 버전으로 바뀔 때 하던 곳을 기억한다. 토스에서는 아무 일도 하지 않는다

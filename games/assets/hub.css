@@ -1,0 +1,87 @@
+/* Games hub (/games/). Type and colours follow the blog home, /assets/css/site.css */
+:root{color-scheme:light;--ground:#f5f2fb;--ink:#2b1740;--soft:#57446e;--line:#d9cfea;--link:#5b2fa3;--night:#2b1740;--sun:#ffd23f}
+:root[data-theme=dark]{color-scheme:dark;--ground:#1b0f2a;--ink:#f3edfb;--soft:#c3b3da;--line:#432d60;--link:#d0b4ff;--night:#2b1740}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.65 "IBM Plex Sans KR",system-ui,sans-serif;overflow-wrap:break-word}
+[hidden]{display:none!important}
+a{color:var(--link);text-underline-offset:3px}
+ul{list-style:none;margin:0;padding:0}
+:focus-visible{outline:3px solid #c98a00;outline-offset:3px;border-radius:4px}
+.in{max-width:1120px;margin:0 auto;padding-inline:20px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:8px;z-index:9;background:var(--sun);color:#2b1740;padding:8px 14px}
+.brand,h1,h2,h3,.tile b,svg text{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400}
+svg text{text-anchor:middle}
+
+.top{background:var(--night)}
+.top .in{display:flex;align-items:center;justify-content:space-between;padding-block:8px}
+.top a{color:#fff;text-decoration:none;line-height:44px;white-space:nowrap}
+.brand{font-size:21px}
+.top nav{display:flex;align-items:center}
+.top nav a{padding:0 10px;font-size:16px;line-height:41px;border-bottom:3px solid transparent}
+.top nav a:hover{color:var(--sun)}.top nav [aria-current]{border-color:var(--sun)}
+#theme{width:44px;height:44px;margin-right:-10px;border:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer}
+#theme:hover,#theme[aria-pressed=true]{color:var(--sun)}
+
+.intro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 48px;padding-top:clamp(28px,5vw,48px)}
+h1{margin:0;font-size:clamp(38px,6vw,56px);line-height:1.05}
+.intro p{margin:0;max-width:30em;color:var(--soft)}
+h2{margin:clamp(32px,5vw,52px) 0 16px;font-size:27px;line-height:1.25}
+.intro+h2{margin-top:clamp(24px,4vw,36px)}
+
+/* Original games: one poster each, in that game's own colours */
+.posters{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.poster{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;color:#2b1740;isolation:isolate}
+.wide{grid-column:span 2;min-height:372px}
+.say{padding:22px 22px 0;position:relative;z-index:1}
+.poster h3{margin:0;font-size:25px;line-height:1.18;text-wrap:balance}
+.poster h3[lang=ko]{word-break:keep-all}
+.wide h3{font-size:clamp(28px,3.4vw,38px)}
+.poster h3 a{color:inherit;text-decoration:none}
+.poster h3 a::after{content:"";position:absolute;inset:0 0 -999px}
+.poster p{margin:8px 0 0;font-size:16px;line-height:1.45}
+.wide p{font-size:17px;max-width:27em}
+.alt{position:relative;z-index:2;display:inline-block;color:inherit;font-size:16px;line-height:44px}
+.pic{margin-top:auto;padding-top:18px}
+.pic svg,.pic img{display:block;width:100%;height:auto}
+.poster:focus-within{outline:3px solid #c98a00;outline-offset:3px}.poster h3 a:focus-visible{outline:0}
+.village{background:#3b2168;color:#fff}.village .sky{position:absolute;top:0;left:0;z-index:-1}
+.village .hill{position:absolute;bottom:0;left:0;height:24%;z-index:-1}
+.village .pic img{width:88%;margin:0 auto 18px}
+.job{background:#1f5fbf;color:#fff}
+.job .pic{position:relative;overflow:hidden}
+.job .pic img{width:168%;max-width:none;margin-left:-3%}
+.job .pic img+img{margin:-7% 0 0 -72%;position:relative}
+.couple{background:#ffd23f}.couple img{aspect-ratio:47/17;object-fit:cover}
+.algo{background:#ff9cc0}
+.grid{background:#b9ecd2}
+.deploy{background:#ff7a5c}
+.poster .pic>*{transition:transform .25s ease-out}
+@media(hover:hover){.poster:hover h3 a,.tile:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.couple:hover img,.algo:hover .pic svg,.deploy:hover .pic svg,.village:hover .pic img{transform:scale(1.03);transform-origin:50% 100%}}
+
+/* Classics: a cropped look at the real board */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 16px}
+.tile{display:block;color:inherit;text-decoration:none}
+.board{display:block;border-radius:18px;overflow:hidden;aspect-ratio:6/5;margin-bottom:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.board svg{display:block;width:100%;height:100%;transition:transform .25s ease-out}
+@media(hover:hover){.tile:hover svg{transform:scale(1.05)}}
+.tile b{display:block;font-size:21px;line-height:1.3}
+.tile .d,.best{display:block;font-size:16px;line-height:1.45;color:var(--soft)}
+.best{font-weight:600;color:var(--link);margin-top:2px}
+
+.notes{display:grid;grid-template-columns:1.15fr 1fr;gap:0 56px;margin-top:clamp(36px,6vw,64px);border-top:1px solid var(--line);padding-bottom:64px}
+.notes h2{margin-top:32px;font-size:24px}
+.notes p{margin:0 0 .9em}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;padding:12px 0;line-height:1.5}
+.foot{background:var(--night);color:#c9b8e2;font-size:16px}
+.foot .in{padding-block:22px 28px}.foot p{margin:0;line-height:1.9}.foot a{color:#fff}
+
+@media(max-width:900px){.posters,.tiles{grid-template-columns:repeat(2,1fr)}.wide{min-height:0}}
+@media(max-width:760px){.notes{grid-template-columns:minmax(0,1fr)}.wide{grid-column:1/-1}}
+@media(max-width:480px){
+.in{padding-inline:16px}.posters,.tiles{column-gap:12px}.posters{row-gap:12px}
+.say{padding:16px 16px 0}.poster:not(.wide) h3{font-size:21px}.poster:not(.wide) p,.tile .d,.best{font-size:15px}
+.wide .say{padding:20px 20px 0}.poster{border-radius:18px}.board{border-radius:14px}.tile b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

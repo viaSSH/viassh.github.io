@@ -2,7 +2,7 @@
 permalink: /privacy/
 title: "개인정보처리방침"
 description: "SSH's DEV가 쓰는 쿠키와 외부 서비스, 게임 저장 방식을 안내합니다."
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-28
 ---
 
 SSH's DEV(viassh.github.io)는 회원 가입이 없고, 이름이나 연락처를 직접 받지 않습니다. 다만 아래 외부 서비스가 쿠키나 접속 정보를 처리할 수 있습니다.
@@ -28,6 +28,8 @@ Google AdSense 광고를 게재합니다. Google을 포함한 제3자 광고 사
 
 다만 직업 게임은 어떤 직업이 잘 맞고 자주 틀리는지 보려고, 고른 직업과 추측 결과, 틀렸을 때의 질문별 답을 Google Analytics에 보냅니다. 직접 적은 직업 이름은 보내지 않습니다.
 
+커플 밸런스게임의 닉네임과 답은 상대에게 보내는 링크와 코드에 담깁니다. 방문 통계에는 이 내용을 빼고 게임 주소만 보냅니다.
+
 ## 외부에서 불러오는 파일
 
 글꼴은 Google Fonts에서 불러오며, 이때 접속한 IP 주소가 Google에 전달됩니다. 이 사이트는 GitHub Pages에서 운영되고, GitHub는 보안을 위해 방문자의 IP 주소를 기록할 수 있습니다.
@@ -36,4 +38,4 @@ Google AdSense 광고를 게재합니다. Google을 포함한 제3자 광고 사
 
 궁금한 점은 [GitHub 이슈](https://github.com/viaSSH/viassh.github.io/issues)로 남겨 주세요. 이 방침이 바뀌면 이 페이지에 알립니다.
 
-시행일: 2026년 12월 23일
+시행일: 2026년 12월 28일

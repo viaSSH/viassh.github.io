@@ -1,0 +1,64 @@
+name: 커플 밸런스게임을 원본과 맞추기
+# games/couple-balance/는 비공개 저장소 viaSSH/couple-balance-game을 빌드한 결과다.
+# 여기서 고치면 다음 실행 때 덮어쓰이므로 게임은 원본 저장소에서 고친다.
+on:
+  schedule:
+    - cron: "37 0 * * *" # 매일 오전 9시 37분(한국)
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: couple-balance
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - name: 원본을 읽을 권한이 있는지 확인
+        id: key
+        env:
+          GH_TOKEN: ${{ secrets.JOB_GUESS_TOKEN }}
+        run: |
+          if [ -n "$GH_TOKEN" ] && gh api repos/viaSSH/couple-balance-game/contents/package.json --silent; then
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::JOB_GUESS_TOKEN으로 viaSSH/couple-balance-game을 읽을 수 없어서 건너뜁니다. 토큰의 저장소 목록에 추가하고 Contents 읽기 권한을 주세요."
+          fi
+      - if: steps.key.outputs.ok
+        uses: actions/checkout@v5
+        with: { path: game, repository: viaSSH/couple-balance-game, token: "${{ secrets.JOB_GUESS_TOKEN }}", persist-credentials: false }
+      - if: steps.key.outputs.ok
+        uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - if: steps.key.outputs.ok
+        name: 원본 검사하고 블로그판 만들기
+        working-directory: game
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npx playwright install --with-deps chromium
+          npm run test:web
+      # 빌드가 끝난 뒤에 받는다. 쓰기 권한이 있는 블로그 폴더를 빌드 도구에 보여 주지 않기 위해서다
+      - if: steps.key.outputs.ok
+        uses: actions/checkout@v5
+        with: { path: blog }
+      - if: steps.key.outputs.ok
+        name: 바뀐 것이 있으면 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s game/dist-web/index.html
+          rsync -a --delete game/dist-web/ blog/games/couple-balance/
+          cd blog
+          git add -A games/couple-balance
+          git diff --cached --quiet && { echo "이미 최신이에요."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "커플 밸런스게임을 원본 최신 버전으로 맞춤"
+          git push
+          # Actions가 올린 커밋은 페이지를 저절로 다시 만들지 않으므로 직접 요청한다
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

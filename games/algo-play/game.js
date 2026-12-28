@@ -1123,7 +1123,7 @@ function end() {
 }
 
 const VIEW = { home, sort, chat, maze, coin, stack, boat, road, bag, cache, lb, bug, mutex, show, yawn, cat, step, shop, lib, bank, join, hanoi, ride, kimjang, isles, nim, end };
-function go(to) { run++; S.at = to; VIEW[to](); scrollTo(0, 0); app.focus({ preventScroll: true }); }
+function go(to) { run++; S.at = to; if (TILE[to]) host.track("play", { stage: to }); VIEW[to](); scrollTo(0, 0); app.focus({ preventScroll: true }); }
 addEventListener("keydown", () => app.classList.add("kb")); addEventListener("pointerdown", () => app.classList.remove("kb"));
 host.onBack(() => S.at === "home" ? host.close() : go("home"));
 host.keep(() => S); // 미리보기가 새 버전으로 바뀔 때 하던 곳을 기억한다. 토스에서는 아무 일도 하지 않는다

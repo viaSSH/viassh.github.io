@@ -94,18 +94,6 @@ details p{margin:8px 0 2px}
 .related .d{color:var(--muted);font-size:.92rem}
 footer.site{color:var(--muted);font-size:.9rem;text-align:center;padding:10px 0 0}
 footer.site a{color:var(--accent)}
-/* Hub */
-.game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.game-card{display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-  box-shadow:var(--shadow-sm);padding:20px;text-decoration:none;color:var(--text);
-  transition:transform .15s,border-color .15s}
-.game-card:hover{transform:translateY(-3px);border-color:var(--accent)}
-.game-card .icon{width:52px;height:52px;border-radius:14px;background:var(--hero-grad);color:#fff;
-  display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;margin-bottom:12px}
-.game-card .t{font-weight:800;font-size:1.1rem;display:block;margin-bottom:4px}
-.game-card .d{color:var(--muted);font-size:.93rem;display:block}
-.game-card .tag{display:inline-block;margin-top:10px;font-size:.75rem;font-weight:700;letter-spacing:.04em;
-  text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:3px 10px}
 @media (max-width:560px){
   .card{padding:16px}
   .hero{padding:24px 20px 20px}

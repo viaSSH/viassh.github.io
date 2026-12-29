@@ -1028,8 +1028,9 @@ function reveal(id) {
   box.innerHTML = `${dots(n)}<div class="rise got"><p>방금 하신 건</p><h2 class="name">${name}</h2></div>
   <div class="duo" role="group" aria-label="AI에게 시켰을 때 비교">${card("basic", basic, "기본<br>프롬프트")}${card("best", best, "베스트<br>프롬프트")}</div><p class="tip"><b>프롬프트 비결</b>${best[2]}</p><p class="about">${text}</p>
   <div class="dock">${key("next", S.solo ? "다른 문제 고르기" : n < 3 ? "다음 문제" : "내 유형 보기")}</div>`;
+  const more = host.more?.(id); if (more) $(".about").after(more); // 피클에서만: 이 알고리즘을 더 물어보는 링크
   live.textContent = `${name}. ${text}`; scrollTo(0, 0);
-  $("#next").onclick = () => { if (S.solo) { go("home"); $("#pick").scrollIntoView(); } else go(S.list[n + 1] || "end"); };
+  $("#next").onclick = () => { if (S.solo) list(); else go(S.list[n + 1] || "end"); };
   const mark = (on, word) => ["basic", "best"].forEach(k => { const c = $("#" + k); c.classList.toggle("on", k === on); c.querySelector("i").textContent = k === on ? word : "다시 보기"; });
   const play = (ok, then) => {
     run++; const me = ok ? "best" : "basic"; mark(me, "보는 중");
@@ -1125,7 +1126,9 @@ function end() {
 const VIEW = { home, sort, chat, maze, coin, stack, boat, road, bag, cache, lb, bug, mutex, show, yawn, cat, step, shop, lib, bank, join, hanoi, ride, kimjang, isles, nim, end };
 function go(to) { run++; S.at = to; if (TILE[to]) host.track("play", { stage: to }); VIEW[to](); scrollTo(0, 0); app.focus({ preventScroll: true }); }
 addEventListener("keydown", () => app.classList.add("kb")); addEventListener("pointerdown", () => app.classList.remove("kb"));
-host.onBack(() => S.at === "home" ? host.close() : go("home"));
+/* 문제를 풀다 나가면 다른 문제를 바로 고를 수 있게 목록을 보여 준다 */
+const list = () => { go("home"); $("#pick").scrollIntoView(); };
+host.onBack(() => S.at === "home" ? host.close() : list());
 host.keep(() => S); // 미리보기가 새 버전으로 바뀔 때 하던 곳을 기억한다. 토스에서는 아무 일도 하지 않는다
 const was = host.kept; if (was && VIEW[was.at]) S = { ...fresh(), ...was }; if (!S.list.length) S.at = "home";
 go(S.at);

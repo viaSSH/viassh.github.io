@@ -1,7 +1,7 @@
 /* 원본은 비공개 저장소 viaSSH/algo-play. 여기서 고치지 말고 원본에서 고친 뒤 npm run build:web으로 다시 만드세요 */
 /* 블로그와 피클 미니앱에서 토스 기능을 대신한다. 토스용은 src/host.js.
    피클용 화면(web/pickle.html)에는 피클에게 물어보는 링크 모음 #ask가 있다 */
-import { startGame } from "./game.js?v=7906f29ee1";
+import { startGame } from "./game.js?v=77de2b200d";
 
 /* 피클은 HTML에 원래 있던 링크만 열어 주므로, 새로 만들지 않고 그 자리에서 옮겨 쓴다 */
 const more = Object.fromEntries([...document.querySelectorAll("#ask [data-for]")].map(e => [e.dataset.for, e]));
@@ -17,19 +17,31 @@ function sync() {
   else if (atHome() && pushed) { pushed = false; history.back(); }
   if (ask) remember();
 }
+/* 피클에서는 푼 기록을 세 키로 나눠 저장한다. 먼저 배포된 피클판과 같은 키라서 이미 푼 기록이 이어진다.
+   세 키가 하나도 없을 때만 한 키로 저장하던 기록을 읽고, 바뀐 키만 쓴다 */
+const PARTS = ["days", "cleared", "packs"];
+function loadParts() {
+  const found = PARTS.flatMap(k => { try { const v = JSON.parse(localStorage.getItem(`${KEY}:${k}`)); return v === null ? [] : [[k, v]]; } catch (e) { return []; } });
+  return found.length ? JSON.stringify(Object.fromEntries(found)) : localStorage.getItem(KEY) || localStorage.getItem("algo-buttons:v1");
+}
+function saveParts(value) {
+  const all = JSON.parse(value);
+  for (const k of PARTS) { const text = JSON.stringify(all[k]); if (localStorage.getItem(`${KEY}:${k}`) !== text) localStorage.setItem(`${KEY}:${k}`, text); }
+}
 /* 브라우저 뒤로가기: 화면 위치는 게임이 정한다 */
 try { history.scrollRestoration = "manual"; } catch (e) {}
 /* 피클이 뒤로가기를 페이지에 넘기지 않고 앱을 닫더라도, 하루 안에 다시 열면 풀던 문제부터 시작한다 */
 const NOW = "algo-play:now";
-const remember = () => { try { const s = state(); if (["home", "end"].includes(s.at)) localStorage.removeItem(NOW); else localStorage.setItem(NOW, JSON.stringify([Date.now(), s])); } catch (e) {} };
+const remember = () => { try { const s = { ...state() }; if (s.done) s.at = s.solo ? "home" : s.list[s.list.indexOf(s.at) + 1] || "end"; // 이미 풀었으면 다음 문제부터
+  if (s.at === "home" || state().at === "end") localStorage.removeItem(NOW); else localStorage.setItem(NOW, JSON.stringify([Date.now(), s])); } catch (e) {} };
 const resume = () => { try { const [t, s] = JSON.parse(localStorage.getItem(NOW)); return Date.now() - t < 864e5 ? s : null; } catch (e) { return null; } };
 addEventListener("popstate", () => { if (!pushed) return; pushed = false; if (!atHome()) goHome(); sync(); });
 document.addEventListener("click", sync);
 back.onclick = () => goHome();
 
 startGame({
-  load: () => { try { return localStorage.getItem(KEY) || (ask && localStorage.getItem("algo-buttons:v1")); } catch (e) { return null; } },
-  save: value => { try { localStorage.setItem(KEY, value); } catch (e) {} },
+  load: () => { try { return ask ? loadParts() : localStorage.getItem(KEY); } catch (e) { return null; } },
+  save: value => { try { if (ask) saveParts(value); else localStorage.setItem(KEY, value); } catch (e) {} },
   haptic: kind => { try { navigator.vibrate?.(kind === "tap" ? 10 : 40); } catch (e) {} },
   track: (name, params) => { try { window.gtag?.("event", name, { host_app: "algo_blog", ...params }); } catch (e) {} },
   async share(text) {
@@ -38,7 +50,7 @@ startGame({
   },
   onBack: fn => { goHome = fn; },
   close() {},
-  more: id => more[id],
+  more: id => { if (ask) remember(); return more[id]; }, // 문제를 막 풀었을 때 불린다
   keep: fn => { state = fn; }, kept: ask && resume()
 });
 sync();

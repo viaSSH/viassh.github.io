@@ -80,7 +80,7 @@ function home() {
     `<circle cx="180" cy="150" r="190" fill="#4262ff"/><circle cx="180" cy="150" r="128" fill="#5f7bff"/>` +
     spots.map(([x, i, s]) => `<g transform="translate(${x} 222) scale(${s})">${person(FOLK[i][0], FOLK[i][1] - 6, FOLK[i][2], i % 2 ? "wow" : "ok")}</g>`).join("") + wide(222, 90, "#1a2fb8") +
     `<ellipse cx="180" cy="246" rx="96" ry="22" fill="#111d78"/><path d="M96 208v24a84 22 0 0 0 168 0v-24Z" fill="#c4a30e"/><ellipse cx="180" cy="208" rx="84" ry="24" fill="#ffe04a"/><ellipse cx="172" cy="202" rx="56" ry="12" fill="#fff" opacity=".45"/><text x="180" y="218" text-anchor="middle" font-size="25" fill="#1d1638" style="font-family:var(--head);font-weight:400">누르기만</text>`, "커다란 노란 버튼 뒤에 사람들이 모여 있다")}</div>
-  <section class="panel"><h1>몰라도 되는<br>알고리즘</h1><p style="font-size:17px">코드는 AI가 짜 주는 시대잖아요. 버튼만 눌러 난감한 상황 네 개를 해결하면, AI에게 더 잘 시키는 프롬프트를 드려요.</p>${streak() ? `<p style="font-weight:700">${streak()}일 연속 도전 중</p>` : ""}
+  <section class="panel"><h1>몰라도 되는<br>알고리즘</h1><p style="font-size:15.5px">코드는 AI가 짜 주는 시대잖아요. 버튼만 눌러 난감한 상황 네 개를 해결하면, AI에게 더 잘 시키는 프롬프트를 드려요.</p>${streak() ? `<p style="font-weight:700">${streak()}일 연속 도전 중</p>` : ""}
   <p class="ask">${PACK[next()]}! 알고리즘, 알아야 할까요?</p><div class="keys">${key("v0", "몰라도 된다")}${key("v1", "알아야 한다", "", "w")}</div>
   <div id="pick">${[...PACKS, ["nim"]].map((ids, n) => `<h2 class="sub">${PACK[n] || "번외"}</h2><div class="tiles">${ids.map(k => `<button id="t-${k}" class="${cleared.includes(k) ? "done" : ""}">${TILE[k][1]}${TILE[k][0]}</button>`).join("")}</div>`).join("")}</div></section></div>`;
   Object.keys(TILE).forEach(k => $("#t-" + k).onclick = () => { S.solo = true; S.list = [k]; host.track("pick", { stage: k }); go(k); });
@@ -1022,7 +1022,7 @@ const PROOF = {
 function reveal(id) {
   run++; aid = null; aim(); const n = S.list.indexOf(id), [name, text, basic, best] = TELL[id](), act = ACT[id], box = $(".panel");
   host.haptic("up"); host.track("clear", { stage: id });
-  if (!cleared.includes(id)) { cleared.push(id); save(); }
+  if (!cleared.includes(id)) { cleared.push(id); save(); } S.done = true;
   $(".scene").classList.add("mini");
   const card = (k, t, label) => `<button class="card" id="${k}"><span class="tag">${bot(k === "best")}<b>${label}</b></span><q>${t[0]}</q><span class="end">${t[1]}</span><i></i></button>`;
   box.innerHTML = `${dots(n)}<div class="rise got"><p>방금 하신 건</p><h2 class="name">${name}</h2></div>
@@ -1106,7 +1106,7 @@ function end() {
   stamp(); const n = streak(), filled = (n - 1) % 7 + 1;
   const [name, text, hair] = TYPES[kind()]; host.track("result", { type: name }); const f = FOLK.find(x => x[2] === hair);
   app.innerHTML = `<div class="scene" style="background:#ffe04a">${svg(`<g fill="#ffd000">${Array.from({ length: 12 }, (_, i) => `<path d="M180 150L150-420H210Z" transform="rotate(${i * 30} 180 150)"/>`).join("")}</g><g transform="translate(180 268) scale(1.7)" >${person(f[0], 138, hair)}</g>`, name)}</div>
-  <section class="panel"><div class="rise"><p style="font-weight:700;font-size:17px">당신은</p><h2 class="name">${name}</h2></div><p style="font-size:17px">${text}</p>
+  <section class="panel"><div class="rise"><p style="font-weight:700;font-size:15.5px">당신은</p><h2 class="name">${name}</h2></div><p style="font-size:15.5px">${text}</p>
   <ul class="why">${S.list.map(k => `<li>${TILE[k][0]}<b>${PROOF[k]()}</b></li>`).join("")}</ul>
   <p class="ask">아까는 “${S.before || "몰라도 된다"}”였죠. 지금은요?</p><div class="keys" id="vote">${key("v0", "몰라도 된다")}${key("v1", "알아야 한다", "", "w")}</div>
   <div class="box"><h3>오늘 얻은 베스트 프롬프트 4개</h3><ul>${S.list.map(k => { const t = TELL[k](); return `<li>${t[3][0]}<small>${t[0]}. ${t[3][2]}</small></li>`; }).join("")}</ul></div>
@@ -1124,7 +1124,7 @@ function end() {
 }
 
 const VIEW = { home, sort, chat, maze, coin, stack, boat, road, bag, cache, lb, bug, mutex, show, yawn, cat, step, shop, lib, bank, join, hanoi, ride, kimjang, isles, nim, end };
-function go(to) { run++; S.at = to; if (TILE[to]) host.track("play", { stage: to }); VIEW[to](); scrollTo(0, 0); app.focus({ preventScroll: true }); }
+function go(to) { run++; S.at = to; S.done = false; if (TILE[to]) host.track("play", { stage: to }); VIEW[to](); scrollTo(0, 0); app.focus({ preventScroll: true }); }
 addEventListener("keydown", () => app.classList.add("kb")); addEventListener("pointerdown", () => app.classList.remove("kb"));
 /* 문제를 풀다 나가면 다른 문제를 바로 고를 수 있게 목록을 보여 준다 */
 const list = () => { go("home"); $("#pick").scrollIntoView(); };
